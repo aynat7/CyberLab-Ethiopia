@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CyberLab Ethiopia{% endblock %} — CyberLab Ethiopia</title>
+  <meta name="description" content="CyberLab Ethiopia — Interactive cybersecurity education platform for Ethiopian university students.">
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- CyberLab Custom Theme -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-cyber navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        🛡️ CyberLab<span> Ethiopia</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'course_list' %}active{% endif %}" href="{% url 'course_list' %}">Courses</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'lab_list' %}active{% endif %}" href="{% url 'lab_list' %}">Labs</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            {% if user.is_platform_admin %}
+              <a href="{% url 'admin_dashboard' %}" class="btn btn-cyber-primary btn-sm">
+                <i class="bi bi-shield-lock me-1"></i>Admin Portal
+              </a>
+            {% else %}
+              <a href="{% url 'student_dashboard' %}" class="btn btn-cyber-outline btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+              </a>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="btn btn-cyber-danger btn-sm">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn-nav-login">Login</a>
+            <a href="{% url 'register' %}" class="btn-nav-register ms-1">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Messages Alert Container -->
+  {% if messages %}
+  <div class="container mt-3" style="max-width:800px">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show border-cyber" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Main Content Block -->
+  {% block content %}{% endblock %}
+
+  <!-- Footer -->
+  <footer class="footer-cyber mt-5 py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="footer-brand mb-2">🛡️ CyberLab<span> Ethiopia</span></div>
+          <p class="text-secondary small">Empowering the next generation of Ethiopian cybersecurity professionals through structured learning, hands-on labs, and verifiable skills.</p>
+          <div class="badge-cyber badge-beginner small mt-2">Ethiopian Academic Cybersecurity Initiative</div>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <div class="footer-heading">Platform</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'course_list' %}">Courses</a></li>
+            <li><a href="{% url 'lab_list' %}">Interactive Labs</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <div class="footer-heading">Learning Tracks</div>
+          <ul class="footer-links">
+            <li><a href="{% url 'course_list' %}?category=foundations">Foundations</a></li>
+            <li><a href="{% url 'course_list' %}?category=web-security">Web Security</a></li>
+            <li><a href="{% url 'course_list' %}?category=network-security">Network Security</a></li>
+            <li><a href="{% url 'course_list' %}?category=systems-linux">Linux & Systems</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <div class="footer-heading">Safety & Ethics</div>
+          <p class="text-secondary small">All labs are safe, sandboxed simulations. Educational use only. Active testing on unauthorized third-party infrastructure is strictly forbidden.</p>
+          <p class="text-muted small mb-0">Built with Python Django & Bootstrap 5.</p>
+        </div>
+      </div>
+      <div class="footer-bottom mt-4 pt-3 border-top border-secondary text-center small text-secondary">
+        &copy; 2026 CyberLab Ethiopia. Developed for Ethiopian University Cybersecurity Education.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- CyberLab Main JS -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
