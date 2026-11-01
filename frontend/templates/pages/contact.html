@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Contact & Feedback{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:650px">
+  <div class="card-cyber p-4 p-md-5">
+    <h1 class="h3 fw-bold mb-2">Get in Touch</h1>
+    <p class="text-secondary small mb-4">Have questions about courses, university partnerships, or suggestions for new labs? Send us a message.</p>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label small">Your Name <span class="text-danger">*</span></label>
+        <input type="text" name="name" value="{{ user.get_full_name|default:user.username }}" class="form-control form-control-cyber" placeholder="e.g. Abebe Kebede" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small">Your Email <span class="text-danger">*</span></label>
+        <input type="email" name="email" value="{{ user.email|default:'' }}" class="form-control form-control-cyber" placeholder="you@university.edu.et" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small">Subject <span class="text-danger">*</span></label>
+        <input type="text" name="subject" class="form-control form-control-cyber" placeholder="e.g. New lab recommendation" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small">Message <span class="text-danger">*</span></label>
+        <textarea name="message" rows="5" class="form-control form-control-cyber" placeholder="Write your feedback or inquiry here..." required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-cyber-primary w-100 py-2">Submit Feedback</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

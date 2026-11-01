@@ -1,0 +1,106 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width:1400px">
+  <div class="row g-4">
+    <!-- Lesson Content -->
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+          <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'course_detail' slug=course.slug %}">{{ course.title }}</a></li>
+          <li class="breadcrumb-item active text-muted">{{ lesson.title }}</li>
+        </ol>
+      </nav>
+
+      <div class="card-cyber p-4 p-md-5 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <h1 class="h3 fw-bold mb-0">{{ lesson.title }}</h1>
+          <span class="badge bg-dark border border-secondary">{{ lesson.duration_mins }} mins</span>
+        </div>
+
+        <!-- Render Lesson Content (Safe HTML) -->
+        <div class="lesson-body text-secondary lh-lg mb-5">
+          {{ lesson.content|safe }}
+        </div>
+
+        <!-- Bottom Lesson Navigation & Complete Button -->
+        <div class="d-flex justify-content-between align-items-center pt-4 border-top border-secondary flex-wrap gap-2">
+          {% if prev_lesson %}
+            <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=prev_lesson.id %}" class="btn btn-cyber-outline btn-sm">
+              ← Previous: {{ prev_lesson.title|truncatechars:20 }}
+            </a>
+          {% else %}
+            <div></div>
+          {% endif %}
+
+          <button id="btn-complete-lesson" class="btn {% if is_completed %}btn-cyber-outline text-success{% else %}btn-cyber-primary{% endif %}" onclick="markLessonComplete({{ lesson.id }})">
+            {% if is_completed %}
+              <i class="bi bi-check-circle-fill me-1"></i> Completed
+            {% else %}
+              <i class="bi bi-check-circle me-1"></i> Mark as Completed
+            {% endif %}
+          </button>
+
+          {% if next_lesson %}
+            <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=next_lesson.id %}" class="btn btn-cyber-outline btn-sm">
+              Next: {{ next_lesson.title|truncatechars:20 }} →
+            </a>
+          {% else %}
+            <a href="{% url 'course_detail' slug=course.slug %}" class="btn btn-cyber-outline btn-sm">
+              Finish Course Overview →
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Curriculum Sidebar -->
+    <div class="col-lg-4">
+      <div class="card-cyber p-3 position-sticky" style="top:85px">
+        <h3 class="h6 fw-bold text-cyan text-uppercase mb-3" style="letter-spacing:0.8px">Course Curriculum</h3>
+        <div class="list-group list-group-flush bg-transparent">
+          {% for l in all_lessons %}
+          <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=l.id %}" class="list-group-item bg-transparent text-white px-2 py-2 d-flex justify-content-between align-items-center border-secondary {% if l.id == lesson.id %}border-start border-3 border-info ps-3{% endif %}">
+            <span class="small {% if l.id == lesson.id %}text-cyan fw-bold{% endif %}">{{ l.title }}</span>
+            {% if l.id in completed_ids %}
+              <span class="text-success small"><i class="bi bi-check-circle-fill"></i></span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function markLessonComplete(lessonId) {
+  const btn = document.getElementById('btn-complete-lesson');
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/api/lessons/${lessonId}/complete/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json'
+      }
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Completed';
+      btn.className = 'btn btn-cyber-outline text-success';
+    }
+  } catch(err) {
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

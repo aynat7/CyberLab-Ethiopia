@@ -1,0 +1,254 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}CyberLab Ethiopia — Interactive Cybersecurity Education Platform{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="py-5 border-bottom border-cyber" style="background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.08), transparent 70%);">
+  <div class="container py-lg-4 text-center" style="max-width: 980px;">
+    <div class="badge-cyber badge-intermediate mb-3 px-3 py-1">
+      <i class="bi bi-shield-check"></i> Modern Cybersecurity Education for Ethiopia
+    </div>
+    <h1 class="display-5 fw-bold mb-3" style="font-family: var(--font-heading); letter-spacing: -0.03em;">
+      Build Your Cybersecurity Skills <br class="d-none d-sm-inline">
+      <span class="text-cyan">Through Practice.</span>
+    </h1>
+    <p class="lead text-secondary mx-auto mb-4" style="max-width: 720px; font-size: 1.1rem;">
+      Learn cybersecurity through structured courses, interactive laboratories, and practical security challenges designed for the next generation of Ethiopian cybersecurity professionals.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap mb-5">
+      {% if user.is_authenticated %}
+        <a href="{% url 'student_dashboard' %}" class="btn-cyber-primary px-4 py-2">
+          <i class="bi bi-speedometer2"></i> Open Student Dashboard
+        </a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn-cyber-primary px-4 py-2">
+          Start Learning <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      {% endif %}
+      <a href="{% url 'course_list' %}" class="btn-cyber-outline px-4 py-2">
+        Explore Learning Paths
+      </a>
+    </div>
+
+    <!-- Live Real-Time Platform Metrics -->
+    <div class="row g-3 justify-content-center" style="max-width: 840px; margin: auto;">
+      <div class="col-6 col-md-3">
+        <div class="card-stat">
+          <div class="stat-number text-cyan">{{ total_students }}</div>
+          <div class="stat-label">Learners</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card-stat">
+          <div class="stat-number text-blue">{{ total_courses }}</div>
+          <div class="stat-label">Courses</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card-stat">
+          <div class="stat-number text-green">{{ total_labs }}</div>
+          <div class="stat-label">Virtual Labs</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card-stat">
+          <div class="stat-number text-orange">100%</div>
+          <div class="stat-label">Free & Safe</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Learning Paths Section -->
+<section class="py-5 border-bottom border-cyber bg-surface">
+  <div class="container" style="max-width: 1240px;">
+    <div class="text-center mb-5">
+      <div class="badge-cyber badge-beginner mb-2">Curriculum Architecture</div>
+      <h2 class="h3 fw-bold">Structured Cybersecurity Learning Paths</h2>
+      <p class="text-secondary small mx-auto" style="max-width: 600px;">
+        Follow a step-by-step technical progression designed specifically for university students starting from zero to practical defense.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Path 1: Foundations -->
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge-cyber badge-beginner">Path 01</span>
+            <span class="text-muted small">Beginner</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">Security Foundations</h3>
+          <p class="text-secondary small flex-grow-1">
+            Core principles of cybersecurity, the CIA triad, Linux system fundamentals, networking architecture, and HTTP/HTTPS protocol mechanics.
+          </p>
+          <div class="pt-3 border-top border-cyber">
+            <a href="{% url 'course_list' %}?category=foundations" class="text-cyan small fw-semibold">
+              Explore 5 Foundation Courses →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 2: Web Application Security -->
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge-cyber badge-intermediate">Path 02</span>
+            <span class="text-muted small">Intermediate</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">Web Application Security</h3>
+          <p class="text-secondary small flex-grow-1">
+            OWASP Top 10 vulnerabilities: SQL Injection attacks, Cross-Site Scripting (XSS), Insecure Direct Object References (IDOR), and authentication failures.
+          </p>
+          <div class="pt-3 border-top border-cyber">
+            <a href="{% url 'course_list' %}?category=web-security" class="text-cyan small fw-semibold">
+              Explore 4 Web Security Courses →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Path 3: Systems & Defense -->
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge-cyber badge-advanced">Path 03</span>
+            <span class="text-muted small">Specialized</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">Defensive Engineering</h3>
+          <p class="text-secondary small flex-grow-1">
+            Security headers, input validation frameworks, database parameterization, server-side session protection, and vulnerability remediation.
+          </p>
+          <div class="pt-3 border-top border-cyber">
+            <a href="{% url 'lab_list' %}" class="text-cyan small fw-semibold">
+              Explore 6 Practical Labs →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Featured Courses Section -->
+<section class="py-5 border-bottom border-cyber">
+  <div class="container" style="max-width: 1240px;">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="h3 fw-bold mb-1">Featured Courses</h2>
+        <p class="text-secondary small mb-0">Explore foundational courses with hands-on lesson checkpoints and quizzes.</p>
+      </div>
+      <a href="{% url 'course_list' %}" class="btn-cyber-outline btn-sm">View Full Catalog →</a>
+    </div>
+
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card-cyber p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge-cyber badge-{{ course.difficulty }}">{{ course.get_difficulty_display }}</span>
+            <span class="badge bg-dark border border-secondary small">{{ course.category.name|default:"Security" }}</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">{{ course.title }}</h3>
+          <p class="text-secondary small flex-grow-1 mb-4">{{ course.short_desc|default:course.description|truncatewords:20 }}</p>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-cyber">
+            <span class="small text-muted"><i class="bi bi-clock me-1"></i>{{ course.duration_hours|default:"3.0" }}h</span>
+            <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-primary btn-sm">View Course</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Interactive Cybersecurity Labs Preview -->
+<section class="py-5 bg-surface border-bottom border-cyber">
+  <div class="container" style="max-width: 1240px;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="badge-cyber badge-intermediate mb-2">Browser-Based Simulation</div>
+        <h2 class="h3 fw-bold mb-3">Interactive Security Workbenches</h2>
+        <p class="text-secondary mb-4">
+          Theoretical knowledge alone does not produce capable defenders. CyberLab Ethiopia provides dedicated sandboxed training environments where you can inspect injection queries, decode XSS reflections, and verify server-side ownership checks safely.
+        </p>
+        <ul class="list-unstyled text-secondary small mb-4">
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-cyan me-2"></i> Completely in-memory and client-side safe execution</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-cyan me-2"></i> Real attack pattern inspection with immediate visual feedback</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-cyan me-2"></i> Side-by-side safe code solutions in Python Django</li>
+        </ul>
+        <a href="{% url 'lab_list' %}" class="btn-cyber-primary">Explore All Labs →</a>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="terminal-dot red"></div>
+            <div class="terminal-dot yellow"></div>
+            <div class="terminal-dot green"></div>
+            <span class="terminal-title">sql-injection-simulation // cyberlab</span>
+          </div>
+          <div class="terminal-body font-mono">
+            <span class="text-muted">// Safe In-Browser Simulation</span><br>
+            <span class="text-cyan">SELECT</span> * <span class="text-cyan">FROM</span> users <span class="text-cyan">WHERE</span> username = <span class="text-orange">'admin' OR '1'='1' --'</span><br><br>
+            <span class="text-red">⚠ INJECTION PATTERN IDENTIFIED</span><br>
+            <span class="text-secondary">Unsanitized query alters database logic.</span><br><br>
+            <span class="text-muted">// Applied Secure Parameterized Fix:</span><br>
+            <span class="text-green">User.objects.filter(username=user_input)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. FAQ Section -->
+<section class="py-5">
+  <div class="container" style="max-width: 800px;">
+    <div class="text-center mb-5">
+      <h2 class="h3 fw-bold">Frequently Asked Questions</h2>
+      <p class="text-secondary small">Everything you need to know about the CyberLab Ethiopia initiative.</p>
+    </div>
+
+    <div class="accordion border-0" id="faqAccordion">
+      <div class="card-cyber mb-3 p-3">
+        <h3 class="h6 fw-bold text-white mb-2" style="cursor:pointer" data-bs-toggle="collapse" data-bs-target="#faq1">
+          Who is CyberLab Ethiopia designed for?
+        </h3>
+        <div id="faq1" class="collapse show" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0 pt-2 border-top border-cyber">
+            The platform is built specifically for Ethiopian university students in Computer Science, Information Technology, Software Engineering, and beginner security enthusiasts seeking practical experience.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-cyber mb-3 p-3">
+        <h3 class="h6 fw-bold text-white mb-2" style="cursor:pointer" data-bs-toggle="collapse" data-bs-target="#faq2">
+          Are the interactive labs safe to run on my computer?
+        </h3>
+        <div id="faq2" class="collapse" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0 pt-2 border-top border-cyber">
+            Yes, 100%. All simulations are completely sandboxed in browser memory with fictional datasets. No malicious code is compiled or executed on your machine or external networks.
+          </p>
+        </div>
+      </div>
+
+      <div class="card-cyber mb-3 p-3">
+        <h3 class="h6 fw-bold text-white mb-2" style="cursor:pointer" data-bs-toggle="collapse" data-bs-target="#faq3">
+          Is CyberLab Ethiopia free to use?
+        </h3>
+        <div id="faq3" class="collapse" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0 pt-2 border-top border-cyber">
+            Yes. The platform is an open academic initiative to provide accessible, high-quality cybersecurity education to students across all Ethiopian universities.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

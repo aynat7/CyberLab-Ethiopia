@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Authentication Security Lab{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:1100px">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'lab_list' %}">Labs</a></li>
+      <li class="breadcrumb-item active text-muted">{{ lab.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card-cyber p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge-cyber badge-{{ lab.difficulty }}">{{ lab.get_difficulty_display }}</span>
+          {% if is_completed %}<span class="badge-cyber badge-beginner small">✓ Completed</span>{% endif %}
+        </div>
+        <h1 class="h3 fw-bold mb-2">{{ lab.title }}</h1>
+        <p class="text-secondary small">{{ lab.description }}</p>
+
+        <!-- Tab Navigation -->
+        <ul class="nav nav-pills gap-2 mb-4" id="auth-lab-tabs">
+          <li class="nav-item"><button class="nav-link active" onclick="authLabTab('hashing')">🔒 Password Storage</button></li>
+          <li class="nav-item"><button class="nav-link" onclick="authLabTab('session')">🍪 Session Attacks</button></li>
+          <li class="nav-item"><button class="nav-link" onclick="authLabTab('bruteforce')">🔨 Brute Force</button></li>
+        </ul>
+
+        <!-- Panel: Password Hashing -->
+        <div id="auth-panel-hashing">
+          <p class="small text-muted mb-3">Compare plaintext, weak MD5 hashes, and modern salted slow hashes (PBKDF2/bcrypt/Argon2).</p>
+          <div class="mb-3">
+            <div class="input-group">
+              <input type="text" id="auth-pw-input" class="form-control form-control-cyber" placeholder="e.g. password123 or MyS3cur3P@ss!">
+              <button class="btn btn-cyber-primary btn-sm" onclick="AuthLab.analyseStorage()">Analyse Storage</button>
+            </div>
+          </div>
+          <div id="auth-storage-result"></div>
+        </div>
+
+        <!-- Panel: Session Fixation -->
+        <div id="auth-panel-session" style="display:none">
+          <p class="small text-muted mb-3">Understand session fixation, session hijacking, and how session rotation prevents them.</p>
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button class="btn btn-cyber-danger btn-sm" onclick="AuthLab.simulateSessionFixation()">Simulate Fixation</button>
+            <button class="btn btn-cyber-primary btn-sm" onclick="AuthLab.simulateSecureSession()">Show Secure Session Config</button>
+          </div>
+          <div id="auth-session-result"></div>
+        </div>
+
+        <!-- Panel: Brute Force -->
+        <div id="auth-panel-bruteforce" style="display:none">
+          <p class="small text-muted mb-3">Compare login attempts against an unprotected endpoint versus a rate-limited endpoint.</p>
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button class="btn btn-cyber-danger btn-sm" onclick="AuthLab.startBruteForce(false)">Run Without Rate Limit</button>
+            <button class="btn btn-cyber-primary btn-sm" onclick="AuthLab.startBruteForce(true)">Run With Rate Limit</button>
+            <button class="btn btn-cyber-outline btn-sm" onclick="AuthLab.resetBruteForce()">Reset</button>
+          </div>
+          <div id="auth-brute-result"></div>
+        </div>
+
+        {% if user.is_authenticated and not is_completed %}
+          <form method="POST" action="{% url 'complete_lab' slug=lab.slug %}" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-cyber-primary btn-sm">Mark Lab as Complete</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Remediation Code Block -->
+      <div class="card-cyber p-4">
+        <h4 class="h6 text-cyan fw-bold text-uppercase mb-2">💡 Secure Authentication in Django</h4>
+        <div class="terminal">
+          <div class="terminal-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+          <div class="terminal-body">
+            <code class="text-success"># 1. Django uses PBKDF2 with SHA-256 by default (with salt and thousands of iterations)<br>user.set_password(raw_password)<br><br># 2. Django automatically cycles the session key on login<br>django.contrib.auth.login(request, user)<br><br># 3. Secure session cookie settings (settings.py):<br>SESSION_COOKIE_HTTPONLY = True<br>SESSION_COOKIE_SECURE = True  # in production HTTPS</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Objectives & Info -->
+    <div class="col-lg-4">
+      <div class="card-cyber p-4 position-sticky" style="top:85px">
+        <h4 class="h6 text-cyan text-uppercase fw-bold mb-3">Lab Objectives</h4>
+        <ul class="list-unstyled small text-secondary">
+          {% for obj in lab.objectives_list %}
+            <li class="mb-2"><i class="bi bi-check2-circle text-cyan me-2"></i>{{ obj }}</li>
+          {% endfor %}
+        </ul>
+        <hr class="border-secondary my-3">
+        <div class="alert-cyber-info small">
+          <strong>⚠️ Safety Notice:</strong> Fictional in-browser credential tests only.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/labs.js' %}"></script>
+<script>
+function authLabTab(name) {
+  ['hashing','session','bruteforce'].forEach(p => {
+    document.getElementById('auth-panel-' + p).style.display = p === name ? '' : 'none';
+  });
+  document.querySelectorAll('#auth-lab-tabs .nav-link').forEach((btn, i) => {
+    btn.classList.toggle('active', ['hashing','session','bruteforce'][i] === name);
+  });
+}
+</script>
+{% endblock %}

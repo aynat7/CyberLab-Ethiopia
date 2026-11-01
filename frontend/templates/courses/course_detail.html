@@ -1,0 +1,123 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
+      <li class="breadcrumb-item active text-muted">{{ course.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Course Info & Modules -->
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="badge-cyber badge-{{ course.difficulty }}">{{ course.get_difficulty_display }}</span>
+        <span class="badge bg-dark border border-secondary small">{{ course.category.name|default:"General" }}</span>
+      </div>
+      <h1 class="display-6 fw-bold mb-3">{{ course.title }}</h1>
+      <p class="lead text-secondary mb-4">{{ course.description }}</p>
+
+      <!-- Modules & Curriculum -->
+      <h2 class="h4 fw-bold mb-3 mt-4">Course Curriculum</h2>
+      {% for module in course.modules.all %}
+      <div class="card-cyber mb-3 p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h6 fw-bold text-cyan mb-0">Module {{ forloop.counter }}: {{ module.title }}</h3>
+          <span class="small text-muted">{{ module.lessons.count }} lessons</span>
+        </div>
+        <p class="text-secondary small mb-3">{{ module.description|default:"" }}</p>
+
+        <div class="list-group list-group-flush bg-transparent">
+          {% for lesson in module.lessons.all %}
+          <div class="list-group-item bg-transparent text-white px-0 d-flex justify-content-between align-items-center border-secondary">
+            <div>
+              <i class="bi bi-file-text me-2 text-cyan"></i>
+              {% if is_enrolled %}
+                <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=lesson.id %}" class="text-white text-decoration-none">
+                  {{ lesson.title }}
+                </a>
+              {% else %}
+                <span>{{ lesson.title }}</span>
+              {% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark border border-secondary small">{{ lesson.duration_mins }}m</span>
+              {% if lesson.id in completed_lesson_ids %}
+                <span class="text-success small"><i class="bi bi-check-circle-fill"></i></span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="card-cyber p-4 text-center text-muted">
+        <p class="mb-0">Curriculum content is being updated for this course.</p>
+      </div>
+      {% endfor %}
+
+      <!-- Quizzes associated with Course -->
+      {% if course.quizzes.all %}
+      <h2 class="h4 fw-bold mb-3 mt-5">Course Assessments</h2>
+      {% for q in course.quizzes.all %}
+      <div class="card-cyber p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h3 class="h6 fw-bold text-cyan mb-1">📝 {{ q.title }}</h3>
+          <p class="text-secondary small mb-0">{{ q.description }}</p>
+        </div>
+        <a href="{% url 'quiz_detail' quiz_id=q.id %}" class="btn btn-cyber-primary btn-sm">Take Assessment</a>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Enrollment Sidebar -->
+    <div class="col-lg-4">
+      <div class="card-cyber p-4 position-sticky" style="top:90px">
+        <h3 class="h5 fw-bold mb-3">Course Overview</h3>
+        <ul class="list-unstyled small text-secondary mb-4">
+          <li class="mb-2"><strong class="text-white">Difficulty:</strong> {{ course.get_difficulty_display }}</li>
+          <li class="mb-2"><strong class="text-white">Estimated Time:</strong> {{ course.duration_hours|default:"3.0" }} Hours</li>
+          <li class="mb-2"><strong class="text-white">Total Lessons:</strong> {{ course.total_lessons }}</li>
+          <li class="mb-2"><strong class="text-white">Certificate:</strong> Available upon completion</li>
+        </ul>
+
+        {% if is_enrolled %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Your Progress:</span>
+              <span class="text-cyan fw-bold">{{ enrollment.progress }}%</span>
+            </div>
+            <div class="progress" style="height:8px;background:rgba(255,255,255,0.08)">
+              <div class="progress-bar bg-cyan" style="width:{{ enrollment.progress }}%"></div>
+            </div>
+          </div>
+          {% with first_lesson=course.lessons.first %}
+            {% if first_lesson %}
+              <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=first_lesson.id %}" class="btn btn-cyber-primary w-100 mb-2">
+                Continue Learning
+              </a>
+            {% endif %}
+          {% endwith %}
+        {% else %}
+          {% if user.is_authenticated %}
+            <a href="{% url 'enroll_course' slug=course.slug %}" class="btn btn-cyber-primary w-100 mb-2">
+              Enroll in Course
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}?next={% url 'course_detail' slug=course.slug %}" class="btn btn-cyber-primary w-100 mb-2">
+              Sign In to Enroll
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

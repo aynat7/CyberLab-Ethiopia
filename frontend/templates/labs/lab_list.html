@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Interactive Cybersecurity Labs{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="mb-4">
+    <span class="badge-cyber badge-intermediate mb-2">Practice Hub</span>
+    <h1 class="h2 fw-bold mb-2">Interactive Cybersecurity Labs</h1>
+    <p class="text-secondary" style="max-width:700px">
+      Safely practice vulnerability identification and mitigation with self-contained, in-browser simulations. No real targets or external networks are probed.
+    </p>
+  </div>
+
+  <div class="row g-4">
+    {% for lab in labs %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card-cyber h-100 p-4 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-cyber badge-{{ lab.difficulty }}">{{ lab.get_difficulty_display }}</span>
+          {% if lab.id in completed_lab_ids %}
+            <span class="badge-cyber badge-beginner small">✓ Completed</span>
+          {% else %}
+            <span class="badge bg-dark border border-secondary small">{{ lab.lab_type }}</span>
+          {% endif %}
+        </div>
+        <h3 class="h5 fw-bold mb-2">{{ lab.title }}</h3>
+        <p class="text-secondary small flex-grow-1 mb-4">{{ lab.description }}</p>
+
+        <a href="{% url 'lab_detail' slug=lab.slug %}" class="btn btn-cyber-primary btn-sm w-100">
+          Open Lab Simulation →
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

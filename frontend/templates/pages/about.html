@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:900px">
+  <div class="card-cyber p-4 p-md-5">
+    <h1 class="h2 fw-bold mb-3">About CyberLab Ethiopia</h1>
+    <p class="lead text-secondary mb-4">
+      CyberLab Ethiopia is an educational platform committed to bridging the cybersecurity skills gap across universities in Ethiopia.
+    </p>
+
+    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Our Mission</h2>
+    <p class="text-secondary small">
+      To provide free, structured, high-quality cybersecurity education tailored to university students in Ethiopia. By combining theory with safe, interactive simulation labs, we equip future defenders with practical insights into modern attack patterns and defense engineering.
+    </p>
+
+    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Technology Architecture</h2>
+    <p class="text-secondary small">
+      Built with Python 3, Django, Django REST Framework, MySQL, Bootstrap 5, and vanilla JavaScript. All security simulations operate in isolated browser memory with zero risk to host systems or networks.
+    </p>
+
+    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Ethics & Educational Integrity</h2>
+    <p class="text-secondary small mb-0">
+      All materials and simulations are intended strictly for educational, defensive, and authorized research purposes. Unauthorized penetration testing or scanning against external entities is against platform terms and Ethiopian cyber laws.
+    </p>
+  </div>
+</div>
+{% endblock %}

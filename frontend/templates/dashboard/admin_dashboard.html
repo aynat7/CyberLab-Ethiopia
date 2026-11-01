@@ -1,0 +1,110 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+
+{% block title %}Administrator Overview{% endblock %}
+{% block breadcrumb %}Admin Console{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Administrator Platform Overview</h1>
+    <p class="text-secondary small mb-0">Monitor student registrations, course engagement, lab activity, and feedback inquiries.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/django-admin/courses/course/add/" target="_blank" class="btn-cyber-primary btn-sm">
+      <i class="bi bi-plus-lg"></i> Create New Course
+    </a>
+    <a href="/django-admin/" target="_blank" class="btn-cyber-outline btn-sm">
+      <i class="bi bi-gear-fill"></i> Full Django Admin
+    </a>
+  </div>
+</div>
+
+<!-- Key Admin Platform Metrics -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-cyan">{{ total_students }}</div>
+      <div class="stat-label">Registered Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-blue">{{ total_courses }}</div>
+      <div class="stat-label">Active Courses</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-green">{{ total_labs }}</div>
+      <div class="stat-label">Virtual Labs</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-orange">{{ unread_feedback_count }}</div>
+      <div class="stat-label">Unread Inquiries</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Registered Students Table -->
+  <div class="col-lg-8">
+    <div class="card-cyber p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Student Registrations</h2>
+        <a href="/django-admin/accounts/user/" target="_blank" class="text-cyan small text-decoration-none">View All Users →</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table-cyber">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>University</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td class="fw-semibold text-cyan font-mono">{{ u.username }}</td>
+              <td>{{ u.first_name }} {{ u.last_name }}</td>
+              <td class="text-secondary small font-mono">{{ u.email }}</td>
+              <td class="text-muted small">{{ u.university|default:"—" }}</td>
+              <td class="text-muted small">{{ u.date_joined|date:"M j, Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback and Inquiries Column -->
+  <div class="col-lg-4">
+    <div class="card-cyber p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Student Inquiries</h2>
+        <span class="badge-cyber badge-intermediate">{{ unread_feedback_count }} Pending</span>
+      </div>
+
+      {% for fb in feedbacks %}
+      <div class="p-3 rounded mb-3 bg-surface border-cyber">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="small text-white">{{ fb.name }}</strong>
+          <span class="text-muted" style="font-size:0.75rem;">{{ fb.created_at|date:"M j" }}</span>
+        </div>
+        <div class="small text-cyan mb-1 fw-medium">{{ fb.subject }}</div>
+        <p class="small text-secondary mb-0">{{ fb.message|truncatewords:14 }}</p>
+      </div>
+      {% empty %}
+      <p class="text-muted small mb-0">No pending student inquiries.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

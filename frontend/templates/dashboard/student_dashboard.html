@@ -1,0 +1,171 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+
+{% block title %}Student Dashboard{% endblock %}
+{% block breadcrumb %}Student Dashboard{% endblock %}
+
+{% block app_content %}
+<!-- Personalized Header Greeting -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Welcome back, {{ user.first_name|default:user.username }}</h1>
+    <p class="text-secondary small mb-0">Continue your cybersecurity learning path. Track enrolled courses, complete practical labs, and earn credentials.</p>
+  </div>
+  <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> Browse Course Catalog
+  </a>
+</div>
+
+<!-- 4 Key Student Learning Metrics -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-cyan">{{ enrollments.count }}</div>
+      <div class="stat-label">Enrolled Courses</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-blue">{{ completed_lessons_count }}</div>
+      <div class="stat-label">Lessons Completed</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-green">{{ completed_labs_count }}</div>
+      <div class="stat-label">Labs Mastered</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card-stat">
+      <div class="stat-number text-orange">{{ avg_progress }}%</div>
+      <div class="stat-label">Overall Progress</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Main Column: Active Learning & Assessments -->
+  <div class="col-lg-8">
+    <!-- Active Courses Card -->
+    <div class="card-cyber p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Your Active Courses</h2>
+        <span class="text-muted small">{{ enrollments.count }} enrolled</span>
+      </div>
+
+      {% for enr in enrollments %}
+      <div class="p-3 mb-3 rounded bg-surface border-cyber">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <div>
+            <span class="badge-cyber badge-{{ enr.course.difficulty }} mb-1" style="font-size:0.7rem;">{{ enr.course.get_difficulty_display }}</span>
+            <h3 class="h6 fw-bold mb-0">
+              <a href="{% url 'course_detail' slug=enr.course.slug %}" class="text-white text-decoration-none">
+                {{ enr.course.title }}
+              </a>
+            </h3>
+          </div>
+          <span class="text-cyan small fw-bold font-mono">{{ enr.progress }}%</span>
+        </div>
+
+        <div class="progress my-2" style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;">
+          <div class="progress-bar bg-info" style="width:{{ enr.progress }}%;border-radius:99px;"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center small text-secondary mt-2">
+          <span><i class="bi bi-clock-history me-1"></i>Last accessed: {{ enr.last_accessed|date:"M j, Y" }}</span>
+          <a href="{% url 'course_detail' slug=enr.course.slug %}" class="text-cyan text-decoration-none fw-medium">
+            Continue Course →
+          </a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-4 text-secondary">
+        <p class="small mb-3">You haven't enrolled in any cybersecurity courses yet.</p>
+        <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm">Explore Courses</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Recent Assessment History -->
+    <div class="card-cyber p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Assessment & Quiz History</h2>
+        <span class="text-muted small">Server-evaluated submissions</span>
+      </div>
+
+      {% if quiz_attempts %}
+      <div class="table-responsive">
+        <table class="table-cyber">
+          <thead>
+            <tr>
+              <th>Assessment Title</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for qa in quiz_attempts %}
+            <tr>
+              <td class="fw-medium">{{ qa.quiz.title }}</td>
+              <td class="fw-bold font-mono">{{ qa.score }}%</td>
+              <td>
+                {% if qa.passed %}
+                  <span class="badge-cyber badge-beginner">Passed</span>
+                {% else %}
+                  <span class="badge-cyber badge-advanced">Failed</span>
+                {% endif %}
+              </td>
+              <td class="text-muted small">{{ qa.started_at|date:"M j, Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No quiz attempts recorded yet. Assessments become available inside course modules.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Sidebar Column: Earned Badges & Quick Labs -->
+  <div class="col-lg-4">
+    <!-- Achievements Card -->
+    <div class="card-cyber p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Earned Achievements</h2>
+      {% for ua in user_achievements %}
+      <div class="d-flex align-items-center gap-3 p-2 rounded mb-2 bg-surface border-cyber">
+        <div style="font-size:1.6rem">{{ ua.achievement.icon }}</div>
+        <div>
+          <div class="fw-bold small text-white">{{ ua.achievement.name }}</div>
+          <div class="text-secondary" style="font-size:0.75rem;">{{ ua.achievement.description }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted small mb-0">Complete your first lesson, course, or assessment to unlock verified achievement badges.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Recommended Cyber Labs Card -->
+    <div class="card-cyber p-4">
+      <h2 class="h5 fw-bold mb-2">Practice Labs</h2>
+      <p class="text-secondary small mb-3">Hands-on, in-browser vulnerability simulations.</p>
+      <div class="d-flex flex-column gap-2">
+        <a href="{% url 'lab_detail' slug='sql-injection-lab' %}" class="p-2 rounded bg-surface border-cyber text-decoration-none d-flex justify-content-between align-items-center">
+          <span class="small text-white">SQL Injection Lab</span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+        <a href="{% url 'lab_detail' slug='xss-lab' %}" class="p-2 rounded bg-surface border-cyber text-decoration-none d-flex justify-content-between align-items-center">
+          <span class="small text-white">Cross-Site Scripting Lab</span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+        <a href="{% url 'lab_detail' slug='idor-lab' %}" class="p-2 rounded bg-surface border-cyber text-decoration-none d-flex justify-content-between align-items-center">
+          <span class="small text-white">IDOR Authorization Lab</span>
+          <i class="bi bi-chevron-right text-muted small"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

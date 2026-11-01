@@ -1,0 +1,70 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Assessment Result: {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:850px">
+  <div class="card-cyber p-4 p-md-5 mb-4 text-center">
+    <div style="font-size:3.5rem">
+      {% if passed %}🎉{% else %}⚠️{% endif %}
+    </div>
+    <h1 class="h3 fw-bold mt-2">
+      {% if passed %}Assessment Passed!{% else %}Assessment Not Passed{% endif %}
+    </h1>
+    <p class="text-secondary small">
+      {% if passed %}
+        Congratulations! You have demonstrated a solid understanding of the concepts.
+      {% else %}
+        You did not reach the {{ quiz.passing_score }}% passing threshold. Review the questions and retry.
+      {% endif %}
+    </p>
+
+    <div class="d-inline-block p-3 px-5 my-3 rounded bg-dark border border-secondary">
+      <div class="display-5 fw-bold {% if passed %}text-success{% else %}text-danger{% endif %}">{{ score_percent }}%</div>
+      <div class="small text-muted">Passing threshold: {{ quiz.passing_score }}%</div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <a href="{% url 'quiz_detail' quiz_id=quiz.id %}" class="btn btn-cyber-outline btn-sm">Assessment Info</a>
+      <a href="{% url 'course_detail' slug=quiz.course.slug %}" class="btn btn-cyber-primary btn-sm">Back to Course</a>
+    </div>
+  </div>
+
+  <!-- Detailed Question Breakdown -->
+  <h2 class="h5 fw-bold mb-3">Detailed Assessment Review</h2>
+  {% for res in detailed_results %}
+  <div class="card-cyber p-4 mb-3" style="border-left: 4px solid {% if res.is_correct %}var(--accent-green){% else %}var(--accent-red){% endif %}">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <h3 class="h6 fw-bold mb-0">Question {{ forloop.counter }}</h3>
+      {% if res.is_correct %}
+        <span class="badge-cyber badge-beginner">Correct (+{{ res.question.points }} pt)</span>
+      {% else %}
+        <span class="badge-cyber badge-advanced">Incorrect (0 pt)</span>
+      {% endif %}
+    </div>
+    <p class="text-secondary small mb-3">{{ res.question.question }}</p>
+
+    <div class="small mb-2">
+      <span class="text-muted">Your answer:</span>
+      <strong class="{% if res.is_correct %}text-success{% else %}text-danger{% endif %}">
+        {{ res.selected_option.option_text|default:"None selected" }}
+      </strong>
+    </div>
+
+    {% if not res.is_correct and res.correct_option %}
+    <div class="small mb-2">
+      <span class="text-muted">Correct answer:</span>
+      <strong class="text-success">{{ res.correct_option.option_text }}</strong>
+    </div>
+    {% endif %}
+
+    {% if res.question.explanation %}
+    <div class="mt-2 p-2 rounded small text-secondary" style="background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.15)">
+      <strong class="text-cyan">Explanation:</strong> {{ res.question.explanation }}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} — CyberLab Ethiopia</title>
+  <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- CyberLab Design System -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Left Navigation Sidebar -->
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="app-sidebar-header">
+      <a href="{% url 'home' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span class="fw-bold text-white" style="font-family:var(--font-heading)">CyberLab <span class="text-cyan">ET</span></span>
+      </a>
+      <button class="btn btn-sm d-lg-none text-muted p-0" onclick="toggleSidebar()">
+        <i class="bi bi-x-lg fs-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Items -->
+    <nav class="app-sidebar-nav">
+      {% if user.is_platform_admin %}
+        <div class="px-3 py-1 small text-muted text-uppercase fw-semibold" style="letter-spacing:0.05em; font-size: 0.7rem;">Admin Console</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> Overview
+        </a>
+        <a href="/django-admin/accounts/user/" target="_blank" class="sidebar-nav-item">
+          <i class="bi bi-people"></i> User Directory
+        </a>
+        <a href="/django-admin/courses/course/" target="_blank" class="sidebar-nav-item">
+          <i class="bi bi-journal-bookmark"></i> Courses & Modules
+        </a>
+        <a href="/django-admin/labs/lab/" target="_blank" class="sidebar-nav-item">
+          <i class="bi bi-cpu"></i> Cyber Labs
+        </a>
+        <a href="/django-admin/quizzes/quiz/" target="_blank" class="sidebar-nav-item">
+          <i class="bi bi-patch-question"></i> Quizzes
+        </a>
+        <a href="/django-admin/progress/feedback/" target="_blank" class="sidebar-nav-item">
+          <i class="bi bi-chat-square-text"></i> Feedback Inbox
+        </a>
+      {% else %}
+        <div class="px-3 py-1 small text-muted text-uppercase fw-semibold" style="letter-spacing:0.05em; font-size: 0.7rem;">Learner Hub</div>
+        <a href="{% url 'student_dashboard' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{% url 'course_list' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'course_list' %}active{% endif %}">
+          <i class="bi bi-journal-code"></i> Course Catalog
+        </a>
+        <a href="{% url 'lab_list' %}" class="sidebar-nav-item {% if request.resolver_match.url_name == 'lab_list' %}active{% endif %}">
+          <i class="bi bi-cpu"></i> Cyber Labs
+        </a>
+        <a href="{% url 'home' %}#learning-paths" class="sidebar-nav-item">
+          <i class="bi bi-signpost-split"></i> Learning Paths
+        </a>
+      {% endif %}
+
+      <div class="px-3 pt-3 pb-1 small text-muted text-uppercase fw-semibold" style="letter-spacing:0.05em; font-size: 0.7rem;">Quick Links</div>
+      <a href="{% url 'home' %}" class="sidebar-nav-item">
+        <i class="bi bi-globe"></i> Main Portal
+      </a>
+      <a href="{% url 'about' %}" class="sidebar-nav-item">
+        <i class="bi bi-info-circle"></i> About CyberLab
+      </a>
+    </nav>
+
+    <!-- User Profile Strip in Sidebar Footer -->
+    <div class="app-sidebar-footer d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2 overflow-hidden">
+        <div class="rounded-circle d-flex align-items-center justify-content-center bg-surface border-cyber fw-bold text-cyan" style="width:34px;height:34px;font-size:0.8rem;flex-shrink:0;">
+          {{ user.username|slice:":1"|upper }}
+        </div>
+        <div class="overflow-hidden">
+          <div class="text-white small text-truncate fw-semibold">{{ user.first_name|default:user.username }}</div>
+          <div class="text-muted text-truncate" style="font-size:0.75rem;">{{ user.get_role_display }}</div>
+        </div>
+      </div>
+      <a href="{% url 'logout' %}" class="text-muted p-1 hover-text-white" title="Sign out">
+        <i class="bi bi-box-arrow-right fs-5"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Layout Area -->
+  <div class="app-main-content">
+    <!-- Topbar Header -->
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm d-lg-none text-white p-0" onclick="toggleSidebar()">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="d-none d-sm-flex align-items-center gap-2 text-secondary small">
+          <span>CyberLab</span>
+          <i class="bi bi-chevron-right" style="font-size:0.75rem;"></i>
+          <span class="text-white fw-medium">{% block breadcrumb %}Dashboard{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="badge-cyber badge-beginner small d-none d-md-inline-flex">
+          <i class="bi bi-mortarboard-fill"></i> {{ user.university|default:"Ethiopian Cyber Initiative" }}
+        </div>
+        <a href="{% url 'logout' %}" class="btn-cyber-outline btn-sm">
+          <i class="bi bi-power"></i> Sign Out
+        </a>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="app-page-body">
+      {% if messages %}
+      <div class="mb-4">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show border-0 rounded-2 shadow-sm" role="alert" style="background:#172033;border-left:4px solid {% if message.tags == 'error' %}#EF4444{% else %}#06B6D4{% endif %} !important;color:#F8FAFC;">
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block app_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() {
+  document.getElementById('appSidebar').classList.toggle('show');
+}
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

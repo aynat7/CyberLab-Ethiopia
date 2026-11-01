@@ -1,0 +1,97 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Course Catalog{% endblock %}
+
+{% block content %}
+<div class="py-5">
+  <div class="container" style="max-width: 1240px;">
+    <!-- Catalog Header -->
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+      <div>
+        <div class="badge-cyber badge-intermediate mb-2">Curriculum Catalog</div>
+        <h1 class="h2 fw-bold mb-1">Explore Cybersecurity Courses</h1>
+        <p class="text-secondary small mb-0">Structured university courses covering foundations, web security, and system defense.</p>
+      </div>
+      <div class="text-muted small">
+        Showing <strong>{{ courses|length }}</strong> available courses
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls Bar -->
+    <div class="card-cyber p-3 mb-4">
+      <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-cyber text-muted"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-cyber" placeholder="Search by title or topic...">
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <select name="category" class="form-select form-control-cyber" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <select name="difficulty" class="form-select form-control-cyber" onchange="this.form.submit()">
+            <option value="">All Difficulties</option>
+            <option value="beginner" {% if selected_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+            <option value="intermediate" {% if selected_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+            <option value="advanced" {% if selected_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+          </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+          <button type="submit" class="btn-cyber-primary btn-sm w-100">Filter</button>
+          {% if search_query or selected_category or selected_difficulty %}
+            <a href="{% url 'course_list' %}" class="btn-cyber-outline btn-sm">Reset</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Course Cards Grid -->
+    <div class="row g-4">
+      {% for course in courses %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card-cyber h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge-cyber badge-{{ course.difficulty }}">{{ course.get_difficulty_display }}</span>
+            <span class="badge bg-dark border border-secondary small">{{ course.category.name|default:"General" }}</span>
+          </div>
+          <h3 class="h5 fw-bold mb-2">{{ course.title }}</h3>
+          <p class="text-secondary small flex-grow-1 mb-4">{{ course.short_desc|default:course.description|truncatewords:20 }}</p>
+
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-cyber">
+            <span class="small text-muted"><i class="bi bi-clock me-1"></i>{{ course.duration_hours|default:"3.0" }} Hours</span>
+            {% if course.id in enrolled_course_ids %}
+              <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-outline btn-sm text-cyan">
+                <i class="bi bi-check2-circle me-1"></i> Enrolled
+              </a>
+            {% else %}
+              <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-primary btn-sm">
+                View Details
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <div class="p-5 card-cyber mx-auto" style="max-width: 500px;">
+          <i class="bi bi-search text-cyan fs-1 mb-3 d-block"></i>
+          <h4 class="fw-bold">No courses match your criteria</h4>
+          <p class="text-secondary small mb-3">Try adjusting your search terms or clearing current category filters.</p>
+          <a href="{% url 'course_list' %}" class="btn-cyber-outline btn-sm">Clear Filters</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
