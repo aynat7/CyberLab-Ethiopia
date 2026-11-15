@@ -1,0 +1,607 @@
+{% load static %}
+<!-- SECTION C: INTERACTIVE SIMULATION WORKSPACE -->
+<div class="workspace-simulation-panel">
+
+  <!-- ======================================================== -->
+  <!-- 1. SQL INJECTION SIMULATION (CYBERBANK PORTAL) -->
+  <!-- ======================================================== -->
+  {% if lab.slug == 'sql-injection-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <!-- Simulation Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            sql-injection-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-database-check text-cyan"></i> CyberBank Student Account Query Portal
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> Vulnerable String Interpolation Sandbox
+      </span>
+    </div>
+
+    <!-- Scenario Description -->
+    <p class="text-secondary small mb-3" style="line-height: 1.5;">
+      Test the username query endpoint against the fictional CyberBank database. Observe how raw string concatenation permits attackers to break out of SQL literals and alter query logic.
+    </p>
+
+    <!-- Quick Example Payloads Toolbar -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Test Payloads:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to test scenario instantly:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunSQL('\'', 'unsafe')">
+          <i class="bi bi-play me-1"></i> <strong>Task 1:</strong> Quote Anomaly (<code>'</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunSQL('\' OR 1=1 --', 'unsafe')">
+          <i class="bi bi-bug me-1"></i> <strong>Task 2:</strong> Auth Bypass (<code>' OR 1=1 --</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunSQL('\' UNION SELECT id, username, email, role FROM users --', 'unsafe')">
+          <i class="bi bi-database-exclamation me-1"></i> <strong>Task 3:</strong> Union Leak (<code>' UNION SELECT...</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunSQL('alice_eth', 'safe')">
+          <i class="bi bi-shield-check me-1"></i> Parameterized Safe Query (<code>alice_eth</code>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Simulation Controls -->
+    <div class="p-3 rounded bg-surface border-cyber mb-3">
+      <label class="form-label small text-muted mb-1 fw-semibold" for="sqlInput">Lookup Username Query:</label>
+      <div class="input-group mb-2">
+        <span class="input-group-text bg-dark border-cyber text-cyan font-mono"><i class="bi bi-search"></i></span>
+        <input type="text" id="sqlInput" class="form-control form-control-cyber font-mono" placeholder="Try: alice_eth, ' or ' OR 1=1 --" onkeydown="if(event.key==='Enter') CyberLabWorkspace.runSQL('unsafe')">
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-cyber-danger btn-sm" onclick="CyberLabWorkspace.runSQL('unsafe')">
+          <i class="bi bi-exclamation-triangle me-1"></i> Execute Unsafe Query
+        </button>
+        <button type="button" class="btn btn-cyber-primary btn-sm" onclick="CyberLabWorkspace.runSQL('safe')">
+          <i class="bi bi-shield-check me-1"></i> Execute Parameterized Query
+        </button>
+        <button type="button" class="btn btn-cyber-outline btn-sm ms-auto" onclick="CyberLabWorkspace.resetSQL()">
+          <i class="bi bi-eraser me-1"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Execution Output Terminal -->
+    <div id="sqlOutputArea">
+      <div class="terminal" style="min-height: 240px; max-height: 480px;">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">Query Execution Output &bull; Database Engine Ready</span>
+        </div>
+        <div class="terminal-body font-mono p-3" style="min-height: 180px; max-height: 420px; overflow-y: auto;">
+          <div class="text-muted small mb-2">
+            [SYSTEM READY] MySQL Backend Simulation initialized for schema: <span class="text-cyan">cyberbank_db</span>
+          </div>
+          <div class="p-3 rounded mb-2" style="background: rgba(6,182,212,0.06); border: 1px dashed rgba(6,182,212,0.3);">
+            <div class="text-cyan fw-bold small mb-1"><i class="bi bi-terminal me-1"></i> Target Objectives:</div>
+            <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.5;">
+              1. Enter a single quote <code>'</code> to break out of SQL string literals (Task 1).<br>
+              2. Inject a boolean tautology <code>' OR 1=1 --</code> to bypass access authentication (Task 2).<br>
+              3. Perform a UNION SELECT injection to dump protected user records (Task 3).
+            </div>
+          </div>
+          <div class="text-muted small mt-2">
+            Click any payload button above or type into the input field to trigger execution. Output will appear here.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. XSS LAB SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'xss-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            xss-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-code-slash text-cyan"></i> Addis Forum Comment Injection Sandbox
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> Reflected XSS Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Enter community comments to test reflected script execution, filter bypasses, and context-aware entity encoding in the Addis Forum comment engine.
+    </p>
+
+    <!-- Quick Example Payloads Toolbar -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Test Payloads:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to test comment payload:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunXSS('<script>alert(\'XSS\')<\\/script>')">
+          <i class="bi bi-play me-1"></i> <strong>Task 1:</strong> Script Tag (<code>&lt;script&gt;</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunXSS('<img src=x onerror=alert(1)>')">
+          <i class="bi bi-bug me-1"></i> <strong>Task 2:</strong> Event Handler (<code>&lt;img onerror&gt;</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunXSS('Hello from Ethiopia Cybersecurity Lab!')">
+          <i class="bi bi-chat-text me-1"></i> Safe Plain Comment
+        </button>
+      </div>
+    </div>
+
+    <!-- Simulation Controls -->
+    <div class="p-3 rounded bg-surface border-cyber mb-3">
+      <label class="form-label small text-muted mb-1 fw-semibold" for="xssInput">Post Comment Input:</label>
+      <div class="input-group mb-2">
+        <span class="input-group-text bg-dark border-cyber text-cyan font-mono"><i class="bi bi-code"></i></span>
+        <input type="text" id="xssInput" class="form-control form-control-cyber font-mono" placeholder="Try: <script>alert('XSS')</script> or <img src=x onerror=alert(1)>" onkeydown="if(event.key==='Enter') CyberLabWorkspace.runXSS()">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-cyber-primary btn-sm" onclick="CyberLabWorkspace.runXSS()">
+          <i class="bi bi-play-circle me-1"></i> Test Comment Output
+        </button>
+        <button type="button" class="btn btn-cyber-outline btn-sm ms-auto" onclick="CyberLabWorkspace.resetXSS()">
+          <i class="bi bi-eraser me-1"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Execution Output Terminal -->
+    <div id="xssOutputArea">
+      <div class="terminal" style="min-height: 240px; max-height: 480px;">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">XSS Reflection Analysis Console</span>
+        </div>
+        <div class="terminal-body font-mono p-3" style="min-height: 180px; max-height: 420px; overflow-y: auto;">
+          <div class="text-muted small mb-2">[PARSER READY] Waiting for comment input on endpoint: <code>/addis-forum/post</code></div>
+          <div class="p-3 rounded" style="background: rgba(6,182,212,0.06); border: 1px dashed rgba(6,182,212,0.3);">
+            <div class="text-cyan fw-bold small mb-1">Target Objectives:</div>
+            <div class="text-secondary small">Submit a payload using the input above or click one of the quick test payload buttons to observe browser reflection and safe entity encoding.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 3. AUTHENTICATION SECURITY SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'auth-security-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            auth-security-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-key-fill text-cyan"></i> Enterprise Login & User Enumeration Console
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> Authentication Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Probe usernames to analyze differential error messages (user enumeration) and execute a simulated dictionary attack against the discovered account.
+    </p>
+
+    <!-- Quick Payloads -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Test Accounts:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to probe username immediately:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.probeUser('admin')">
+          Probe: <code>admin</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.probeUser('guest')">
+          Probe: <code>guest</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.probeUser('dawit_eth')">
+          <strong>Task 1:</strong> Probe Valid User: <code>dawit_eth</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runBruteForce()">
+          <strong>Task 2:</strong> Run Wordlist on <code>dawit_eth</code>
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="p-3 rounded bg-surface border-cyber h-100">
+          <label class="form-label small text-muted mb-1 fw-semibold" for="authUserInput">Username Enumeration Probe:</label>
+          <div class="input-group mb-2">
+            <span class="input-group-text bg-dark border-cyber text-cyan font-mono"><i class="bi bi-person"></i></span>
+            <input type="text" id="authUserInput" class="form-control form-control-cyber font-mono" placeholder="Try: admin, guest, or dawit_eth" onkeydown="if(event.key==='Enter') CyberLabWorkspace.probeUser()">
+          </div>
+          <button type="button" class="btn btn-cyber-outline btn-sm w-100" onclick="CyberLabWorkspace.probeUser()">
+            <i class="bi bi-person-check me-1"></i> Probe Username
+          </button>
+          <div id="authEnumResult" class="mt-3"></div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="p-3 rounded bg-surface border-cyber h-100">
+          <label class="form-label small text-muted mb-1 fw-semibold">Simulate Dictionary Attack:</label>
+          <div class="text-muted small mb-2" style="font-size: 0.75rem;">
+            Target Account: <strong class="text-cyan font-mono">dawit_eth</strong>
+          </div>
+          <button type="button" class="btn btn-cyber-danger btn-sm w-100 mb-2" onclick="CyberLabWorkspace.runBruteForce()">
+            <i class="bi bi-unlock-fill me-1"></i> Launch Dictionary Brute-Force
+          </button>
+          <div id="authCrackResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4. IDOR SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'idor-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            idor-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-person-badge text-cyan"></i> Student Records REST API Inspector
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> IDOR & Access Control Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Logged-in identity: <strong class="text-white">Alice Tesfaye (ID: 1001)</strong>. Test manipulating the <code>user_id</code> parameter to inspect access control policies.
+    </p>
+
+    <!-- Quick Payloads -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Test Parameters:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to test object identifiers:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunIDOR('1001', 'unsafe')">
+          <strong>Task 1:</strong> Predictable ID <code>1001</code> (Own Profile)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunIDOR('1002', 'unsafe')">
+          <strong>Task 2:</strong> Tamper ID <code>1002</code> (Bob Girma)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunIDOR('1003', 'unsafe')">
+          Tamper ID <code>1003</code> (Carol Kebede)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.autoRunIDOR('1002', 'safe')">
+          Safe Mode (Owner Enforced)
+        </button>
+      </div>
+    </div>
+
+    <div class="p-3 rounded bg-surface border-cyber mb-3">
+      <label class="form-label small text-muted mb-1 fw-semibold" for="idorUserId">API Request Parameter:</label>
+      <div class="input-group mb-3">
+        <span class="input-group-text bg-dark border-cyber text-muted font-mono" style="font-size: 0.78rem;">GET /api/v1/students?user_id=</span>
+        <input type="number" id="idorUserId" class="form-control form-control-cyber font-mono" value="1001" placeholder="1001, 1002, 1003" onkeydown="if(event.key==='Enter') CyberLabWorkspace.runIDOR('unsafe')">
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-cyber-danger btn-sm" onclick="CyberLabWorkspace.runIDOR('unsafe')">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Unsafe Access (No Authorization Check)
+        </button>
+        <button type="button" class="btn btn-cyber-primary btn-sm" onclick="CyberLabWorkspace.runIDOR('safe')">
+          <i class="bi bi-shield-lock me-1"></i> Safe Access (With Owner Check)
+        </button>
+      </div>
+    </div>
+
+    <div id="idorOutputArea"></div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 5. HTTP SECURITY HEADERS SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'http-headers-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            http-headers-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-file-earmark-code text-cyan"></i> HTTP Response Header Auditor & Clickjacking Tester
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-shield-exclamation me-1"></i> Security Headers Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Audit target server headers to discover missing anti-clickjacking directives and formulate a restrictive Content Security Policy.
+    </p>
+
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+      <button type="button" class="btn btn-cyber-primary btn-sm" onclick="CyberLabWorkspace.auditHeaders()">
+        <i class="bi bi-search me-1"></i> <strong>Task 1:</strong> Audit Response Headers
+      </button>
+      <button type="button" class="btn btn-cyber-outline btn-sm" onclick="CyberLabWorkspace.testClickjacking()">
+        <i class="bi bi-window-stack me-1"></i> <strong>Task 2:</strong> Test Iframe Clickjacking
+      </button>
+    </div>
+
+    <div id="headersOutputArea"></div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 6. PASSWORD SECURITY SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'password-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            password-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-shield-lock text-cyan"></i> Interactive Password Entropy Evaluator
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-key me-1"></i> Entropy & Policy Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Evaluate candidate password entropy vs rainbow table lookups. Discover why dictionary patterns trigger blacklist warnings and formulate a high-entropy passphrase.
+    </p>
+
+    <!-- Quick Buttons -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Test Passwords:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to evaluate candidate immediately:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.testPassword('password123')">
+          <strong>Task 1:</strong> Dictionary Fail (<code>password123</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.testPassword('admin2024')">
+          Weak (<code>admin2024</code>)
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.testPassword('CyberSecurityEth#2026_Enterprise')">
+          <strong>Task 2:</strong> High Entropy (<code>CyberSecurityEth#2026_Enterprise</code>)
+        </button>
+      </div>
+    </div>
+
+    <div class="p-3 rounded bg-surface border-cyber mb-3">
+      <label class="form-label small text-muted mb-1 fw-semibold" for="passwordInput">Test Password Candidate:</label>
+      <div class="input-group mb-2">
+        <span class="input-group-text bg-dark border-cyber text-cyan font-mono"><i class="bi bi-key"></i></span>
+        <input type="text" id="passwordInput" class="form-control form-control-cyber font-mono" placeholder="Type candidate password here...">
+      </div>
+      <div id="passwordResultArea"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 7. NETWORK SECURITY FUNDAMENTALS SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'network-security-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            network-security-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-terminal text-cyan"></i> Simulated Network Terminal
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-router me-1"></i> Network Recon Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Audit target gateway host <code class="text-cyan font-mono">192.168.10.50</code>. Scan for unencrypted protocols and inspect captured packet telemetry files.
+    </p>
+
+    <!-- Quick Run Commands -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Run Commands:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to execute in terminal:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runNetworkCommand('nmap 192.168.10.50')">
+          <i class="bi bi-search me-1"></i> <strong>Task 1:</strong> <code>nmap 192.168.10.50</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runNetworkCommand('cat packet_capture.txt')">
+          <i class="bi bi-file-earmark-binary me-1"></i> <strong>Task 2:</strong> <code>cat packet_capture.txt</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runNetworkCommand('help')">
+          <code>help</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runNetworkCommand('clear')">
+          <code>clear</code>
+        </button>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="sim-terminal-screen" id="networkTerminalScreen">
+      <div class="text-muted small mb-2">CyberLab Virtual Network Terminal v2.4 (Simulated Environment)</div>
+      <div class="text-secondary small mb-2">Available commands: <code>nmap 192.168.10.50</code>, <code>cat packet_capture.txt</code>, <code>help</code>, <code>clear</code></div>
+      <div id="networkTerminalHistory"></div>
+      <div class="d-flex align-items-center gap-1 mt-2">
+        <span class="sim-terminal-prompt font-mono fw-bold">student@cyberlab:~$</span>
+        <input type="text" id="networkTerminalInput" class="bg-transparent border-0 text-white font-mono flex-grow-1 p-0" style="outline:none;" placeholder="Type command here..." onkeydown="CyberLabWorkspace.handleNetworkKey(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 8. LINUX SECURITY SIMULATION -->
+  <!-- ======================================================== -->
+  {% elif lab.slug == 'linux-security-lab' %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+          <span class="text-muted small font-mono" style="font-size: 0.72rem;">TARGET:</span>
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size: 0.72rem;">
+            linux-security-lab://simulation.local
+          </span>
+        </div>
+        <h2 class="h6 text-white fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-terminal text-cyan"></i> Simulated Linux Security Terminal
+        </h2>
+      </div>
+      <span class="badge bg-danger bg-opacity-25 text-danger border border-danger small">
+        <i class="bi bi-shield-slash me-1"></i> Privilege Escalation Sandbox
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Assess file permissions, world-writable configuration files, and SUID binaries on this simulated Ubuntu 24.04 LTS server.
+    </p>
+
+    <!-- Quick Run Commands -->
+    <div class="p-2 px-3 rounded bg-surface border-cyber mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+        <span class="text-white small fw-bold" style="font-size: 0.75rem;">
+          <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Quick Audit Commands:
+        </span>
+        <span class="text-muted small" style="font-size: 0.7rem;">Click to execute in terminal:</span>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-cyber-primary py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runLinuxCommand('ls -la /var/www/html')">
+          <i class="bi bi-folder-check me-1"></i> <strong>Task 1:</strong> <code>ls -la /var/www/html</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-danger py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runLinuxCommand('find / -perm -4000')">
+          <i class="bi bi-key-fill me-1"></i> <strong>Task 2:</strong> <code>find / -perm -4000</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runLinuxCommand('cat /var/www/html/config.php')">
+          <code>cat config.php</code>
+        </button>
+        <button type="button" class="btn btn-sm btn-cyber-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="CyberLabWorkspace.runLinuxCommand('whoami')">
+          <code>whoami</code>
+        </button>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="sim-terminal-screen" id="linuxTerminalScreen">
+      <div class="text-muted small mb-2">CyberLab Linux Audit Console (Ubuntu 24.04 LTS Simulated Sandbox)</div>
+      <div class="text-secondary small mb-2">Available commands: <code>ls -la /var/www/html</code>, <code>find / -perm -4000</code>, <code>cat /var/www/html/config.php</code>, <code>whoami</code>, <code>help</code>, <code>clear</code></div>
+      <div id="linuxTerminalHistory"></div>
+      <div class="d-flex align-items-center gap-1 mt-2">
+        <span class="sim-terminal-prompt font-mono fw-bold">auditor@sec-node:~$</span>
+        <input type="text" id="linuxTerminalInput" class="bg-transparent border-0 text-white font-mono flex-grow-1 p-0" style="outline:none;" placeholder="Type command here..." onkeydown="CyberLabWorkspace.handleLinuxKey(event)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 9. UNIVERSAL FALLBACK SANDBOX -->
+  <!-- ======================================================== -->
+  {% else %}
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pb-2 border-bottom border-cyber">
+      <div>
+        <h2 class="h6 text-white fw-bold mb-0">
+          <i class="bi bi-terminal text-cyan me-1"></i> Interactive Laboratory Sandbox
+        </h2>
+      </div>
+      <span class="badge bg-dark border border-secondary text-cyan font-mono small">
+        {{ lab.slug }}
+      </span>
+    </div>
+
+    <p class="text-secondary small mb-3">
+      Review the tasks on the left panel, formulate your solutions, and submit the captured flags into each challenge card.
+    </p>
+
+    <div class="terminal" style="min-height: 240px;">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+        <span class="terminal-title">Simulation Console Ready</span>
+      </div>
+      <div class="terminal-body font-mono p-3">
+        <div class="text-muted small mb-2">[LAB ENVIRONMENT ACTIVE] Exercise: {{ lab.title }}</div>
+        <div class="text-secondary small">
+          Please execute your exercises in accordance with the scenario instructions and submit each required flag in the checklist.
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Quick Flag Tip -->
+  <div class="p-3 rounded bg-surface border-cyber d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-info-circle text-cyan fs-5"></i>
+      <span class="small text-secondary">
+        Captured a flag in the simulation? Click <strong>Fill Into Task</strong> to transfer it directly to the challenge card, or copy it into the flag input on the left panel.
+      </span>
+    </div>
+  </div>
+</div>
+

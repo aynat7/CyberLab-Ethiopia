@@ -1,0 +1,285 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+
+{% block title %}Learning Activity Timeline{% endblock %}
+{% block breadcrumb %}Activity Timeline{% endblock %}
+
+{% block extra_head %}
+<style>
+  .timeline-container {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    bottom: 20px;
+    left: 17px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--color-accent-primary) 0%, rgba(6, 182, 212, 0.15) 100%);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    transition: transform var(--transition-fast);
+  }
+  .timeline-item:hover {
+    transform: translateX(4px);
+  }
+  .timeline-item:last-child {
+    margin-bottom: 0;
+  }
+  .timeline-icon-node {
+    position: absolute;
+    left: -2rem;
+    top: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-bg-base);
+    border: 2px solid var(--color-accent-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+    z-index: 2;
+    transform: translateX(-50%);
+  }
+  .filter-pill {
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .filter-pill:hover {
+    color: var(--color-text-primary);
+    border-color: rgba(6, 182, 212, 0.4);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .filter-pill.active {
+    background: rgba(6, 182, 212, 0.15);
+    border-color: var(--color-accent-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block app_content %}
+<div class="container-fluid px-0">
+  <!-- Header Section -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="h3 fw-bold text-white mb-0" style="font-family:var(--font-heading)">
+          Activity <span class="text-cyan">Timeline</span>
+        </h1>
+        <span class="badge-cyber badge-beginner">{{ total_activities }} Events</span>
+      </div>
+      <p class="text-secondary small mb-0">
+        Verified chronological audit of your training progress, practical lab exercises, quiz attempts, and achievements.
+      </p>
+    </div>
+
+    <!-- Quick Navigation Actions -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a href="{% url 'notifications' %}" class="btn btn-sm btn-cyber-outline d-inline-flex align-items-center gap-1">
+        <i class="bi bi-bell text-cyan"></i> Notifications
+      </a>
+      <a href="{% url 'student_dashboard' %}" class="btn btn-sm btn-cyber-outline d-inline-flex align-items-center gap-1">
+        <i class="bi bi-grid-1x2 text-cyan"></i> Dashboard
+      </a>
+      <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary d-inline-flex align-items-center gap-1">
+        <i class="bi bi-journal-plus"></i> Continue Learning
+      </a>
+    </div>
+  </div>
+
+  <!-- Metric Summary Tiles -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2-4 col-md-4">
+      <div class="p-3 rounded bg-surface border-cyber h-100">
+        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.68rem;">Enrollments</div>
+        <div class="fs-4 fw-bold text-white mt-1">{{ enrollments_count }}</div>
+        <div class="text-cyan small" style="font-size:0.7rem;"><i class="bi bi-journal-bookmark me-1"></i>Courses joined</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2-4 col-md-4">
+      <div class="p-3 rounded bg-surface border-cyber h-100">
+        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.68rem;">Lessons Completed</div>
+        <div class="fs-4 fw-bold text-success mt-1">{{ lessons_count }}</div>
+        <div class="text-muted small" style="font-size:0.7rem;"><i class="bi bi-check2-circle me-1 text-success"></i>Knowledge units</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2-4 col-md-4">
+      <div class="p-3 rounded bg-surface border-cyber h-100">
+        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.68rem;">Labs Solved</div>
+        <div class="fs-4 fw-bold text-warning mt-1">{{ labs_count }}</div>
+        <div class="text-muted small" style="font-size:0.7rem;"><i class="bi bi-cpu me-1 text-warning"></i>Hands-on attacks</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2-4 col-md-4">
+      <div class="p-3 rounded bg-surface border-cyber h-100">
+        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.68rem;">Quizzes Taken</div>
+        <div class="fs-4 fw-bold mt-1" style="color:#A78BFA;">{{ quizzes_count }}</div>
+        <div class="text-muted small" style="font-size:0.7rem;"><i class="bi bi-patch-question me-1" style="color:#A78BFA;"></i>Assessments</div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-2-4 col-md-4">
+      <div class="p-3 rounded bg-surface border-cyber h-100">
+        <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.68rem;">Achievements</div>
+        <div class="fs-4 fw-bold mt-1" style="color:#F472B6;">{{ achievements_count }}</div>
+        <div class="text-muted small" style="font-size:0.7rem;"><i class="bi bi-trophy me-1" style="color:#F472B6;"></i>Badges earned</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Toolbar -->
+  <div class="card-cyber p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom border-cyber">
+      <!-- Time Range Filters -->
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="text-muted small fw-semibold me-1"><i class="bi bi-calendar-event me-1 text-cyan"></i>Time Range:</span>
+        <a href="?time=all{% if category != 'all' %}&category={{ category }}{% endif %}" 
+           class="filter-pill {% if time_filter == 'all' %}active{% endif %}">
+          All Time
+        </a>
+        <a href="?time=today{% if category != 'all' %}&category={{ category }}{% endif %}" 
+           class="filter-pill {% if time_filter == 'today' %}active{% endif %}">
+          Today
+        </a>
+        <a href="?time=7d{% if category != 'all' %}&category={{ category }}{% endif %}" 
+           class="filter-pill {% if time_filter == '7d' %}active{% endif %}">
+          Past 7 Days
+        </a>
+        <a href="?time=30d{% if category != 'all' %}&category={{ category }}{% endif %}" 
+           class="filter-pill {% if time_filter == '30d' %}active{% endif %}">
+          Past 30 Days
+        </a>
+      </div>
+
+      <!-- Activity Category Dropdown -->
+      <div class="d-flex align-items-center gap-2">
+        <label for="categoryFilterSelect" class="text-muted small fw-semibold text-nowrap">Category:</label>
+        <select id="categoryFilterSelect" class="form-select form-select-sm bg-surface border-cyber text-white font-mono" style="min-width:180px;" onchange="location = this.value;">
+          <option value="?time={{ time_filter }}&category=all" {% if category == 'all' %}selected{% endif %}>All Activity Types</option>
+          {% for code, label in category_choices %}
+            <option value="?time={{ time_filter }}&category={{ code }}" {% if category == code %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Pills Quick Bar -->
+    <div class="d-flex flex-wrap align-items-center gap-2 pt-3">
+      <span class="text-muted small" style="font-size:0.75rem;">Filter by Type:</span>
+      <a href="?time={{ time_filter }}&category=all" class="badge-cyber {% if category == 'all' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        All ({{ total_activities }})
+      </a>
+      <a href="?time={{ time_filter }}&category=course_enrollment" class="badge-cyber {% if category == 'course_enrollment' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-journal-bookmark me-1"></i> Enrollments ({{ enrollments_count }})
+      </a>
+      <a href="?time={{ time_filter }}&category=lesson_completed" class="badge-cyber {% if category == 'lesson_completed' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-check2-circle me-1"></i> Lessons ({{ lessons_count }})
+      </a>
+      <a href="?time={{ time_filter }}&category=lab_completed" class="badge-cyber {% if category == 'lab_completed' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-cpu me-1"></i> Practical Labs ({{ labs_count }})
+      </a>
+      <a href="?time={{ time_filter }}&category=quiz_attempt" class="badge-cyber {% if category == 'quiz_attempt' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-patch-question me-1"></i> Quizzes ({{ quizzes_count }})
+      </a>
+      <a href="?time={{ time_filter }}&category=achievement_earned" class="badge-cyber {% if category == 'achievement_earned' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-trophy me-1"></i> Achievements ({{ achievements_count }})
+      </a>
+    </div>
+  </div>
+
+  <!-- Chronological Timeline Display -->
+  {% if activities %}
+    <div class="timeline-container my-3 ms-2">
+      {% for act in activities %}
+        <div class="timeline-item">
+          <!-- Timeline Circular Node Icon -->
+          <div class="timeline-icon-node" style="
+            {% if act.activity_type == 'course_enrollment' %}border-color:#06B6D4;color:#06B6D4;box-shadow:0 0 10px rgba(6,182,212,0.3);
+            {% elif act.activity_type == 'lesson_completed' %}border-color:#10B981;color:#10B981;box-shadow:0 0 10px rgba(16,185,129,0.3);
+            {% elif act.activity_type == 'lab_completed' %}border-color:#F59E0B;color:#F59E0B;box-shadow:0 0 10px rgba(245,158,11,0.3);
+            {% elif act.activity_type == 'quiz_attempt' %}border-color:#8B5CF6;color:#8B5CF6;box-shadow:0 0 10px rgba(139,92,246,0.3);
+            {% elif act.activity_type == 'achievement_earned' %}border-color:#EC4899;color:#EC4899;box-shadow:0 0 10px rgba(236,72,153,0.3);
+            {% else %}border-color:#06B6D4;color:#06B6D4;{% endif %}
+          ">
+            {% if act.activity_type == 'course_enrollment' %}<i class="bi bi-journal-bookmark-fill" style="font-size:0.9rem;"></i>
+            {% elif act.activity_type == 'lesson_completed' %}<i class="bi bi-check-lg" style="font-size:1rem;font-weight:bold;"></i>
+            {% elif act.activity_type == 'lab_completed' %}<i class="bi bi-cpu-fill" style="font-size:0.9rem;"></i>
+            {% elif act.activity_type == 'quiz_attempt' %}<i class="bi bi-patch-question-fill" style="font-size:0.9rem;"></i>
+            {% elif act.activity_type == 'achievement_earned' %}<i class="bi bi-trophy-fill" style="font-size:0.9rem;"></i>
+            {% else %}<i class="bi bi-activity" style="font-size:0.9rem;"></i>{% endif %}
+          </div>
+
+          <!-- Activity Details Card -->
+          <div class="card-cyber p-3">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-1 mb-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge-cyber {% if act.activity_type == 'lesson_completed' %}badge-beginner{% elif act.activity_type == 'lab_completed' %}badge-intermediate{% else %}badge-advanced{% endif %}" style="font-size:0.65rem;">
+                  {{ act.get_activity_type_display }}
+                </span>
+                <h2 class="h6 fw-bold text-white mb-0">{{ act.title }}</h2>
+              </div>
+              <span class="text-muted small text-nowrap" style="font-size:0.75rem;" title="{{ act.created_at|date:'Y-m-d H:i:s' }}">
+                <i class="bi bi-clock me-1"></i>{{ act.created_at|timesince }} ago
+                <span class="d-none d-md-inline text-secondary">({{ act.created_at|date:'M d, Y H:i' }})</span>
+              </span>
+            </div>
+
+            {% if act.description %}
+              <p class="text-secondary small mb-2" style="line-height:1.45;">
+                {{ act.description }}
+              </p>
+            {% endif %}
+
+            {% if act.target_url %}
+              <div class="pt-2 border-top border-cyber mt-2">
+                <a href="{{ act.target_url }}" class="btn btn-sm btn-cyber-primary py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;">
+                  <span>Review Activity</span> <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <!-- Empty State -->
+    <div class="card-cyber p-5 text-center">
+      <div class="rounded-circle p-3 mx-auto mb-3" style="width:68px;height:68px;background:rgba(6,182,212,0.1);color:#06B6D4;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-clock-history fs-2"></i>
+      </div>
+      <h3 class="h5 fw-bold text-white mb-2">No Activities Found</h3>
+      <p class="text-secondary small max-w-md mx-auto mb-4" style="max-width:440px;">
+        {% if category != 'all' or time_filter != 'all' %}
+          No logged learning events match your active filters. Try resetting the filters to view your full history.
+        {% else %}
+          Your activity timeline is currently empty. Start enrolling in courses or attacking cyber labs to record your progress!
+        {% endif %}
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'activity_timeline' %}" class="btn btn-sm btn-cyber-outline">Reset Filter</a>
+        <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary">Explore Courses</a>
+        <a href="{% url 'lab_list' %}" class="btn btn-sm btn-cyber-outline">Go to Labs</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,623 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+
+{% block title %}Global Search — CyberLab Ethiopia{% endblock %}
+{% block breadcrumb %}Global Search{% endblock %}
+
+{% block extra_head %}
+<style>
+  .search-hero {
+    background: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.12) 0%, rgba(15, 23, 42, 0) 70%), var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 2.25rem 1.5rem;
+    position: relative;
+    overflow: visible;
+  }
+  .search-input-wrapper {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .search-input-lg {
+    height: 56px;
+    font-size: 1.05rem;
+    padding-left: 3.25rem;
+    padding-right: 3.25rem;
+    background: var(--color-bg-base) !important;
+    border: 2px solid var(--color-border);
+    border-radius: 28px;
+    color: #fff !important;
+    transition: all var(--transition-fast);
+  }
+  .search-input-lg:focus {
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
+    outline: none;
+  }
+  .search-icon-left {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.25rem;
+    color: var(--color-accent-primary);
+    pointer-events: none;
+  }
+  .search-clear-btn {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: none;
+    padding: 0;
+  }
+  .search-clear-btn:hover {
+    color: #fff;
+  }
+  .suggestions-dropdown {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-accent-primary);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    z-index: 1050;
+    max-height: 440px;
+    overflow-y: auto;
+    display: none;
+  }
+  .suggestions-dropdown.show {
+    display: block;
+  }
+  .suggestion-item {
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background var(--transition-fast);
+  }
+  .suggestion-item:last-child {
+    border-bottom: none;
+  }
+  .suggestion-item:hover, .suggestion-item.active {
+    background: rgba(6, 182, 212, 0.12);
+    color: #fff;
+  }
+  .suggestion-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .search-highlight {
+    background: rgba(6, 182, 212, 0.28);
+    color: #38BDF8;
+    padding: 0 2px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .category-nav-tab {
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .category-nav-tab:hover {
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .category-nav-tab.active {
+    color: #fff;
+    background: rgba(6, 182, 212, 0.15);
+    border-color: rgba(6, 182, 212, 0.4);
+    font-weight: 600;
+  }
+  .search-result-card {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    transition: all var(--transition-fast);
+  }
+  .search-result-card:hover {
+    border-color: rgba(6, 182, 212, 0.4);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+  }
+  .filter-pill {
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .filter-pill:hover {
+    color: #fff;
+    border-color: rgba(6, 182, 212, 0.4);
+  }
+  .filter-pill.active {
+    background: rgba(6, 182, 212, 0.15);
+    border-color: var(--color-accent-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .loading-spinner-search {
+    position: absolute;
+    right: 3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+  }
+</style>
+{% endblock %}
+
+{% block app_content %}
+<div class="container-fluid px-0">
+  <!-- Prominent Hero Search Bar -->
+  <div class="search-hero mb-4 text-center">
+    <div class="d-inline-flex align-items-center gap-2 mb-2">
+      <span class="badge-cyber badge-intermediate">
+        <i class="bi bi-search"></i> Unified Search Engine
+      </span>
+      <span class="text-muted small font-mono">Press Ctrl + K</span>
+    </div>
+    <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
+      Search <span class="text-cyan">CyberLab Ethiopia</span>
+    </h1>
+    <p class="text-secondary small mb-4 max-w-lg mx-auto" style="max-width:580px;">
+      Explore courses, educational lessons, curriculum modules, hands-on virtual labs, assessment quizzes, and security reference cheat sheets.
+    </p>
+
+    <!-- Search Form with Live Dropdown -->
+    <div class="search-input-wrapper">
+      <form method="GET" action="{% url 'global_search' %}" id="mainSearchForm" class="m-0">
+        <input type="hidden" name="category" value="{{ category }}">
+        <input type="hidden" name="difficulty" value="{{ difficulty }}">
+        
+        <i class="bi bi-search search-icon-left"></i>
+        <input 
+          type="text" 
+          name="q" 
+          id="mainSearchInput" 
+          class="form-control search-input-lg font-mono shadow-sm" 
+          placeholder="Search by vulnerability, concept, tool, or keyword (e.g. SQLi, XSS, Nmap)..."
+          value="{{ query }}"
+          autocomplete="off"
+          autofocus
+        >
+        <div class="spinner-border spinner-border-sm text-cyan loading-spinner-search" id="searchLoadingSpinner" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <button type="button" class="search-clear-btn" id="searchClearBtn" title="Clear input">
+          <i class="bi bi-x-circle-fill"></i>
+        </button>
+      </form>
+
+      <!-- Live Auto-Complete Suggestions Dropdown -->
+      <div class="suggestions-dropdown text-start shadow-lg" id="suggestionsDropdown">
+        <div class="px-3 py-2 small text-muted text-uppercase fw-semibold border-bottom border-cyber d-flex justify-content-between align-items-center" style="font-size:0.7rem;">
+          <span>Instant Suggestions</span>
+          <span id="suggestionsMeta" class="text-cyan font-mono"></span>
+        </div>
+        <div id="suggestionsList"></div>
+        <div class="p-2 border-top border-cyber bg-surface text-center">
+          <button type="button" class="btn btn-sm btn-link text-cyan text-decoration-none p-0 small" onclick="document.getElementById('mainSearchForm').submit();">
+            View All Results &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search History Row -->
+    {% if recent_searches %}
+      <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-3 pt-2">
+        <span class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-clock-history me-1 text-cyan"></i>Recent:</span>
+        {% for term in recent_searches %}
+          <a href="?q={{ term|urlencode }}&category={{ category }}&difficulty={{ difficulty }}" class="filter-pill text-decoration-none">
+            {{ term }}
+          </a>
+        {% endfor %}
+        <form method="POST" action="{% url 'clear_search_history' %}" class="d-inline m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link btn-sm text-muted p-0 ms-1 text-decoration-none" style="font-size:0.72rem;" title="Clear Search History" onclick="return confirm('Clear recent search history?');">
+            <i class="bi bi-trash3"></i> Clear
+          </button>
+        </form>
+      </div>
+    {% endif %}
+
+    <!-- Popular Searches / Quick Tags -->
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mt-2">
+      <span class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-fire me-1 text-orange"></i>Popular:</span>
+      {% for tag in popular_searches %}
+        <a href="?q={{ tag|urlencode }}&category=all" class="badge-cyber badge-beginner text-decoration-none hover-glow">
+          {{ tag }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Search Filter Navigation Bar -->
+  <div class="card-cyber p-3 mb-4">
+    <!-- Category Tabs with Dynamic Badges -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom border-cyber">
+      <div class="d-flex align-items-center gap-1 flex-wrap">
+        <span class="text-muted small fw-semibold me-2"><i class="bi bi-funnel me-1 text-cyan"></i>Scope:</span>
+        <a href="?q={{ query|urlencode }}&category=all{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'all' %}active{% endif %}">
+          All <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.all }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=courses{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'courses' %}active{% endif %}">
+          <i class="bi bi-journal-code text-cyan"></i> Courses <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.courses }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=lessons{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'lessons' %}active{% endif %}">
+          <i class="bi bi-file-earmark-code text-success"></i> Lessons <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.lessons }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=modules{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'modules' %}active{% endif %}">
+          <i class="bi bi-folder2-open" style="color:#38BDF8;"></i> Modules <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.modules }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=labs{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'labs' %}active{% endif %}">
+          <i class="bi bi-cpu text-warning"></i> Practical Labs <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.labs }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=quizzes{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'quizzes' %}active{% endif %}">
+          <i class="bi bi-patch-question" style="color:#8B5CF6;"></i> Quizzes <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.quizzes }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&category=resources{% if difficulty != 'all' %}&difficulty={{ difficulty }}{% endif %}" 
+           class="category-nav-tab {% if category == 'resources' %}active{% endif %}">
+          <i class="bi bi-bookmark-star" style="color:#EC4899;"></i> Resources <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ counts.resources }}</span>
+        </a>
+      </div>
+
+      <!-- Difficulty Selector Pills -->
+      <div class="d-flex align-items-center gap-1 flex-wrap">
+        <span class="text-muted small fw-semibold me-1">Level:</span>
+        <a href="?q={{ query|urlencode }}&category={{ category }}&difficulty=all" 
+           class="filter-pill {% if difficulty == 'all' %}active{% endif %}">
+          All
+        </a>
+        <a href="?q={{ query|urlencode }}&category={{ category }}&difficulty=beginner" 
+           class="filter-pill {% if difficulty == 'beginner' %}active{% endif %}">
+          Beginner
+        </a>
+        <a href="?q={{ query|urlencode }}&category={{ category }}&difficulty=intermediate" 
+           class="filter-pill {% if difficulty == 'intermediate' %}active{% endif %}">
+          Intermediate
+        </a>
+        <a href="?q={{ query|urlencode }}&category={{ category }}&difficulty=advanced" 
+           class="filter-pill {% if difficulty == 'advanced' %}active{% endif %}">
+          Advanced
+        </a>
+      </div>
+    </div>
+
+    <!-- Active Query Status Banner -->
+    {% if query %}
+      <div class="d-flex justify-content-between align-items-center pt-3">
+        <div class="small text-secondary">
+          Found <strong class="text-white">{{ total_count }}</strong> results matching 
+          <span class="text-cyan font-mono fw-semibold">"{{ query }}"</span>
+          {% if category != 'all' %}in category <span class="badge-cyber badge-beginner">{{ category|title }}</span>{% endif %}
+          {% if difficulty != 'all' %}at <span class="badge-cyber badge-intermediate">{{ difficulty|title }}</span> level{% endif %}
+        </div>
+        <a href="{% url 'global_search' %}" class="btn btn-sm btn-link text-muted text-decoration-none p-0 small">
+          <i class="bi bi-x-circle me-1"></i>Reset filters
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Search Results Stream -->
+  {% if results %}
+    <div class="d-flex flex-column gap-3 mb-4" id="searchResultsStream">
+      {% for item in results %}
+        <div class="search-result-card" id="{{ item.id }}">
+          <div class="d-flex align-items-start gap-3">
+            <!-- Distinctive Category Icon Badge -->
+            <div class="rounded-circle p-2 text-white d-flex align-items-center justify-content-center flex-shrink-0" 
+                 style="width:44px;height:44px;background:{{ item.badge_color }}20;color:{{ item.badge_color }};border:1px solid {{ item.badge_color }}40;">
+              <i class="bi {{ item.icon }} fs-5"></i>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-grow-1 overflow-hidden">
+              <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-1 mb-1">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h2 class="h6 fw-bold text-white mb-0">
+                    <a href="{{ item.url }}" class="text-white text-decoration-none hover-glow" {% if item.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                      {{ item.title_highlighted|safe }}
+                    </a>
+                  </h2>
+                  <span class="badge-cyber" style="background:{{ item.badge_color }}15;color:{{ item.badge_color }};border:1px solid {{ item.badge_color }}40;font-size:0.65rem;">
+                    {{ item.type_label }}
+                  </span>
+                  {% if item.difficulty %}
+                    <span class="badge-cyber {% if item.difficulty_code == 'beginner' %}badge-beginner{% elif item.difficulty_code == 'intermediate' %}badge-intermediate{% else %}badge-advanced{% endif %}" style="font-size:0.65rem;">
+                      {{ item.difficulty }}
+                    </span>
+                  {% endif %}
+                </div>
+
+                <span class="text-muted small text-nowrap font-mono" style="font-size:0.75rem;">
+                  {{ item.meta }}
+                </span>
+              </div>
+
+              <!-- Highlighted Description Preview -->
+              <p class="text-secondary small mb-2" style="line-height:1.45;">
+                {{ item.description_highlighted|safe }}
+              </p>
+
+              <!-- Footer with Context & CTA Action -->
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top border-cyber mt-2">
+                <span class="text-muted small" style="font-size:0.75rem;">
+                  <i class="bi bi-tag me-1 text-cyan"></i>{{ item.category }}
+                </span>
+
+                <a href="{{ item.url }}" class="btn btn-sm btn-cyber-primary py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;" {% if item.is_external %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                  <span>{{ item.action_label }}</span>
+                  {% if item.is_external %}<i class="bi bi-box-arrow-up-right"></i>{% else %}<i class="bi bi-arrow-right"></i>{% endif %}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <!-- No Results State -->
+    <div class="card-cyber p-5 text-center mb-5">
+      <div class="rounded-circle p-3 mx-auto mb-3" style="width:72px;height:72px;background:rgba(239,68,68,0.1);color:#EF4444;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-search fs-2"></i>
+      </div>
+      <h3 class="h5 fw-bold text-white mb-2">No Results Found for "{{ query }}"</h3>
+      <p class="text-secondary small max-w-md mx-auto mb-4" style="max-width:480px;">
+        We couldn't find any courses, lessons, practical labs, or resources matching your query.
+        Check your spelling, try fewer keywords, or explore our recommended topics below.
+      </p>
+
+      <!-- Suggested Topics -->
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        {% for tag in popular_searches %}
+          <a href="?q={{ tag|urlencode }}&category=all" class="badge-cyber badge-beginner text-decoration-none">
+            {{ tag }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'global_search' %}" class="btn btn-sm btn-cyber-outline">Clear Search</a>
+        <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary">Explore All Courses</a>
+      </div>
+    </div>
+  {% else %}
+    <!-- Initial Discovery Hub (Empty Query) -->
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6">
+        <div class="card-cyber p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="h6 fw-bold text-white mb-0"><i class="bi bi-journal-code text-cyan me-2"></i>Popular Courses</h3>
+            <a href="{% url 'course_list' %}" class="small text-cyan text-decoration-none">View Catalog &rarr;</a>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            {% for c in recommended_courses %}
+              <a href="{% url 'course_detail' c.slug %}" class="p-2 rounded bg-surface border-cyber d-flex justify-content-between align-items-center text-decoration-none hover-glow">
+                <div>
+                  <div class="text-white small fw-semibold">{{ c.title }}</div>
+                  <div class="text-muted" style="font-size:0.7rem;">{{ c.category.name|default:"Cybersecurity" }} • {{ c.total_lessons }} Lessons</div>
+                </div>
+                <span class="badge-cyber badge-beginner small" style="font-size:0.65rem;">{{ c.get_difficulty_display }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card-cyber p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="h6 fw-bold text-white mb-0"><i class="bi bi-cpu text-warning me-2"></i>Featured Hands-on Labs</h3>
+            <a href="{% url 'lab_list' %}" class="small text-cyan text-decoration-none">Explore Labs &rarr;</a>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            {% for lab in recommended_labs %}
+              <a href="{% url 'lab_workspace' lab.slug %}" class="p-2 rounded bg-surface border-cyber d-flex justify-content-between align-items-center text-decoration-none hover-glow">
+                <div>
+                  <div class="text-white small fw-semibold">{{ lab.title }}</div>
+                  <div class="text-muted" style="font-size:0.7rem;">{{ lab.category }} • {{ lab.points }} Pts</div>
+                </div>
+                <span class="badge-cyber badge-intermediate small" style="font-size:0.65rem;">{{ lab.get_difficulty_display }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Search Input Elements
+const searchInput = document.getElementById('mainSearchInput');
+const clearBtn = document.getElementById('searchClearBtn');
+const dropdown = document.getElementById('suggestionsDropdown');
+const suggestionsList = document.getElementById('suggestionsList');
+const suggestionsMeta = document.getElementById('suggestionsMeta');
+const loadingSpinner = document.getElementById('searchLoadingSpinner');
+
+let debounceTimer = null;
+let activeIndex = -1;
+
+// Toggle clear button visibility
+function updateClearBtn() {
+  if (clearBtn && searchInput) {
+    clearBtn.style.display = searchInput.value.trim() ? 'block' : 'none';
+  }
+}
+
+if (searchInput) {
+  updateClearBtn();
+  searchInput.addEventListener('input', function() {
+    updateClearBtn();
+    const query = this.value.trim();
+
+    if (query.length < 2) {
+      hideSuggestions();
+      return;
+    }
+
+    // Debounce AJAX request (220ms)
+    clearTimeout(debounceTimer);
+    if (loadingSpinner) loadingSpinner.style.display = 'block';
+
+    debounceTimer = setTimeout(() => {
+      fetchSuggestions(query);
+    }, 220);
+  });
+
+  // Keyboard Navigation: Arrow Up, Arrow Down, Enter, Escape
+  searchInput.addEventListener('keydown', function(e) {
+    const items = suggestionsList.querySelectorAll('.suggestion-item');
+    if (!dropdown.classList.contains('show') || items.length === 0) {
+      if (e.key === 'Escape') hideSuggestions();
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % items.length;
+      updateActiveSuggestion(items);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+      updateActiveSuggestion(items);
+    } else if (e.key === 'Enter') {
+      if (activeIndex >= 0 && items[activeIndex]) {
+        e.preventDefault();
+        items[activeIndex].click();
+      }
+    } else if (e.key === 'Escape') {
+      hideSuggestions();
+    }
+  });
+}
+
+function updateActiveSuggestion(items) {
+  items.forEach((item, idx) => {
+    if (idx === activeIndex) {
+      item.classList.add('active');
+      item.scrollIntoView({ block: 'nearest' });
+    } else {
+      item.classList.remove('active');
+    }
+  });
+}
+
+if (clearBtn) {
+  clearBtn.addEventListener('click', function() {
+    searchInput.value = '';
+    updateClearBtn();
+    hideSuggestions();
+    searchInput.focus();
+  });
+}
+
+function hideSuggestions() {
+  if (dropdown) dropdown.classList.remove('show');
+  if (loadingSpinner) loadingSpinner.style.display = 'none';
+  activeIndex = -1;
+}
+
+function fetchSuggestions(query) {
+  fetch(`/search/suggestions/?q=${encodeURIComponent(query)}`, {
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (loadingSpinner) loadingSpinner.style.display = 'none';
+
+    if (data.suggestions && data.suggestions.length > 0) {
+      suggestionsMeta.textContent = `${data.total_found} match${data.total_found > 1 ? 'es' : ''}`;
+      suggestionsList.innerHTML = data.suggestions.map(s => `
+        <a href="${s.url}" class="suggestion-item">
+          <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="suggestion-icon" style="background:${s.badge_color}20;color:${s.badge_color};">
+              <i class="bi ${s.icon}"></i>
+            </div>
+            <div class="overflow-hidden">
+              <div class="text-white small fw-semibold text-truncate">${s.title}</div>
+              <div class="text-muted" style="font-size:0.7rem;">${s.type} • ${s.category}</div>
+            </div>
+          </div>
+          <span class="badge-cyber badge-beginner small ms-2" style="font-size:0.65rem;">${s.difficulty}</span>
+        </a>
+      `).join('');
+      dropdown.classList.add('show');
+      activeIndex = -1;
+    } else {
+      hideSuggestions();
+    }
+  })
+  .catch(err => {
+    console.error('Search error:', err);
+    if (loadingSpinner) loadingSpinner.style.display = 'none';
+    hideSuggestions();
+  });
+}
+
+// Close suggestions on outside click
+document.addEventListener('click', function(e) {
+  if (dropdown && searchInput && !dropdown.contains(e.target) && !searchInput.contains(e.target)) {
+    hideSuggestions();
+  }
+});
+
+// Global Keyboard Shortcut: Ctrl + K
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey && e.key === 'k') || (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) {
+    e.preventDefault();
+    if (searchInput) {
+      searchInput.focus();
+      searchInput.select();
+    }
+  }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,390 @@
+{% extends "layouts/app_shell.html" %}
+{% load static %}
+
+{% block title %}Notification Center{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+
+{% block extra_head %}
+<style>
+  .notification-card {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1.15rem;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+  }
+  .notification-card:hover {
+    border-color: rgba(6, 182, 212, 0.4);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  .notification-card.unread {
+    border-left: 4px solid var(--color-accent-primary);
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.05) 0%, var(--color-bg-surface) 100%);
+  }
+  .type-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.25rem;
+  }
+  .unread-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-accent-primary);
+    box-shadow: 0 0 8px var(--color-accent-primary);
+    display: inline-block;
+  }
+  .filter-pill {
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .filter-pill:hover {
+    color: var(--color-text-primary);
+    border-color: rgba(6, 182, 212, 0.4);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .filter-pill.active {
+    background: rgba(6, 182, 212, 0.15);
+    border-color: var(--color-accent-primary);
+    color: #fff;
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block app_content %}
+<div class="container-fluid px-0">
+  <!-- Header Section -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="h3 fw-bold text-white mb-0" style="font-family:var(--font-heading)">
+          Notification <span class="text-cyan">Center</span>
+        </h1>
+        {% if unread_count > 0 %}
+          <span class="badge bg-danger rounded-pill">{{ unread_count }} unread</span>
+        {% endif %}
+      </div>
+      <p class="text-secondary small mb-0">
+        Review real-time updates for courses, hands-on lab achievements, assessments, and platform alerts.
+      </p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% if unread_count > 0 %}
+        <form method="POST" action="{% url 'mark_all_notifications_read' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-cyber-primary d-inline-flex align-items-center gap-1">
+            <i class="bi bi-check2-all"></i> Mark All as Read
+          </button>
+        </form>
+      {% endif %}
+
+      {% if read_count > 0 %}
+        <form method="POST" action="{% url 'clear_read_notifications' %}" class="m-0" onsubmit="return confirm('Clear all read notifications?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-cyber-outline text-muted d-inline-flex align-items-center gap-1">
+            <i class="bi bi-trash3"></i> Clear Read
+          </button>
+        </form>
+      {% endif %}
+
+      <a href="{% url 'activity_timeline' %}" class="btn btn-sm btn-cyber-outline d-inline-flex align-items-center gap-1">
+        <i class="bi bi-clock-history text-cyan"></i> Activity Timeline
+      </a>
+    </div>
+  </div>
+
+  <!-- Metric Badges Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="p-3 rounded bg-surface border-cyber d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.7rem;">Total Notifications</div>
+          <div class="fs-4 fw-bold text-white mt-1">{{ total_count }}</div>
+        </div>
+        <div class="rounded-circle bg-cyan-subtle p-2 text-cyan" style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-bell fs-5"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="p-3 rounded bg-surface border-cyber d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.7rem;">Unread Updates</div>
+          <div class="fs-4 fw-bold text-cyan mt-1">{{ unread_count }}</div>
+        </div>
+        <div class="rounded-circle p-2" style="width:42px;height:42px;background:rgba(239,68,68,0.15);color:#EF4444;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-envelope-exclamation fs-5"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="p-3 rounded bg-surface border-cyber d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small text-uppercase fw-semibold" style="font-size:0.7rem;">Archived / Read</div>
+          <div class="fs-4 fw-bold text-secondary mt-1">{{ read_count }}</div>
+        </div>
+        <div class="rounded-circle p-2" style="width:42px;height:42px;background:rgba(16,185,129,0.15);color:#10B981;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-check-circle fs-5"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Navigation -->
+  <div class="card-cyber p-3 mb-4">
+    <!-- Status Filter Pills -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom border-cyber">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="text-muted small fw-semibold me-1"><i class="bi bi-funnel me-1 text-cyan"></i>Status:</span>
+        <a href="?status=all{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}" 
+           class="filter-pill {% if filter_status == 'all' %}active{% endif %}">
+          All Notifications <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ total_count }}</span>
+        </a>
+        <a href="?status=unread{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}" 
+           class="filter-pill {% if filter_status == 'unread' %}active{% endif %}">
+          <span class="unread-dot me-1"></span> Unread Only <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ unread_count }}</span>
+        </a>
+        <a href="?status=read{% if filter_type != 'all' %}&type={{ filter_type }}{% endif %}" 
+           class="filter-pill {% if filter_status == 'read' %}active{% endif %}">
+          Read / History <span class="badge rounded-pill bg-dark border border-secondary ms-1">{{ read_count }}</span>
+        </a>
+      </div>
+
+      <!-- Category Filter Dropdown -->
+      <div class="d-flex align-items-center gap-2">
+        <label for="typeFilterSelect" class="text-muted small fw-semibold text-nowrap">Category:</label>
+        <select id="typeFilterSelect" class="form-select form-select-sm bg-surface border-cyber text-white font-mono" style="min-width:180px;" onchange="location = this.value;">
+          <option value="?status={{ filter_status }}&type=all" {% if filter_type == 'all' %}selected{% endif %}>All Categories</option>
+          {% for code, label in type_choices %}
+            <option value="?status={{ filter_status }}&type={{ code }}" {% if filter_type == code %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Pills Quick Bar -->
+    <div class="d-flex flex-wrap align-items-center gap-2 pt-3">
+      <span class="text-muted small" style="font-size:0.75rem;">Quick Tags:</span>
+      <a href="?status={{ filter_status }}&type=all" class="badge-cyber {% if filter_type == 'all' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        All
+      </a>
+      <a href="?status={{ filter_status }}&type=course_announcement" class="badge-cyber {% if filter_type == 'course_announcement' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-megaphone me-1"></i> Announcements
+      </a>
+      <a href="?status={{ filter_status }}&type=enrollment" class="badge-cyber {% if filter_type == 'enrollment' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-journal-check me-1"></i> Enrollments
+      </a>
+      <a href="?status={{ filter_status }}&type=lesson_completed" class="badge-cyber {% if filter_type == 'lesson_completed' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-check2-circle me-1"></i> Lessons
+      </a>
+      <a href="?status={{ filter_status }}&type=lab_completed" class="badge-cyber {% if filter_type == 'lab_completed' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-cpu me-1"></i> Practical Labs
+      </a>
+      <a href="?status={{ filter_status }}&type=quiz_result" class="badge-cyber {% if filter_type == 'quiz_result' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-patch-question me-1"></i> Quizzes
+      </a>
+      <a href="?status={{ filter_status }}&type=achievement_unlocked" class="badge-cyber {% if filter_type == 'achievement_unlocked' %}badge-intermediate{% else %}badge-beginner{% endif %} text-decoration-none">
+        <i class="bi bi-trophy me-1"></i> Achievements
+      </a>
+    </div>
+  </div>
+
+  <!-- Notification List -->
+  <div class="d-flex flex-column gap-3" id="notificationsContainer">
+    {% if notifications %}
+      {% for n in notifications %}
+      <div class="notification-card {% if not n.is_read %}unread{% endif %}" id="notif-card-{{ n.id }}">
+        <div class="d-flex align-items-start gap-3">
+          <!-- Type Specific Icon -->
+          <div class="type-icon-box" style="
+            {% if n.notification_type == 'course_announcement' %}background:rgba(56,189,248,0.12);color:#38BDF8;border:1px solid rgba(56,189,248,0.25);
+            {% elif n.notification_type == 'enrollment' %}background:rgba(6,182,212,0.12);color:#06B6D4;border:1px solid rgba(6,182,212,0.25);
+            {% elif n.notification_type == 'lesson_completed' %}background:rgba(16,185,129,0.12);color:#10B981;border:1px solid rgba(16,185,129,0.25);
+            {% elif n.notification_type == 'quiz_result' %}background:rgba(139,92,246,0.12);color:#8B5CF6;border:1px solid rgba(139,92,246,0.25);
+            {% elif n.notification_type == 'lab_completed' %}background:rgba(245,158,11,0.12);color:#F59E0B;border:1px solid rgba(245,158,11,0.25);
+            {% elif n.notification_type == 'achievement_unlocked' %}background:rgba(236,72,153,0.12);color:#EC4899;border:1px solid rgba(236,72,153,0.25);
+            {% else %}background:rgba(6,182,212,0.12);color:#06B6D4;border:1px solid rgba(6,182,212,0.25);{% endif %}
+          ">
+            {% if n.notification_type == 'course_announcement' %}<i class="bi bi-megaphone-fill"></i>
+            {% elif n.notification_type == 'enrollment' %}<i class="bi bi-journal-bookmark-fill"></i>
+            {% elif n.notification_type == 'lesson_completed' %}<i class="bi bi-check2-circle"></i>
+            {% elif n.notification_type == 'quiz_result' %}<i class="bi bi-patch-question-fill"></i>
+            {% elif n.notification_type == 'lab_completed' %}<i class="bi bi-cpu-fill"></i>
+            {% elif n.notification_type == 'achievement_unlocked' %}<i class="bi bi-trophy-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+          </div>
+
+          <!-- Body -->
+          <div class="flex-grow-1 overflow-hidden">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-1 mb-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h2 class="h6 fw-bold text-white mb-0">{{ n.title }}</h2>
+                {% if not n.is_read %}
+                  <span class="badge bg-primary px-2 py-1 rounded-pill" style="font-size:0.6rem;">NEW</span>
+                {% endif %}
+                <span class="badge-cyber badge-beginner" style="font-size:0.65rem;">{{ n.get_notification_type_display }}</span>
+              </div>
+              <span class="text-muted small text-nowrap" style="font-size:0.75rem;" title="{{ n.created_at|date:'Y-m-d H:i' }}">
+                <i class="bi bi-clock me-1"></i>{{ n.created_at|timesince }} ago
+              </span>
+            </div>
+
+            <p class="text-secondary small mb-2" style="line-height:1.45;">
+              {{ n.message }}
+            </p>
+
+            <!-- Actions Row -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top border-cyber mt-2">
+              <div>
+                {% if n.target_url %}
+                  <a href="{{ n.target_url }}" class="btn btn-sm btn-cyber-primary py-1 px-3 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;">
+                    <span>View Activity Details</span> <i class="bi bi-arrow-right"></i>
+                  </a>
+                {% else %}
+                  <span class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-shield-check me-1 text-cyan"></i>Platform Event</span>
+                {% endif %}
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                {% if not n.is_read %}
+                  <button type="button" class="btn btn-sm btn-cyber-outline py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;" onclick="markSingleRead({{ n.id }})">
+                    <i class="bi bi-check-lg text-cyan"></i> Mark as Read
+                  </button>
+                {% endif %}
+
+                <button type="button" class="btn btn-sm btn-link text-muted p-1 text-decoration-none" title="Delete" onclick="deleteNotificationItem({{ n.id }})">
+                  <i class="bi bi-trash3 hover-danger"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <!-- Empty State -->
+      <div class="card-cyber p-5 text-center">
+        <div class="rounded-circle p-3 mx-auto mb-3" style="width:68px;height:68px;background:rgba(6,182,212,0.1);color:#06B6D4;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-bell-slash fs-2"></i>
+        </div>
+        <h3 class="h5 fw-bold text-white mb-2">No Notifications Found</h3>
+        <p class="text-secondary small max-w-md mx-auto mb-4" style="max-width:440px;">
+          {% if filter_status == 'unread' %}
+            You're all caught up! There are no unread notifications right now.
+          {% elif filter_type != 'all' %}
+            No notifications match the selected category filter.
+          {% else %}
+            You don't have any notifications logged yet. Complete lessons, labs, or quizzes to start receiving updates!
+          {% endif %}
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{% url 'notifications' %}" class="btn btn-sm btn-cyber-outline">Reset Filter</a>
+          <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary">Explore Courses</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+function markSingleRead(notifId) {
+  fetch(`/notifications/${notifId}/read/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken'),
+      'X-Requested-With': 'XMLHttpRequest',
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'ok') {
+      const card = document.getElementById(`notif-card-${notifId}`);
+      if (card) {
+        card.classList.remove('unread');
+        const badge = card.querySelector('.badge.bg-primary');
+        if (badge) badge.remove();
+        const markBtn = card.querySelector('button[onclick*="markSingleRead"]');
+        if (markBtn) markBtn.remove();
+      }
+      // Update global badges if any
+      const navBadges = document.querySelectorAll('#notificationBtn .badge, .sidebar-nav-item .badge.bg-danger');
+      navBadges.forEach(b => {
+        if (data.unread_count > 0) {
+          b.textContent = data.unread_count;
+        } else {
+          b.remove();
+        }
+      });
+    }
+  })
+  .catch(err => console.error(err));
+}
+
+function deleteNotificationItem(notifId) {
+  if (!confirm('Are you sure you want to remove this notification?')) return;
+
+  fetch(`/notifications/${notifId}/delete/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken'),
+      'X-Requested-With': 'XMLHttpRequest',
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'ok') {
+      const card = document.getElementById(`notif-card-${notifId}`);
+      if (card) {
+        card.style.transition = 'opacity 0.3s, transform 0.3s';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(-10px)';
+        setTimeout(() => card.remove(), 300);
+      }
+    }
+  })
+  .catch(err => console.error(err));
+}
+</script>
+{% endblock %}
+

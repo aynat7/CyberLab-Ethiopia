@@ -1,46 +1,98 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Assessment — {{ quiz.title }}{% endblock %}
+{% block title %}Assessment: {{ quiz.title }} — CyberLab Ethiopia{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width:850px">
-  <div class="card-cyber p-4 p-md-5 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <span class="badge-cyber badge-intermediate">Assessment</span>
-      <span class="badge bg-dark border border-secondary small">{{ quiz.time_limit_mins }} mins limit</span>
-    </div>
-    <h1 class="h3 fw-bold mb-2">{{ quiz.title }}</h1>
-    <p class="text-secondary small mb-4">{{ quiz.description }}</p>
+<div class="container py-5" style="max-width: 960px;">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'course_list' %}" class="text-secondary text-decoration-none">Courses</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'course_detail' slug=quiz.course.slug %}" class="text-secondary text-decoration-none">{{ quiz.course.title|truncatechars:25 }}</a></li>
+      <li class="breadcrumb-item active text-cyan" aria-current="page">{{ quiz.title }}</li>
+    </ol>
+  </nav>
 
+  <!-- Quiz Hero Overview Card -->
+  <div class="card-cyber p-4 p-md-5 mb-4 position-relative overflow-hidden">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge-cyber badge-intermediate text-uppercase">Assessment</span>
+        <span class="badge bg-dark border border-secondary text-cyan small">
+          <i class="bi bi-clock me-1"></i> {{ quiz.time_limit_mins }} Mins Limit
+        </span>
+      </div>
+
+      {% if has_passed %}
+        <span class="badge bg-success text-dark px-3 py-1 fw-bold d-inline-flex align-items-center gap-1">
+          <i class="bi bi-patch-check-fill"></i> Passed (Best: {{ best_score }}%)
+        </span>
+      {% elif best_score is not None %}
+        <span class="badge bg-warning text-dark px-3 py-1 fw-bold d-inline-flex align-items-center gap-1">
+          <i class="bi bi-arrow-repeat"></i> Attempted (Best: {{ best_score }}%)
+        </span>
+      {% endif %}
+    </div>
+
+    <h1 class="h3 fw-bold text-white mb-2">{{ quiz.title }}</h1>
+    <p class="text-secondary small mb-4" style="line-height: 1.6; max-width: 760px;">
+      {{ quiz.description|default:"Test your cybersecurity knowledge and skills against this module assessment. Scores are recorded in your academic profile and count toward course certification." }}
+    </p>
+
+    <!-- Metrics Grid -->
     <div class="row g-3 mb-4 text-center">
-      <div class="col-4">
-        <div class="p-2 rounded bg-dark border border-secondary">
-          <div class="small text-muted">Passing Score</div>
-          <div class="h5 fw-bold text-cyan mb-0">{{ quiz.passing_score }}%</div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="text-muted small" style="font-size: 0.72rem; text-transform: uppercase;">Total Questions</div>
+          <div class="h4 fw-bold font-mono text-white mb-0">{{ total_questions }}</div>
         </div>
       </div>
-      <div class="col-4">
-        <div class="p-2 rounded bg-dark border border-secondary">
-          <div class="small text-muted">Total Questions</div>
-          <div class="h5 fw-bold text-white mb-0">{{ quiz.total_questions }}</div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="text-muted small" style="font-size: 0.72rem; text-transform: uppercase;">Passing Threshold</div>
+          <div class="h4 fw-bold font-mono text-cyan mb-0">{{ quiz.passing_score }}%</div>
         </div>
       </div>
-      <div class="col-4">
-        <div class="p-2 rounded bg-dark border border-secondary">
-          <div class="small text-muted">Attempts Allowed</div>
-          <div class="h5 fw-bold text-warning mb-0">{{ quiz.max_attempts }}</div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="text-muted small" style="font-size: 0.72rem; text-transform: uppercase;">Time Allowed</div>
+          <div class="h4 fw-bold font-mono text-info mb-0">{{ quiz.time_limit_mins }}m</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="text-muted small" style="font-size: 0.72rem; text-transform: uppercase;">Attempts Left</div>
+          <div class="h4 fw-bold font-mono {% if attempts_remaining > 0 %}text-warning{% else %}text-danger{% endif %} mb-0">
+            {{ attempts_remaining }}/{{ quiz.max_attempts }}
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- Examination Instructions Banner -->
+    <div class="p-3 rounded bg-surface border-cyber mb-4" style="font-size: 0.78rem;">
+      <div class="text-white fw-bold mb-1"><i class="bi bi-info-circle text-cyan me-1"></i> Examination Rules & Instructions:</div>
+      <ul class="text-secondary mb-0 ps-3 d-flex flex-column gap-1">
+        <li>Once started, the countdown timer will begin and cannot be paused.</li>
+        <li>You can flag questions for later review and navigate back and forth freely.</li>
+        <li>Your answers are automatically submitted if the time limit expires.</li>
+        <li>A minimum score of <strong>{{ quiz.passing_score }}%</strong> is required to pass this assessment.</li>
+      </ul>
+    </div>
+
+    <!-- Start / Retake Action Button -->
     {% if can_attempt %}
-      <a href="{% url 'take_quiz' quiz_id=quiz.id %}" class="btn btn-cyber-primary w-100 py-2">
-        Start Assessment Now →
+      <a href="{% url 'take_quiz' quiz_id=quiz.id %}" class="btn btn-cyber-primary w-100 py-3 fw-bold fs-6">
+        {% if user_attempts %}
+          <i class="bi bi-arrow-repeat me-2"></i> Retake Assessment ({{ attempts_remaining }} Attempt{{ attempts_remaining|pluralize }} Remaining)
+        {% else %}
+          <i class="bi bi-play-circle me-2"></i> Start Assessment Now →
+        {% endif %}
       </a>
     {% else %}
-      <div class="alert-cyber-danger text-center">
-        You have reached the maximum allowed attempts ({{ quiz.max_attempts }}) for this assessment.
+      <div class="alert-cyber-danger text-center p-3 rounded">
+        <i class="bi bi-exclamation-octagon me-1"></i> You have reached the maximum allowed attempts ({{ quiz.max_attempts }}) for this assessment.
       </div>
     {% endif %}
   </div>
@@ -48,27 +100,54 @@
   <!-- Prior Attempts Table -->
   {% if user_attempts %}
   <div class="card-cyber p-4">
-    <h2 class="h6 fw-bold text-cyan text-uppercase mb-3">Your Previous Attempts</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h6 fw-bold text-cyan text-uppercase mb-0 font-mono" style="letter-spacing: 0.05em;">
+        <i class="bi bi-clock-history me-1"></i> Your Attempt History ({{ user_attempts|length }})
+      </h2>
+      <span class="small text-muted font-mono">Best Score: {{ best_score }}%</span>
+    </div>
+
     <div class="table-responsive">
-      <table class="table table-dark table-hover mb-0 small">
-        <thead>
+      <table class="table table-dark table-hover mb-0 align-middle small">
+        <thead class="text-muted" style="border-bottom: 1px solid var(--border-color); font-size: 0.75rem;">
           <tr>
-            <th>Date</th>
+            <th>Attempt</th>
+            <th>Date & Time</th>
             <th>Score</th>
+            <th>Time Taken</th>
             <th>Result</th>
+            <th class="text-end">Action</th>
           </tr>
         </thead>
         <tbody>
           {% for a in user_attempts %}
           <tr>
-            <td>{{ a.started_at|date:"M j, Y H:i" }}</td>
-            <td class="fw-bold">{{ a.score }}%</td>
+            <td class="font-mono text-muted">#{{ forloop.revcounter }}</td>
+            <td class="text-white">{{ a.started_at|date:"M j, Y, H:i" }}</td>
+            <td>
+              <span class="font-mono fw-bold {% if a.passed %}text-success{% else %}text-danger{% endif %}">
+                {{ a.score }}%
+              </span>
+              <span class="text-muted" style="font-size:0.7rem;">({{ a.correct_count }}/{{ a.total_questions }})</span>
+            </td>
+            <td class="text-muted font-mono">
+              {% if a.time_taken_seconds > 0 %}
+                {{ a.time_taken_seconds|divisibleby:60 }}m
+              {% else %}
+                &lt; 1m
+              {% endif %}
+            </td>
             <td>
               {% if a.passed %}
-                <span class="badge-cyber badge-beginner">Passed</span>
+                <span class="badge bg-success text-dark small fw-bold">PASSED</span>
               {% else %}
-                <span class="badge-cyber badge-advanced">Failed</span>
+                <span class="badge bg-danger text-white small fw-bold">FAILED</span>
               {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'quiz_result' quiz_id=quiz.id attempt_id=a.id %}" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size: 0.72rem;">
+                Review <i class="bi bi-chevron-right ms-1"></i>
+              </a>
             </td>
           </tr>
           {% endfor %}

@@ -3,88 +3,436 @@
 
 {% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
 
+{% block extra_head %}
+<style>
+  /* Distraction-free reading adjustment */
+  body { overflow-x: hidden; }
+  .navbar-cyber { position: sticky; top: 0; z-index: 1030; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid py-4" style="max-width:1400px">
-  <div class="row g-4">
-    <!-- Lesson Content -->
-    <div class="col-lg-8">
-      <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small">
-          <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Courses</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'course_detail' slug=course.slug %}">{{ course.title }}</a></li>
-          <li class="breadcrumb-item active text-muted">{{ lesson.title }}</li>
-        </ol>
-      </nav>
+<!-- Reading Progress Bar Fixed at Top -->
+<div id="readingProgressBar"></div>
 
-      <div class="card-cyber p-4 p-md-5 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-          <h1 class="h3 fw-bold mb-0">{{ lesson.title }}</h1>
-          <span class="badge bg-dark border border-secondary">{{ lesson.duration_mins }} mins</span>
-        </div>
+<div class="lesson-page-wrapper">
+  <!-- 1. Left Sidebar: Course Curriculum Tree -->
+  <aside class="lesson-sidebar-left" id="lessonSidebarLeft">
+    <!-- Course Title & Back Header -->
+    <div class="p-3 border-bottom border-cyber">
+      <a href="{% url 'course_detail' slug=course.slug %}" class="text-cyan small text-decoration-none d-flex align-items-center gap-1 mb-2 hover-underline">
+        <i class="bi bi-arrow-left"></i> Course Syllabus
+      </a>
+      <h2 class="h6 fw-bold text-white mb-2 text-truncate" title="{{ course.title }}">{{ course.title }}</h2>
 
-        <!-- Render Lesson Content (Safe HTML) -->
-        <div class="lesson-body text-secondary lh-lg mb-5">
-          {{ lesson.content|safe }}
-        </div>
-
-        <!-- Bottom Lesson Navigation & Complete Button -->
-        <div class="d-flex justify-content-between align-items-center pt-4 border-top border-secondary flex-wrap gap-2">
-          {% if prev_lesson %}
-            <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=prev_lesson.id %}" class="btn btn-cyber-outline btn-sm">
-              ← Previous: {{ prev_lesson.title|truncatechars:20 }}
-            </a>
-          {% else %}
-            <div></div>
-          {% endif %}
-
-          <button id="btn-complete-lesson" class="btn {% if is_completed %}btn-cyber-outline text-success{% else %}btn-cyber-primary{% endif %}" onclick="markLessonComplete({{ lesson.id }})">
-            {% if is_completed %}
-              <i class="bi bi-check-circle-fill me-1"></i> Completed
-            {% else %}
-              <i class="bi bi-check-circle me-1"></i> Mark as Completed
-            {% endif %}
-          </button>
-
-          {% if next_lesson %}
-            <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=next_lesson.id %}" class="btn btn-cyber-outline btn-sm">
-              Next: {{ next_lesson.title|truncatechars:20 }} →
-            </a>
-          {% else %}
-            <a href="{% url 'course_detail' slug=course.slug %}" class="btn btn-cyber-outline btn-sm">
-              Finish Course Overview →
-            </a>
-          {% endif %}
-        </div>
+      <!-- Course Progress Bar -->
+      <div class="d-flex justify-content-between align-items-center small text-muted mb-1" style="font-size:0.72rem;">
+        <span>Curriculum Progress:</span>
+        <span class="text-cyan font-mono fw-bold" id="sidebarProgressText">{{ course_progress }}%</span>
+      </div>
+      <div class="progress" style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;">
+        <div class="progress-bar bg-info" id="sidebarProgressBar" style="width:{{ course_progress }}%;border-radius:99px;"></div>
       </div>
     </div>
 
-    <!-- Curriculum Sidebar -->
-    <div class="col-lg-4">
-      <div class="card-cyber p-3 position-sticky" style="top:85px">
-        <h3 class="h6 fw-bold text-cyan text-uppercase mb-3" style="letter-spacing:0.8px">Course Curriculum</h3>
-        <div class="list-group list-group-flush bg-transparent">
-          {% for l in all_lessons %}
-          <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=l.id %}" class="list-group-item bg-transparent text-white px-2 py-2 d-flex justify-content-between align-items-center border-secondary {% if l.id == lesson.id %}border-start border-3 border-info ps-3{% endif %}">
-            <span class="small {% if l.id == lesson.id %}text-cyan fw-bold{% endif %}">{{ l.title }}</span>
-            {% if l.id in completed_ids %}
-              <span class="text-success small"><i class="bi bi-check-circle-fill"></i></span>
-            {% endif %}
+    <!-- Modules Tree Navigation -->
+    <div class="p-3 flex-grow-1 overflow-y-auto">
+      <div class="text-muted text-uppercase fw-bold mb-2" style="font-size:0.65rem;letter-spacing:0.05em;">Curriculum Modules</div>
+      
+      {% for m in modules_data %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center small fw-bold text-white mb-1" style="font-size:0.75rem;">
+          <span class="text-truncate"><i class="bi bi-folder2-open text-cyan me-1"></i> {{ m.module.title }}</span>
+          <span class="badge bg-dark border border-secondary text-muted" style="font-size:0.62rem;">{{ m.completed_count }}/{{ m.lesson_count }}</span>
+        </div>
+
+        <div class="d-flex flex-column gap-1 ps-2">
+          {% for l in m.lessons %}
+          <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=l.id %}" class="lesson-tree-item {% if l.id == lesson.id %}active{% endif %}">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+              <span style="font-size:0.75rem;">
+                {% if l.id in completed_ids %}
+                  <i class="bi bi-check-circle-fill text-success" title="Completed"></i>
+                {% elif l.id == lesson.id %}
+                  <i class="bi bi-play-circle-fill text-cyan"></i>
+                {% else %}
+                  <i class="bi bi-circle text-muted" style="font-size:0.6rem;"></i>
+                {% endif %}
+              </span>
+              <span class="text-truncate {% if l.id == lesson.id %}text-white fw-bold{% endif %}">{{ l.title }}</span>
+            </div>
+            <span class="text-muted" style="font-size:0.65rem;">{{ l.duration_mins }}m</span>
           </a>
+          {% empty %}
+          <div class="text-muted small ps-3" style="font-size:0.7rem;">No lessons</div>
           {% endfor %}
         </div>
       </div>
+      {% endfor %}
     </div>
-  </div>
+
+    <!-- Mobile Drawer Close Button -->
+    <div class="p-2 border-top border-cyber d-lg-none text-center">
+      <button class="btn btn-sm btn-cyber-outline w-100" onclick="toggleLeftSidebar()">Close Navigation</button>
+    </div>
+  </aside>
+
+  <!-- 2. Main Content Area -->
+  <main class="lesson-content-area" id="mainLessonArea">
+    <!-- Breadcrumb & Quick Toolbar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-cyber-outline py-1 px-2 d-lg-none" onclick="toggleLeftSidebar()" title="Toggle Curriculum">
+          <i class="bi bi-list"></i> Lessons
+        </button>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'course_list' %}" class="text-secondary text-decoration-none">Courses</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'course_detail' slug=course.slug %}" class="text-secondary text-decoration-none">{{ course.title|truncatechars:20 }}</a></li>
+            <li class="breadcrumb-item active text-cyan" aria-current="page">{{ lesson.title }}</li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Action Icons: Bookmark & Expand Mode -->
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-cyber-outline py-1 px-2 d-inline-flex align-items-center gap-1" id="bookmarkBtn" onclick="toggleBookmark({{ lesson.id }})" title="Bookmark Lesson">
+          <i class="bi {% if is_bookmarked %}bi-bookmark-fill text-cyan{% else %}bi-bookmark{% endif %}" id="bookmarkIcon"></i>
+          <span class="d-none d-sm-inline" id="bookmarkText">{% if is_bookmarked %}Saved{% else %}Save{% endif %}</span>
+        </button>
+
+        <button class="btn btn-sm btn-cyber-outline py-1 px-2 d-none d-lg-inline-flex align-items-center gap-1" onclick="toggleFocusMode()" title="Toggle Focus Mode">
+          <i class="bi bi-arrows-fullscreen"></i>
+          <span id="focusModeText">Focus</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lesson Header Card -->
+    <div class="card-cyber p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <div class="d-flex gap-2 align-items-center">
+          <span class="badge-cyber badge-intermediate" style="font-size:0.7rem;">
+            <i class="bi bi-file-earmark-text me-1"></i> {{ lesson.get_type_display }}
+          </span>
+          <span class="text-muted small">
+            <i class="bi bi-clock me-1"></i> {{ lesson.duration_mins }} mins read
+          </span>
+        </div>
+
+        <span class="badge {% if is_completed %}bg-success text-dark{% else %}bg-dark border border-secondary text-muted{% endif %} small" id="headerCompletionBadge" style="font-size:0.72rem;">
+          {% if is_completed %}<i class="bi bi-check-circle-fill me-1"></i> Completed{% else %}In Progress{% endif %}
+        </span>
+      </div>
+
+      <h1 class="h3 fw-bold text-white mb-2" style="font-family:var(--font-heading)">{{ lesson.title }}</h1>
+      <p class="text-secondary small mb-0">Part of <strong class="text-white">{{ course.title }}</strong> • Module: {{ lesson.module.title }}</p>
+    </div>
+
+    <!-- Learning Objectives Box -->
+    <div class="card-cyber p-4 mb-4" id="objectives">
+      <h2 class="h6 fw-bold text-cyan text-uppercase mb-3" style="letter-spacing:0.04em;">
+        <i class="bi bi-check2-circle me-1"></i> Lesson Learning Objectives
+      </h2>
+      <ul class="list-unstyled mb-0">
+        {% for obj in learning_objectives %}
+        <li class="small text-secondary mb-2 d-flex align-items-start gap-2">
+          <i class="bi bi-chevron-right text-cyan mt-1" style="font-size:0.75rem;"></i>
+          <span>{{ obj }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Primary Educational Content -->
+    <article class="card-cyber p-4 p-md-5 mb-4" id="content">
+      <div class="lesson-body text-secondary lh-lg mb-4" style="font-size:0.95rem;">
+        {{ lesson.content|safe }}
+      </div>
+
+      <!-- Code Sandbox & Interactive Learning Block -->
+      {% if code_example %}
+      <div class="code-sandbox-card" id="code-demo">
+        <div class="code-sandbox-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size:0.72rem;">{{ code_example.language }}</span>
+            <span class="text-white small fw-bold">{{ code_example.title }}</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.7rem;" onclick="copyCode('codeSafeBlock')">
+              <i class="bi bi-clipboard me-1"></i> Copy Code
+            </button>
+            <button class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.7rem;" onclick="toggleExplanation()">
+              <i class="bi bi-info-circle me-1"></i> Explanation
+            </button>
+          </div>
+        </div>
+
+        <div class="code-sandbox-body">
+          <div class="mb-3">
+            <div class="text-danger small fw-bold mb-1"><i class="bi bi-x-circle me-1"></i> Vulnerable Pattern</div>
+            <pre class="m-0 p-3 rounded" style="background:rgba(239, 68, 68, 0.08);border:1px solid rgba(239, 68, 68, 0.2);color:#FCA5A5;"><code>{{ code_example.vulnerable }}</code></pre>
+          </div>
+
+          <div>
+            <div class="text-success small fw-bold mb-1"><i class="bi bi-check-circle me-1"></i> Secure Implementation</div>
+            <pre class="m-0 p-3 rounded" style="background:rgba(16, 185, 129, 0.08);border:1px solid rgba(16, 185, 129, 0.2);color:#6EE7B7;" id="codeSafeBlock"><code>{{ code_example.safe }}</code></pre>
+          </div>
+        </div>
+
+        <!-- Collapsible Explanation -->
+        <div class="p-3 border-top border-cyber bg-surface" id="explanationPanel" style="display:none;">
+          <h4 class="small fw-bold text-cyan mb-1"><i class="bi bi-lightbulb me-1"></i> Security Architecture Note</h4>
+          <p class="small text-secondary mb-2" style="line-height:1.5;">{{ code_example.explanation }}</p>
+          <div class="p-2 rounded font-mono text-cyan small" style="background:rgba(0,0,0,0.3);font-size:0.75rem;">
+            {{ code_example.solution }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Security Best Practice Tip Callout -->
+      <div class="p-3 rounded mb-4 d-flex align-items-start gap-3" style="background:rgba(6, 182, 212, 0.08);border-left:4px solid #06B6D4;">
+        <i class="bi bi-shield-check fs-4 text-cyan"></i>
+        <div>
+          <strong class="text-white small d-block mb-1">CyberLab Security Note</strong>
+          <p class="text-secondary small mb-0">Always apply defense-in-depth principles. Never rely solely on client-side controls or single-layer validation. Server-side verification is mandatory for all access checks.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Interactive Knowledge Checkpoint -->
+    {% if checkpoint %}
+    <div class="checkpoint-card" id="checkpoint">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="rounded-circle d-flex align-items-center justify-content-center bg-info text-dark" style="width:26px;height:26px;font-size:0.8rem;">
+          <i class="bi bi-patch-question-fill"></i>
+        </span>
+        <h2 class="h5 fw-bold text-white mb-0">Knowledge Checkpoint</h2>
+      </div>
+      <p class="text-white fw-semibold mb-3">{{ checkpoint.question }}</p>
+
+      <div class="d-flex flex-column gap-2" id="checkpointOptionsList">
+        {% for opt in checkpoint.options %}
+        <div class="checkpoint-option" onclick="checkAnswer('{{ opt.id }}', '{{ checkpoint.correct_id }}')" id="opt-{{ opt.id }}">
+          <span class="badge bg-dark border border-secondary text-cyan font-mono" style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;">{{ opt.id }}</span>
+          <span>{{ opt.text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Feedback Banner (Hidden by default) -->
+      <div class="p-3 rounded mt-3" id="checkpointFeedback" style="display:none;"></div>
+    </div>
+    {% endif %}
+
+    <!-- Bottom Navigation Footer & Complete Action -->
+    <div class="card-cyber p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+      {% if prev_lesson %}
+        <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=prev_lesson.id %}" class="btn btn-cyber-outline btn-sm">
+          <i class="bi bi-chevron-left me-1"></i> Previous: {{ prev_lesson.title|truncatechars:18 }}
+        </a>
+      {% else %}
+        <div></div>
+      {% endif %}
+
+      <!-- Center Mark as Complete Button -->
+      <button id="btnCompleteLesson" class="btn {% if is_completed %}btn-cyber-outline text-success{% else %}btn-cyber-primary{% endif %} px-4" onclick="toggleLessonComplete({{ lesson.id }})">
+        {% if is_completed %}
+          <i class="bi bi-check-circle-fill me-1"></i> Completed
+        {% else %}
+          <i class="bi bi-check2-circle me-1"></i> Mark as Complete
+        {% endif %}
+      </button>
+
+      {% if next_lesson %}
+        <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=next_lesson.id %}" class="btn btn-cyber-outline btn-sm">
+          Next: {{ next_lesson.title|truncatechars:18 }} <i class="bi bi-chevron-right ms-1"></i>
+        </a>
+      {% else %}
+        <a href="{% url 'course_detail' slug=course.slug %}" class="btn btn-cyber-primary btn-sm">
+          Finish Course Overview <i class="bi bi-award ms-1"></i>
+        </a>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- 3. Right Sidebar: Lesson Meta, Notes & Resources -->
+  <aside class="lesson-sidebar-right" id="lessonSidebarRight">
+    <!-- Quick Action: Complete Button -->
+    <div class="p-3 rounded bg-surface border-cyber mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small fw-semibold text-white">Lesson Status:</span>
+        <span class="badge {% if is_completed %}bg-success text-dark{% else %}bg-dark border border-secondary text-muted{% endif %} small" id="sidebarCompletionBadge">
+          {% if is_completed %}Finished{% else %}In Progress{% endif %}
+        </span>
+      </div>
+      <button class="btn btn-sm {% if is_completed %}btn-cyber-outline text-success{% else %}btn-cyber-primary{% endif %} w-100 py-2" id="sidebarCompleteBtn" onclick="toggleLessonComplete({{ lesson.id }})">
+        {% if is_completed %}
+          <i class="bi bi-check-circle-fill me-1"></i> Completed
+        {% else %}
+          <i class="bi bi-check-lg me-1"></i> Mark Completed
+        {% endif %}
+      </button>
+    </div>
+
+    <!-- Personal Lesson Notes -->
+    <div class="card-cyber p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h6 fw-bold text-white mb-0">
+          <i class="bi bi-pencil-square text-cyan me-1"></i> Personal Notes
+        </h3>
+        <span class="text-muted" style="font-size:0.65rem;" id="notesSavedStatus">Auto-saved</span>
+      </div>
+      <p class="text-secondary small mb-2" style="font-size:0.72rem;">Private takeaways and syntax snippets for this lesson.</p>
+      <textarea id="lessonNotesInput" class="form-control form-control-sm bg-surface border-cyber text-white font-mono mb-2" rows="4" placeholder="Jot down commands, key ideas, or questions...">{{ lesson_notes }}</textarea>
+      <button class="btn btn-sm btn-cyber-outline w-100 py-1" onclick="saveNotes({{ lesson.id }})" id="saveNotesBtn" style="font-size:0.75rem;">
+        <i class="bi bi-save me-1"></i> Save Notes
+      </button>
+    </div>
+
+    <!-- Quick In-Page Navigation -->
+    <div class="card-cyber p-3 mb-4">
+      <h3 class="h6 fw-bold text-white mb-2" style="font-size:0.8rem;">
+        <i class="bi bi-list-nested text-cyan me-1"></i> On This Page
+      </h3>
+      <div class="d-flex flex-column gap-1" style="font-size:0.75rem;">
+        <a href="#objectives" class="text-secondary text-decoration-none hover-cyan py-1">
+          <i class="bi bi-dot text-cyan"></i> Learning Objectives
+        </a>
+        <a href="#content" class="text-secondary text-decoration-none hover-cyan py-1">
+          <i class="bi bi-dot text-cyan"></i> Lesson Content
+        </a>
+        {% if code_example %}
+        <a href="#code-demo" class="text-secondary text-decoration-none hover-cyan py-1">
+          <i class="bi bi-dot text-cyan"></i> Demonstration & Code
+        </a>
+        {% endif %}
+        {% if checkpoint %}
+        <a href="#checkpoint" class="text-secondary text-decoration-none hover-cyan py-1">
+          <i class="bi bi-dot text-cyan"></i> Knowledge Checkpoint
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Downloadable Resources & Cheat Sheets -->
+    <div class="card-cyber p-3">
+      <h3 class="h6 fw-bold text-white mb-2" style="font-size:0.8rem;">
+        <i class="bi bi-download text-cyan me-1"></i> Resources & References
+      </h3>
+      <div class="d-flex flex-column gap-2" style="font-size:0.75rem;">
+        {% for r in resources %}
+        <a href="{{ r.url }}" target="_blank" class="p-2 rounded bg-surface border-cyber text-decoration-none d-flex align-items-center justify-content-between hover-glow">
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <i class="bi {{ r.icon }} text-cyan"></i>
+            <span class="text-white text-truncate">{{ r.title }}</span>
+          </div>
+          <i class="bi bi-box-arrow-up-right text-muted" style="font-size:0.7rem;"></i>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-async function markLessonComplete(lessonId) {
-  const btn = document.getElementById('btn-complete-lesson');
-  btn.disabled = true;
+// 1. Reading Scroll Progress Indicator
+window.addEventListener('scroll', function() {
+  const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+  const bar = document.getElementById('readingProgressBar');
+  if (bar) bar.style.width = scrolled + '%';
+});
+
+// 2. Toggle Left Sidebar (Mobile & Focus Mode)
+function toggleLeftSidebar() {
+  const sidebar = document.getElementById('lessonSidebarLeft');
+  sidebar.classList.toggle('show-mobile');
+}
+
+function toggleFocusMode() {
+  const left = document.getElementById('lessonSidebarLeft');
+  const right = document.getElementById('lessonSidebarRight');
+  const text = document.getElementById('focusModeText');
+
+  left.classList.toggle('collapsed');
+  if (right) {
+    right.style.display = (right.style.display === 'none') ? '' : 'none';
+  }
+  text.textContent = left.classList.contains('collapsed') ? 'Restore' : 'Focus';
+}
+
+// 3. Mark Lesson Complete / Toggle API Action
+async function toggleLessonComplete(lessonId) {
+  const btn = document.getElementById('btnCompleteLesson');
+  const sidebarBtn = document.getElementById('sidebarCompleteBtn');
+  const headerBadge = document.getElementById('headerCompletionBadge');
+  const sidebarBadge = document.getElementById('sidebarCompletionBadge');
+
+  if (btn) btn.disabled = true;
+  if (sidebarBtn) sidebarBtn.disabled = true;
+
   try {
     const res = await fetch(`/api/lessons/${lessonId}/complete/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ action: 'toggle' })
+    });
+    const data = await res.json();
+    if (data.success) {
+      const isCompleted = data.completed;
+      const progressPercent = data.course_progress;
+
+      // Update Main Complete Button
+      if (btn) {
+        btn.innerHTML = isCompleted ? '<i class="bi bi-check-circle-fill me-1"></i> Completed' : '<i class="bi bi-check2-circle me-1"></i> Mark as Complete';
+        btn.className = isCompleted ? 'btn btn-cyber-outline text-success px-4' : 'btn btn-cyber-primary px-4';
+      }
+
+      // Update Sidebar Complete Button
+      if (sidebarBtn) {
+        sidebarBtn.innerHTML = isCompleted ? '<i class="bi bi-check-circle-fill me-1"></i> Completed' : '<i class="bi bi-check-lg me-1"></i> Mark Completed';
+        sidebarBtn.className = isCompleted ? 'btn btn-sm btn-cyber-outline text-success w-100 py-2' : 'btn btn-sm btn-cyber-primary w-100 py-2';
+      }
+
+      // Update Badges
+      if (headerBadge) {
+        headerBadge.innerHTML = isCompleted ? '<i class="bi bi-check-circle-fill me-1"></i> Completed' : 'In Progress';
+        headerBadge.className = isCompleted ? 'badge bg-success text-dark small' : 'badge bg-dark border border-secondary text-muted small';
+      }
+      if (sidebarBadge) {
+        sidebarBadge.textContent = isCompleted ? 'Finished' : 'In Progress';
+        sidebarBadge.className = isCompleted ? 'badge bg-success text-dark small' : 'badge bg-dark border border-secondary text-muted small';
+      }
+
+      // Update Sidebar Progress Bar
+      const progressText = document.getElementById('sidebarProgressText');
+      const progressBar = document.getElementById('sidebarProgressBar');
+      if (progressText) progressText.textContent = progressPercent + '%';
+      if (progressBar) progressBar.style.width = progressPercent + '%';
+    }
+  } catch(err) {
+    console.error('Error updating completion:', err);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (sidebarBtn) sidebarBtn.disabled = false;
+  }
+}
+
+// 4. Save Lesson Bookmark Toggle
+async function toggleBookmark(lessonId) {
+  const icon = document.getElementById('bookmarkIcon');
+  const text = document.getElementById('bookmarkText');
+
+  try {
+    const res = await fetch(`/api/lessons/${lessonId}/bookmark/`, {
       method: 'POST',
       headers: {
         'X-CSRFToken': '{{ csrf_token }}',
@@ -93,13 +441,91 @@ async function markLessonComplete(lessonId) {
     });
     const data = await res.json();
     if (data.success) {
-      btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Completed';
-      btn.className = 'btn btn-cyber-outline text-success';
+      if (data.is_bookmarked) {
+        icon.className = 'bi bi-bookmark-fill text-cyan';
+        text.textContent = 'Saved';
+      } else {
+        icon.className = 'bi bi-bookmark';
+        text.textContent = 'Save';
+      }
     }
   } catch(err) {
-    console.error(err);
+    console.error('Error updating bookmark:', err);
+  }
+}
+
+// 5. Personal Notes Save via AJAX
+async function saveNotes(lessonId) {
+  const textarea = document.getElementById('lessonNotesInput');
+  const statusEl = document.getElementById('notesSavedStatus');
+  const saveBtn = document.getElementById('saveNotesBtn');
+  const notesText = textarea ? textarea.value : '';
+
+  if (saveBtn) saveBtn.disabled = true;
+  if (statusEl) statusEl.textContent = 'Saving...';
+
+  try {
+    const res = await fetch(`/api/lessons/${lessonId}/notes/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ notes: notesText })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (statusEl) statusEl.textContent = 'Saved ✓';
+      setTimeout(() => { if (statusEl) statusEl.textContent = 'Auto-saved'; }, 2500);
+    }
+  } catch(err) {
+    if (statusEl) statusEl.textContent = 'Error saving';
   } finally {
-    btn.disabled = false;
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+// 6. Interactive Checkpoint Logic
+function checkAnswer(selectedId, correctId) {
+  const options = document.querySelectorAll('.checkpoint-option');
+  const feedback = document.getElementById('checkpointFeedback');
+
+  options.forEach(opt => {
+    opt.classList.remove('correct', 'incorrect');
+  });
+
+  const selectedOpt = document.getElementById('opt-' + selectedId);
+  const isCorrect = (selectedId === correctId);
+
+  if (isCorrect) {
+    if (selectedOpt) selectedOpt.classList.add('correct');
+    feedback.style.display = 'block';
+    feedback.className = 'p-3 rounded mt-3 border border-success bg-surface text-success small';
+    feedback.innerHTML = '<strong><i class="bi bi-check-circle-fill me-1"></i> Correct!</strong> {{ checkpoint.explanation }}';
+  } else {
+    if (selectedOpt) selectedOpt.classList.add('incorrect');
+    const correctOpt = document.getElementById('opt-' + correctId);
+    if (correctOpt) correctOpt.classList.add('correct');
+    feedback.style.display = 'block';
+    feedback.className = 'p-3 rounded mt-3 border border-danger bg-surface text-danger small';
+    feedback.innerHTML = '<strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Incorrect.</strong> {{ checkpoint.explanation }}';
+  }
+}
+
+// 7. Copy Code & Explanation Helper
+function copyCode(elementId) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+      alert('Code copied to clipboard!');
+    });
+  }
+}
+
+function toggleExplanation() {
+  const panel = document.getElementById('explanationPanel');
+  if (panel) {
+    panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
   }
 }
 </script>

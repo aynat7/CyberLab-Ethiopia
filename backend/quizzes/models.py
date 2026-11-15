@@ -24,10 +24,26 @@ class Quiz(models.Model):
     def total_questions(self):
         return self.questions.count()
 
+    def get_user_attempts(self, user):
+        if not user or not user.is_authenticated:
+            return QuizAttempt.objects.none()
+        return self.attempts.filter(user=user).order_by('-started_at')
+
+    def get_best_score(self, user):
+        attempts = self.get_user_attempts(user)
+        if not attempts.exists():
+            return None
+        return max(a.score for a in attempts)
+
+    def has_user_passed(self, user):
+        attempts = self.get_user_attempts(user)
+        return attempts.filter(passed=True).exists()
+
 
 class Question(models.Model):
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='questions')
     question = models.TextField()
+    topic = models.CharField(max_length=100, default='Cybersecurity Core', blank=True)
     explanation = models.TextField(blank=True, null=True, help_text='Shown after quiz submission.')
     points = models.PositiveIntegerField(default=1)
     sort_order = models.PositiveIntegerField(default=1)
@@ -60,6 +76,10 @@ class QuizAttempt(models.Model):
     score = models.DecimalField(max_digits=5, decimal_places=2, help_text='Score as a percentage (0-100)')
     max_score = models.DecimalField(max_digits=5, decimal_places=2, default=100.00)
     passed = models.BooleanField(default=False)
+    time_taken_seconds = models.PositiveIntegerField(default=0)
+    answers_data = models.JSONField(default=dict, blank=True)
+    correct_count = models.PositiveIntegerField(default=0)
+    total_questions = models.PositiveIntegerField(default=0)
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 

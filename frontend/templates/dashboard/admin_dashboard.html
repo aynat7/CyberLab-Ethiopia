@@ -1,81 +1,252 @@
 {% extends "layouts/app_shell.html" %}
 {% load static %}
 
-{% block title %}Administrator Overview{% endblock %}
-{% block breadcrumb %}Admin Console{% endblock %}
+{% block title %}CyberLab Ethiopia — SOC Admin Portal{% endblock %}
+{% block breadcrumb %}Admin Operations Center{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js for Admin Platform Visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .admin-tab-nav {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+  .admin-tab-link {
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .admin-tab-link:hover {
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .admin-tab-link.active {
+    color: #fff;
+    background: rgba(6, 182, 212, 0.15);
+    border-color: rgba(6, 182, 212, 0.4);
+  }
+  .table-admin {
+    width: 100%;
+    margin-bottom: 0;
+    color: var(--color-text-primary);
+    vertical-align: middle;
+  }
+  .table-admin th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+  }
+  .table-admin td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    font-size: 0.82rem;
+  }
+  .table-admin tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+</style>
+{% endblock %}
 
 {% block app_content %}
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
   <div>
-    <h1 class="h3 fw-bold mb-1">Administrator Platform Overview</h1>
-    <p class="text-secondary small mb-0">Monitor student registrations, course engagement, lab activity, and feedback inquiries.</p>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge bg-danger rounded-circle p-1" style="width:8px;height:8px;"></span>
+      <span class="badge bg-dark border border-secondary text-cyan font-mono small text-uppercase">Security Operations Center</span>
+      <span class="text-muted small">v2.4 LTS</span>
+    </div>
+    <h1 class="h3 fw-bold text-white mb-0">Platform Administration & Governance</h1>
   </div>
-  <div class="d-flex gap-2">
-    <a href="/django-admin/courses/course/add/" target="_blank" class="btn-cyber-primary btn-sm">
-      <i class="bi bi-plus-lg"></i> Create New Course
-    </a>
-    <a href="/django-admin/" target="_blank" class="btn-cyber-outline btn-sm">
-      <i class="bi bi-gear-fill"></i> Full Django Admin
+
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-cyber-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+      <i class="bi bi-plus-lg me-1"></i> New Course
+    </button>
+    <button type="button" class="btn btn-cyber-outline btn-sm" data-bs-toggle="modal" data-bs-target="#createLabModal">
+      <i class="bi bi-terminal me-1"></i> New Lab
+    </button>
+    <button type="button" class="btn btn-cyber-outline btn-sm" data-bs-toggle="modal" data-bs-target="#createQuizModal">
+      <i class="bi bi-patch-question me-1"></i> New Quiz
+    </button>
+    <a href="/django-admin/" target="_blank" class="btn btn-cyber-outline btn-sm" title="Open Django Super Admin">
+      <i class="bi bi-gear-fill me-1"></i> Django Root
     </a>
   </div>
 </div>
 
-<!-- Key Admin Platform Metrics -->
+<!-- TOP ADMIN TABS NAVIGATION -->
+<div class="admin-tab-nav scrollbar-cyber">
+  <a href="?tab=overview" class="admin-tab-link {% if tab == 'overview' %}active{% endif %}">
+    <i class="bi bi-speedometer2 me-1"></i> Overview
+  </a>
+  <a href="?tab=users" class="admin-tab-link {% if tab == 'users' %}active{% endif %}">
+    <i class="bi bi-people me-1"></i> User Management ({{ total_students }})
+  </a>
+  <a href="?tab=courses" class="admin-tab-link {% if tab == 'courses' %}active{% endif %}">
+    <i class="bi bi-journal-bookmark me-1"></i> Courses ({{ total_courses }})
+  </a>
+  <a href="?tab=labs" class="admin-tab-link {% if tab == 'labs' %}active{% endif %}">
+    <i class="bi bi-cpu me-1"></i> Practical Labs ({{ total_labs }})
+  </a>
+  <a href="?tab=quizzes" class="admin-tab-link {% if tab == 'quizzes' %}active{% endif %}">
+    <i class="bi bi-patch-check me-1"></i> Assessments ({{ total_quizzes }})
+  </a>
+  <a href="?tab=analytics" class="admin-tab-link {% if tab == 'analytics' %}active{% endif %}">
+    <i class="bi bi-graph-up-arrow me-1"></i> Reports & Analytics
+  </a>
+  <a href="?tab=audit" class="admin-tab-link {% if tab == 'audit' %}active{% endif %}">
+    <i class="bi bi-shield-lock me-1"></i> Audit Trail
+  </a>
+  <a href="?tab=feedback" class="admin-tab-link {% if tab == 'feedback' %}active{% endif %}">
+    <i class="bi bi-chat-square-text me-1"></i> Feedback Inbox
+    {% if unread_feedback_count > 0 %}
+      <span class="badge bg-danger rounded-pill ms-1" style="font-size:0.65rem;">{{ unread_feedback_count }}</span>
+    {% endif %}
+  </a>
+  <a href="?tab=settings" class="admin-tab-link {% if tab == 'settings' %}active{% endif %}">
+    <i class="bi bi-sliders me-1"></i> Platform Settings
+  </a>
+</div>
+
+<!-- ======================================================================= -->
+<!-- TAB 1: OVERVIEW -->
+<!-- ======================================================================= -->
+{% if tab == 'overview' %}
+<!-- 6 Key Platform Metric Cards -->
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="card-stat">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
       <div class="stat-number text-cyan">{{ total_students }}</div>
-      <div class="stat-label">Registered Students</div>
+      <div class="stat-label">Total Students</div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-stat">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
+      <div class="stat-number text-success">{{ active_students }}</div>
+      <div class="stat-label">Active Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
       <div class="stat-number text-blue">{{ total_courses }}</div>
-      <div class="stat-label">Active Courses</div>
+      <div class="stat-label">Courses ({{ total_lessons }} Lessons)</div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-stat">
-      <div class="stat-number text-green">{{ total_labs }}</div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
+      <div class="stat-number text-purple">{{ total_labs }}</div>
       <div class="stat-label">Virtual Labs</div>
     </div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="card-stat">
-      <div class="stat-number text-orange">{{ unread_feedback_count }}</div>
-      <div class="stat-label">Unread Inquiries</div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
+      <div class="stat-number text-orange">{{ total_quiz_attempts }}</div>
+      <div class="stat-label">Quiz Attempts</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="card-stat p-3">
+      <div class="stat-number text-green">{{ avg_completion_rate }}%</div>
+      <div class="stat-label">Avg Completion</div>
     </div>
   </div>
 </div>
 
-<div class="row g-4">
-  <!-- Registered Students Table -->
+<!-- Visual Charts Section (Chart.js) -->
+<div class="row g-4 mb-4">
+  <!-- Chart 1: Course Enrollments & Completions -->
   <div class="col-lg-8">
+    <div class="card-cyber p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold text-white mb-0 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-bar-chart-fill text-cyan me-1"></i> Course Popularity vs Completions
+        </h2>
+        <span class="small text-muted">Top Curricula</span>
+      </div>
+      <div style="height: 240px; position: relative;">
+        <canvas id="adminCourseChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Quiz Assessment Performance -->
+  <div class="col-lg-4">
+    <div class="card-cyber p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold text-white mb-0 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-pie-chart-fill text-cyan me-1"></i> Exam Pass / Fail Ratio
+        </h2>
+        <span class="small text-muted font-mono">{{ total_quiz_attempts }} Total</span>
+      </div>
+      <div class="flex-grow-1 d-flex align-items-center justify-content-center position-relative" style="min-height: 180px;">
+        <canvas id="adminQuizDonutChart" style="max-height: 180px; max-width: 180px;"></canvas>
+      </div>
+      <div class="d-flex justify-content-around text-center small pt-3 border-top border-cyber mt-3">
+        <div>
+          <div class="text-muted" style="font-size:0.7rem;">Passed</div>
+          <strong class="text-success font-mono">{{ passed_quiz_count }}</strong>
+        </div>
+        <div>
+          <div class="text-muted" style="font-size:0.7rem;">Failed</div>
+          <strong class="text-danger font-mono">{{ failed_quiz_count }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Two Columns: Recent Registrations & Audit Activity -->
+<div class="row g-4">
+  <!-- Recent Registrations -->
+  <div class="col-lg-7">
     <div class="card-cyber p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0">Recent Student Registrations</h2>
-        <a href="/django-admin/accounts/user/" target="_blank" class="text-cyan small text-decoration-none">View All Users →</a>
+        <h2 class="h6 fw-bold text-white mb-0 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-person-plus text-cyan me-1"></i> Recent Student Registrations
+        </h2>
+        <a href="?tab=users" class="small text-cyan text-decoration-none">Manage All Users →</a>
       </div>
 
       <div class="table-responsive">
-        <table class="table-cyber">
+        <table class="table-admin">
           <thead>
             <tr>
               <th>Username</th>
               <th>Full Name</th>
-              <th>Email</th>
               <th>University</th>
+              <th>Status</th>
               <th>Joined</th>
             </tr>
           </thead>
           <tbody>
             {% for u in recent_users %}
             <tr>
-              <td class="fw-semibold text-cyan font-mono">{{ u.username }}</td>
-              <td>{{ u.first_name }} {{ u.last_name }}</td>
-              <td class="text-secondary small font-mono">{{ u.email }}</td>
-              <td class="text-muted small">{{ u.university|default:"—" }}</td>
-              <td class="text-muted small">{{ u.date_joined|date:"M j, Y" }}</td>
+              <td class="font-mono text-cyan fw-bold">@{{ u.username }}</td>
+              <td class="text-white">{{ u.get_full_name|default:u.username }}</td>
+              <td class="text-secondary small">{{ u.university|default:"—" }}</td>
+              <td>
+                {% if u.is_active %}
+                  <span class="badge bg-success text-dark small" style="font-size:0.65rem;">Active</span>
+                {% else %}
+                  <span class="badge bg-danger text-white small" style="font-size:0.65rem;">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-muted small font-mono">{{ u.date_joined|date:"M j, Y" }}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -84,27 +255,1214 @@
     </div>
   </div>
 
-  <!-- Feedback and Inquiries Column -->
-  <div class="col-lg-4">
+  <!-- Security Audit Logs Stream -->
+  <div class="col-lg-5">
     <div class="card-cyber p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0">Student Inquiries</h2>
-        <span class="badge-cyber badge-intermediate">{{ unread_feedback_count }} Pending</span>
+        <h2 class="h6 fw-bold text-white mb-0 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-shield-check text-warning me-1"></i> Administrative Audit Stream
+        </h2>
+        <a href="?tab=audit" class="small text-cyan text-decoration-none">Full Audit Log →</a>
       </div>
 
-      {% for fb in feedbacks %}
-      <div class="p-3 rounded mb-3 bg-surface border-cyber">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <strong class="small text-white">{{ fb.name }}</strong>
-          <span class="text-muted" style="font-size:0.75rem;">{{ fb.created_at|date:"M j" }}</span>
+      <div class="d-flex flex-column gap-2">
+        {% for log in recent_audit_logs %}
+        <div class="p-2 rounded bg-surface border-cyber small">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size:0.65rem;">
+              {{ log.action }}
+            </span>
+            <span class="text-muted font-mono" style="font-size:0.68rem;">{{ log.created_at|date:"M j, H:i" }}</span>
+          </div>
+          <div class="text-secondary" style="font-size:0.75rem;">
+            <strong class="text-white">{{ log.user.username|default:"System" }}:</strong> {{ log.description }}
+          </div>
         </div>
-        <div class="small text-cyan mb-1 fw-medium">{{ fb.subject }}</div>
-        <p class="small text-secondary mb-0">{{ fb.message|truncatewords:14 }}</p>
+        {% empty %}
+        <div class="text-muted small p-2">No administrative audit records logged yet.</div>
+        {% endfor %}
       </div>
-      {% empty %}
-      <p class="text-muted small mb-0">No pending student inquiries.</p>
-      {% endfor %}
     </div>
   </div>
 </div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 2: USER MANAGEMENT -->
+<!-- ======================================================================= -->
+{% if tab == 'users' %}
+<div class="card-cyber p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Student & Account Governance</h2>
+      <p class="text-secondary small mb-0">Inspect learning progress, toggle active status, and assign administrative roles.</p>
+    </div>
+  </div>
+
+  <!-- Filters & Search Form -->
+  <form method="GET" action="" class="row g-2 mb-4 align-items-center">
+    <input type="hidden" name="tab" value="users">
+    <div class="col-md-5">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-surface border-cyber text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" name="user_q" value="{{ request.GET.user_q }}" class="form-control form-control-cyber" placeholder="Search by username, name, email, university...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="user_role" class="form-select form-select-sm form-control-cyber" onchange="this.form.submit()">
+        <option value="">All Roles</option>
+        <option value="student" {% if request.GET.user_role == 'student' %}selected{% endif %}>Students Only</option>
+        <option value="admin" {% if request.GET.user_role == 'admin' %}selected{% endif %}>Admins Only</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="user_status" class="form-select form-select-sm form-control-cyber" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="active" {% if request.GET.user_status == 'active' %}selected{% endif %}>Active Accounts</option>
+        <option value="inactive" {% if request.GET.user_status == 'inactive' %}selected{% endif %}>Deactivated Accounts</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <a href="?tab=users" class="btn btn-sm btn-cyber-outline w-100" title="Reset Filters"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+
+  <!-- Users Table -->
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>University</th>
+          <th>Role</th>
+          <th>Progress</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users_list %}
+        {% with u=item.user %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-surface border-cyber d-flex align-items-center justify-content-center text-cyan fw-bold font-mono" style="width:32px;height:32px;font-size:0.8rem;">
+                {{ u.first_name|default:u.username|slice:":1"|upper }}
+              </div>
+              <div>
+                <div class="fw-bold text-white small">@{{ u.username }}</div>
+                <div class="text-muted" style="font-size:0.7rem;">{{ u.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-secondary small">{{ u.university|default:"—" }}</td>
+          <td>
+            {% if u.role == 'admin' or u.is_superuser %}
+              <span class="badge bg-warning text-dark small font-mono">ADMIN</span>
+            {% else %}
+              <span class="badge bg-dark border border-secondary text-cyan small font-mono">STUDENT</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="text-white small font-mono" title="Enrolled Courses / Labs Completed / Quizzes">
+              {{ item.enrolled_count }} Courses &bull; {{ item.completed_labs }} Labs &bull; {{ item.quiz_attempts }} Exams
+            </span>
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge bg-success text-dark small" style="font-size:0.65rem;">Active</span>
+            {% else %}
+              <span class="badge bg-danger text-white small" style="font-size:0.65rem;">Disabled</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small font-mono">{{ u.date_joined|date:"M j, Y" }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <!-- Inspect Detail Button -->
+              <button class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" onclick="openUserModal({{ u.id }})" title="Inspect Progress">
+                <i class="bi bi-eye"></i>
+              </button>
+
+              <!-- Toggle Active Form -->
+              <form method="POST" action="{% url 'admin_toggle_user_status' user_id=u.id %}" class="d-inline" onsubmit="return confirm('Change status for user {{ u.username }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} py-0 px-2" style="font-size:0.72rem;" title="{% if u.is_active %}Deactivate Account{% else %}Activate Account{% endif %}">
+                  {% if u.is_active %}<i class="bi bi-person-x"></i>{% else %}<i class="bi bi-person-check"></i>{% endif %}
+                </button>
+              </form>
+
+              <!-- Role Switch Form -->
+              <form method="POST" action="{% url 'admin_change_user_role' user_id=u.id %}" class="d-inline" onsubmit="return confirm('Update role for user {{ u.username }}?');">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="{% if u.role == 'admin' %}student{% else %}admin{% endif %}">
+                <button type="submit" class="btn btn-sm btn-cyber-outline py-0 px-2 text-warning" style="font-size:0.72rem;" title="Toggle Admin/Student Role">
+                  <i class="bi bi-shield-lock"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted p-4">No student records match the search criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 3: COURSE MANAGEMENT -->
+<!-- ======================================================================= -->
+{% if tab == 'courses' %}
+<div class="card-cyber p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Course Curricula & Modules</h2>
+      <p class="text-secondary small mb-0">Create new courses, manage syllabus modules, upload thumbnails, and manage publishing state.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-cyber-primary" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+        <i class="bi bi-plus-lg me-1"></i> Create Course
+      </button>
+      <button class="btn btn-sm btn-cyber-outline" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+        <i class="bi bi-folder-plus me-1"></i> New Category
+      </button>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Course Title</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Lessons</th>
+          <th>Students</th>
+          <th>Completed</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in courses_list %}
+        {% with c=item.course %}
+        <tr>
+          <td>
+            <div class="fw-bold text-white small">{{ c.title }}</div>
+            <div class="text-muted font-mono" style="font-size:0.68rem;">/courses/{{ c.slug }}/</div>
+          </td>
+          <td class="text-cyan small">{{ c.category.name|default:"General" }}</td>
+          <td>
+            <span class="badge-cyber badge-{{ c.difficulty }} text-uppercase" style="font-size:0.65rem;">{{ c.get_difficulty_display }}</span>
+          </td>
+          <td class="font-mono text-white small">{{ item.lesson_count }}</td>
+          <td class="font-mono text-cyan small">{{ item.enrollment_count }}</td>
+          <td class="font-mono text-success small">{{ item.completion_count }}</td>
+          <td>
+            {% if c.is_published %}
+              <span class="badge bg-success text-dark small" style="font-size:0.65rem;">Published</span>
+            {% else %}
+              <span class="badge bg-secondary text-white small" style="font-size:0.65rem;">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="{% url 'course_detail' slug=c.slug %}" target="_blank" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" title="View Course Page">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+
+              <!-- Toggle Publish Form -->
+              <form method="POST" action="{% url 'admin_toggle_course_publish' course_id=c.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if c.is_published %}btn-outline-warning{% else %}btn-outline-success{% endif %} py-0 px-2" style="font-size:0.72rem;" title="{% if c.is_published %}Unpublish{% else %}Publish{% endif %}">
+                  {% if c.is_published %}<i class="bi bi-eye-slash"></i>{% else %}<i class="bi bi-eye"></i>{% endif %}
+                </button>
+              </form>
+
+              <!-- Delete Course Form -->
+              <form method="POST" action="{% url 'admin_delete_course' course_id=c.id %}" class="d-inline" onsubmit="return confirm('Permanently delete course \'{{ c.title }}\'? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.72rem;" title="Delete Course">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 4: LAB MANAGEMENT -->
+<!-- ======================================================================= -->
+{% if tab == 'labs' %}
+<div class="card-cyber p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Hands-on Cybersecurity Labs</h2>
+      <p class="text-secondary small mb-0">Manage simulated training labs, add challenge tasks and hints, and control published status.</p>
+    </div>
+    <button class="btn btn-sm btn-cyber-primary" data-bs-toggle="modal" data-bs-target="#createLabModal">
+      <i class="bi bi-plus-lg me-1"></i> Create Lab
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Lab Title</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Tasks</th>
+          <th>Points</th>
+          <th>Completions</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in labs_list %}
+        {% with l=item.lab %}
+        <tr>
+          <td>
+            <div class="fw-bold text-white small">{{ l.title }}</div>
+            <div class="text-muted font-mono" style="font-size:0.68rem;">/labs/{{ l.slug }}/</div>
+          </td>
+          <td class="text-cyan small">{{ l.category }}</td>
+          <td>
+            <span class="badge-cyber badge-{{ l.difficulty }} text-uppercase" style="font-size:0.65rem;">{{ l.get_difficulty_display }}</span>
+          </td>
+          <td class="font-mono text-white small">{{ item.task_count }}</td>
+          <td class="font-mono text-warning small">{{ l.points }} pts</td>
+          <td class="font-mono text-success small">{{ item.completions }}</td>
+          <td>
+            {% if l.is_published %}
+              <span class="badge bg-success text-dark small" style="font-size:0.65rem;">Published</span>
+            {% else %}
+              <span class="badge bg-secondary text-white small" style="font-size:0.65rem;">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <!-- Add Task Button -->
+              <button class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" onclick="openAddTaskModal({{ l.id }}, '{{ l.title|escapejs }}')" title="Add Task to Lab">
+                <i class="bi bi-list-plus"></i> Task
+              </button>
+
+              <a href="{% url 'lab_workspace' slug=l.slug %}" target="_blank" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" title="Open in Workspace">
+                <i class="bi bi-terminal"></i>
+              </a>
+
+              <!-- Toggle Publish Form -->
+              <form method="POST" action="{% url 'admin_toggle_lab_publish' lab_id=l.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if l.is_published %}btn-outline-warning{% else %}btn-outline-success{% endif %} py-0 px-2" style="font-size:0.72rem;" title="Toggle Publish">
+                  {% if l.is_published %}<i class="bi bi-eye-slash"></i>{% else %}<i class="bi bi-eye"></i>{% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 5: QUIZ MANAGEMENT -->
+<!-- ======================================================================= -->
+{% if tab == 'quizzes' %}
+<div class="card-cyber p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Assessments & Question Banks</h2>
+      <p class="text-secondary small mb-0">Create new examinations, add multiple-choice questions with answer keys, and review student grades.</p>
+    </div>
+    <button class="btn btn-sm btn-cyber-primary" data-bs-toggle="modal" data-bs-target="#createQuizModal">
+      <i class="bi bi-plus-lg me-1"></i> Create Assessment
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Assessment Title</th>
+          <th>Course</th>
+          <th>Questions</th>
+          <th>Passing Threshold</th>
+          <th>Time Limit</th>
+          <th>Attempts</th>
+          <th>Pass Count</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in quizzes_list %}
+        {% with q=item.quiz %}
+        <tr>
+          <td class="fw-bold text-white small">{{ q.title }}</td>
+          <td class="text-secondary small">{{ q.course.title }}</td>
+          <td class="font-mono text-cyan small">{{ item.question_count }}</td>
+          <td class="font-mono text-white small">{{ q.passing_score }}%</td>
+          <td class="font-mono text-muted small">{{ q.time_limit_mins }}m</td>
+          <td class="font-mono text-warning small">{{ item.attempt_count }}</td>
+          <td class="font-mono text-success small">{{ item.pass_count }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <button class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" onclick="openAddQuestionModal({{ q.id }}, '{{ q.title|escapejs }}')" title="Add Question">
+                <i class="bi bi-plus-circle me-1"></i> Question
+              </button>
+              <a href="{% url 'quiz_detail' quiz_id=q.id %}" target="_blank" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;" title="View Exam Page">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Student Quiz Attempts Log Table -->
+<div class="card-cyber p-4">
+  <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+    <i class="bi bi-clock-history text-cyan me-1"></i> Recent Student Assessment Attempts
+  </h3>
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Assessment</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Date & Time</th>
+          <th class="text-end">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in all_attempts_list %}
+        <tr>
+          <td class="font-mono text-cyan fw-bold">@{{ a.user.username }}</td>
+          <td class="text-white small">{{ a.quiz.title }}</td>
+          <td class="font-mono fw-bold {% if a.passed %}text-success{% else %}text-danger{% endif %}">{{ a.score }}%</td>
+          <td>
+            {% if a.passed %}
+              <span class="badge bg-success text-dark small" style="font-size:0.65rem;">PASSED</span>
+            {% else %}
+              <span class="badge bg-danger text-white small" style="font-size:0.65rem;">FAILED</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small font-mono">{{ a.started_at|date:"M j, Y, H:i" }}</td>
+          <td class="text-end">
+            <a href="{% url 'quiz_result' quiz_id=a.quiz.id attempt_id=a.id %}" target="_blank" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.72rem;">
+              Review Answers →
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted p-3">No examination attempts recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 6: REPORTS & ANALYTICS -->
+<!-- ======================================================================= -->
+{% if tab == 'analytics' %}
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card-cyber p-4 text-center">
+      <div class="text-muted small text-uppercase font-mono mb-1">Total Active Enrollments</div>
+      <div class="display-6 fw-bold font-mono text-cyan">{{ total_enrollments }}</div>
+      <div class="text-success small mt-1"><i class="bi bi-check-circle-fill me-1"></i> {{ avg_completion_rate }}% Completion Rate</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-cyber p-4 text-center">
+      <div class="text-muted small text-uppercase font-mono mb-1">Assessment Pass Rate</div>
+      <div class="display-6 fw-bold font-mono text-success">
+        {% if total_quiz_attempts %}{% widthratio passed_quiz_count total_quiz_attempts 100 %}%{% else %}0%{% endif %}
+      </div>
+      <div class="text-muted small mt-1">{{ passed_quiz_count }} of {{ total_quiz_attempts }} exams passed</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-cyber p-4 text-center">
+      <div class="text-muted small text-uppercase font-mono mb-1">Hands-on Labs Active</div>
+      <div class="display-6 fw-bold font-mono text-warning">{{ total_labs }}</div>
+      <div class="text-info small mt-1"><i class="bi bi-cpu me-1"></i> 8 Categories Configured</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-cyber p-4">
+      <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+        <i class="bi bi-bar-chart text-cyan me-1"></i> Course Popularity & Completion Breakdown
+      </h3>
+      <div style="height: 260px; position: relative;">
+        <canvas id="analyticsCourseChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-cyber p-4">
+      <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+        <i class="bi bi-terminal text-cyan me-1"></i> Virtual Lab Completion Distribution
+      </h3>
+      <div style="height: 260px; position: relative;">
+        <canvas id="analyticsLabChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 7: AUDIT LOGS -->
+<!-- ======================================================================= -->
+{% if tab == 'audit' %}
+<div class="card-cyber p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Platform Audit Trail & Security Logs</h2>
+      <p class="text-secondary small mb-0">Immutable records of administrative and security events on CyberLab Ethiopia.</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Administrator</th>
+          <th>Action</th>
+          <th>Target Entity</th>
+          <th>Description</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in audit_logs_list %}
+        <tr>
+          <td class="font-mono text-muted small">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td class="font-mono text-cyan fw-bold">@{{ log.user.username|default:"System" }}</td>
+          <td>
+            <span class="badge bg-dark border border-secondary text-cyan font-mono small" style="font-size:0.68rem;">
+              {{ log.action }}
+            </span>
+          </td>
+          <td class="text-secondary small">{{ log.target_type }} #{{ log.target_id }}</td>
+          <td class="text-white small">{{ log.description }}</td>
+          <td class="text-muted font-mono small">{{ log.ip_address|default:"127.0.0.1" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted p-4">No security audit logs recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 8: FEEDBACK MANAGEMENT -->
+<!-- ======================================================================= -->
+{% if tab == 'feedback' %}
+<div class="card-cyber p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h5 fw-bold text-white mb-0">Student & Faculty Feedback Inbox</h2>
+      <p class="text-secondary small mb-0">Review questions, curriculum requests, and inquiries submitted by platform users.</p>
+    </div>
+    {% if unread_feedback_count > 0 %}
+      <span class="badge bg-danger rounded-pill">{{ unread_feedback_count }} Unread</span>
+    {% endif %}
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-admin">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Sender</th>
+          <th>Subject</th>
+          <th>Message Excerpt</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fb in all_feedback_list %}
+        <tr>
+          <td class="font-mono text-muted small">{{ fb.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            <div class="text-white fw-semibold small">{{ fb.name }}</div>
+            <div class="text-muted font-mono" style="font-size:0.72rem;">{{ fb.email }}</div>
+          </td>
+          <td>
+            <strong class="text-white small">{{ fb.subject }}</strong>
+          </td>
+          <td class="text-secondary small" style="max-width: 300px;">
+            <div class="text-truncate">{{ fb.message }}</div>
+          </td>
+          <td>
+            {% if fb.is_read %}
+              <span class="badge bg-dark border border-secondary text-muted font-mono" style="font-size:0.68rem;">Read</span>
+            {% else %}
+              <span class="badge bg-primary rounded-pill font-mono" style="font-size:0.65rem;">NEW / UNREAD</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-1">
+              <form method="POST" action="{% url 'admin_toggle_feedback_read' fb.id %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-cyber-outline py-1 px-2" style="font-size:0.72rem;" title="Toggle Read Status">
+                  <i class="bi {% if fb.is_read %}bi-envelope{% else %}bi-envelope-open text-cyan{% endif %}"></i>
+                </button>
+              </form>
+              <form method="POST" action="{% url 'admin_delete_feedback' fb.id %}" class="m-0" onsubmit="return confirm('Delete this feedback entry?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-link text-muted p-1 text-decoration-none hover-danger" title="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted p-4">No feedback messages in inbox.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ======================================================================= -->
+<!-- TAB 9: PLATFORM SETTINGS -->
+<!-- ======================================================================= -->
+{% if tab == 'settings' %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card-cyber p-4">
+      <h2 class="h5 fw-bold text-white mb-2"><i class="bi bi-sliders text-cyan me-2"></i>Platform Configuration</h2>
+      <p class="text-secondary small mb-4">Manage institutional settings, security parameters, and registration controls.</p>
+
+      <div class="d-flex flex-column gap-3">
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-white small">Platform Title</strong>
+            <span class="badge-cyber badge-beginner">Active</span>
+          </div>
+          <div class="text-muted small font-mono">CyberLab Ethiopia (v2.4 LTS)</div>
+        </div>
+
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-white small">Student Registration Mode</strong>
+            <span class="text-success small fw-semibold"><i class="bi bi-unlock-fill me-1"></i>Open Registration</span>
+          </div>
+          <div class="text-muted small">Ethiopian university students can self-register using their institutional or personal email addresses.</div>
+        </div>
+
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-white small">Cyber Lab Isolation Sandbox</strong>
+            <span class="text-cyan small fw-semibold"><i class="bi bi-shield-check me-1"></i>Enforced</span>
+          </div>
+          <div class="text-muted small">Client-side JavaScript simulations execute against synthetic database fixtures. Arbitrary shell execution on host server is blocked by security policy.</div>
+        </div>
+
+        <div class="p-3 rounded bg-surface border-cyber">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-white small">Assessment Policy</strong>
+            <span class="text-warning small font-mono">Passing Threshold: 70%</span>
+          </div>
+          <div class="text-muted small">Max attempts per quiz: 3 attempts. Topic breakdowns and remediation explanations are revealed after each scored submission.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-cyber p-4 h-100">
+      <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+        <i class="bi bi-server text-cyan me-1"></i> Environment Health & Telemetry
+      </h3>
+      <div class="d-flex flex-column gap-2 small">
+        <div class="d-flex justify-content-between p-2 rounded bg-surface border-cyber">
+          <span class="text-muted">Web Framework:</span>
+          <span class="text-white font-mono">Django 4.2 LTS / Python 3.13</span>
+        </div>
+        <div class="d-flex justify-content-between p-2 rounded bg-surface border-cyber">
+          <span class="text-muted">Relational Database:</span>
+          <span class="text-success font-mono"><i class="bi bi-check-circle me-1"></i>MySQL / MariaDB</span>
+        </div>
+        <div class="d-flex justify-content-between p-2 rounded bg-surface border-cyber">
+          <span class="text-muted">Frontend Architecture:</span>
+          <span class="text-white font-mono">Bootstrap 5 + Vanilla JS</span>
+        </div>
+        <div class="d-flex justify-content-between p-2 rounded bg-surface border-cyber">
+          <span class="text-muted">Data Visualization:</span>
+          <span class="text-white font-mono">Chart.js 4.4</span>
+        </div>
+        <div class="d-flex justify-content-between p-2 rounded bg-surface border-cyber">
+          <span class="text-muted">Security Audit Status:</span>
+          <span class="text-cyan font-mono"><i class="bi bi-shield-lock me-1"></i>Compliant</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<!-- ======================================================================= -->
+
+<!-- 1. CREATE COURSE MODAL -->
+<div class="modal fade" id="createCourseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-journal-plus text-cyan me-2"></i>Create New Course</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{% url 'admin_create_course' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label small text-secondary fw-semibold">Course Title *</label>
+            <input type="text" name="title" class="form-control form-control-cyber" required placeholder="e.g. Advanced Network Defense">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Category</label>
+            <select name="category_id" class="form-select form-control-cyber">
+              <option value="">Select Category</option>
+              {% for cat in all_categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Difficulty</label>
+            <select name="difficulty" class="form-select form-control-cyber">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Duration Hours</label>
+            <input type="number" step="0.5" name="duration_hours" class="form-control form-control-cyber" value="12.0">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Short Summary</label>
+            <input type="text" name="short_desc" class="form-control form-control-cyber" placeholder="Brief 1-line overview">
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-secondary fw-semibold">Description</label>
+            <textarea name="description" class="form-control form-control-cyber" rows="3" placeholder="Provide syllabus summary and learning outcomes..."></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="is_published" id="coursePubCheck" checked>
+              <label class="form-check-label text-white small" for="coursePubCheck">Publish immediately</label>
+            </div>
+          </div>
+          <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Create Course</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 2. CREATE CATEGORY MODAL -->
+<div class="modal fade" id="createCategoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-folder-plus text-cyan me-2"></i>New Category</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{% url 'admin_create_category' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small text-secondary fw-semibold">Category Name *</label>
+          <input type="text" name="name" class="form-control form-control-cyber" required placeholder="e.g. Cloud Security">
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 3. CREATE LAB MODAL -->
+<div class="modal fade" id="createLabModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-terminal text-cyan me-2"></i>Create Practical Lab</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{% url 'admin_create_lab' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label small text-secondary fw-semibold">Lab Title *</label>
+            <input type="text" name="title" class="form-control form-control-cyber" required placeholder="e.g. Buffer Overflow Basics">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Category</label>
+            <select name="category" class="form-select form-control-cyber">
+              <option value="SQL Injection Awareness">SQL Injection Awareness</option>
+              <option value="Cross-Site Scripting (XSS)">Cross-Site Scripting (XSS)</option>
+              <option value="Authentication Security">Authentication Security</option>
+              <option value="IDOR and Access Control">IDOR and Access Control</option>
+              <option value="HTTP Security Headers">HTTP Security Headers</option>
+              <option value="Password Security">Password Security</option>
+              <option value="Network Security Fundamentals">Network Security Fundamentals</option>
+              <option value="Linux Security">Linux Security</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Difficulty</label>
+            <select name="difficulty" class="form-select form-control-cyber">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Estimated Time (mins)</label>
+            <input type="number" name="estimated_time" class="form-control form-control-cyber" value="25">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Reward Points</label>
+            <input type="number" name="points" class="form-control form-control-cyber" value="100">
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-secondary fw-semibold">Description</label>
+            <textarea name="description" class="form-control form-control-cyber" rows="2"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-secondary fw-semibold">Scenario</label>
+            <textarea name="scenario" class="form-control form-control-cyber" rows="2"></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="is_published" id="labPubCheck" checked>
+              <label class="form-check-label text-white small" for="labPubCheck">Publish immediately</label>
+            </div>
+          </div>
+          <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Create Lab</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 4. ADD TASK MODAL (DYNAMIC TARGET) -->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-list-check text-cyan me-2"></i>Add Task to Lab</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="small text-muted mb-3">Lab: <strong class="text-white" id="addTaskLabTitle"></strong></div>
+
+      <form method="POST" id="addTaskForm" action="">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Task Title *</label>
+          <input type="text" name="title" class="form-control form-control-cyber" required placeholder="e.g. Inspect Network Service">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Challenge Instructions *</label>
+          <textarea name="description" class="form-control form-control-cyber" rows="2" required placeholder="What should the student accomplish?"></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Expected Flag / Answer *</label>
+          <input type="text" name="expected_answer" class="form-control form-control-cyber font-mono" required placeholder="FLAG{...}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Hint (Optional)</label>
+          <input type="text" name="hint" class="form-control form-control-cyber" placeholder="Helpful hint...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary fw-semibold">Points</label>
+          <input type="number" name="points" class="form-control form-control-cyber" value="25">
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 5. CREATE QUIZ MODAL -->
+<div class="modal fade" id="createQuizModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-patch-question text-cyan me-2"></i>Create Assessment</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{% url 'admin_create_quiz' %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Assessment Title *</label>
+          <input type="text" name="title" class="form-control form-control-cyber" required placeholder="e.g. Threat Intelligence Exam">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small text-secondary fw-semibold">Associated Course *</label>
+          <select name="course_id" class="form-select form-control-cyber" required>
+            {% for item in courses_list %}
+              <option value="{{ item.course.id }}">{{ item.course.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small text-secondary fw-semibold">Passing Threshold (%)</label>
+            <input type="number" name="passing_score" class="form-control form-control-cyber" value="70">
+          </div>
+          <div class="col-6">
+            <label class="form-label small text-secondary fw-semibold">Time Limit (mins)</label>
+            <input type="number" name="time_limit_mins" class="form-control form-control-cyber" value="15">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary fw-semibold">Max Attempts Allowed</label>
+          <input type="number" name="max_attempts" class="form-control form-control-cyber" value="3">
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Create Assessment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 6. ADD QUIZ QUESTION MODAL (DYNAMIC TARGET) -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-plus-circle text-cyan me-2"></i>Add Question & Options</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="small text-muted mb-3">Assessment: <strong class="text-white" id="addQuestionQuizTitle"></strong></div>
+
+      <form method="POST" id="addQuestionForm" action="">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small text-secondary fw-semibold">Question Text *</label>
+          <textarea name="question" class="form-control form-control-cyber" rows="2" required placeholder="Enter multiple-choice question prompt..."></textarea>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-8">
+            <label class="form-label small text-secondary fw-semibold">Topic Domain</label>
+            <input type="text" name="topic" class="form-control form-control-cyber" value="General Security">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small text-secondary fw-semibold">Points</label>
+            <input type="number" name="points" class="form-control form-control-cyber" value="1">
+          </div>
+        </div>
+
+        <div class="p-3 rounded bg-surface border-cyber mb-3">
+          <div class="small fw-bold text-white mb-2">Answer Choices (Select the radio corresponding to the correct answer):</div>
+          <div class="d-flex flex-column gap-2">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-dark border-cyber">
+                <input class="form-check-input mt-0" type="radio" name="correct_option" value="1" checked title="Mark as correct">
+              </span>
+              <input type="text" name="option_1" class="form-control form-control-cyber" required placeholder="Option 1">
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-dark border-cyber">
+                <input class="form-check-input mt-0" type="radio" name="correct_option" value="2" title="Mark as correct">
+              </span>
+              <input type="text" name="option_2" class="form-control form-control-cyber" required placeholder="Option 2">
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-dark border-cyber">
+                <input class="form-check-input mt-0" type="radio" name="correct_option" value="3" title="Mark as correct">
+              </span>
+              <input type="text" name="option_3" class="form-control form-control-cyber" placeholder="Option 3 (Optional)">
+            </div>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-dark border-cyber">
+                <input class="form-check-input mt-0" type="radio" name="correct_option" value="4" title="Mark as correct">
+              </span>
+              <input type="text" name="option_4" class="form-control form-control-cyber" placeholder="Option 4 (Optional)">
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small text-secondary fw-semibold">Security Explanation (Shown in review)</label>
+          <textarea name="explanation" class="form-control form-control-cyber" rows="2" placeholder="Why is this answer correct?"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber-primary btn-sm px-4">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 7. USER DETAIL INSPECTION MODAL -->
+<div class="modal fade" id="userInspectModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold text-white mb-0"><i class="bi bi-person-lines-fill text-cyan me-2"></i>Student Progress Inspector</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div id="userModalBody" class="small">
+        <div class="text-center p-4"><span class="spinner-border text-cyan"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// --- Chart.js Initializations ---
+document.addEventListener('DOMContentLoaded', function() {
+  // 1. Overview Course Popularity Bar Chart
+  const courseCtx = document.getElementById('adminCourseChart');
+  if (courseCtx) {
+    const labels = {{ course_chart_labels_json|safe }};
+    const enrollments = {{ course_chart_enrollments_json|safe }};
+    const completions = {{ course_chart_completions_json|safe }};
+
+    new Chart(courseCtx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Enrolled Students',
+            data: enrollments,
+            backgroundColor: 'rgba(6, 182, 212, 0.7)',
+            borderColor: '#06B6D4',
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          {
+            label: 'Completions',
+            data: completions,
+            backgroundColor: 'rgba(34, 197, 94, 0.7)',
+            borderColor: '#22C55E',
+            borderWidth: 1,
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#94A3B8', font: { family: 'Inter', size: 11 } } }
+        },
+        scales: {
+          x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: '#64748B', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  // 2. Overview Quiz Performance Donut Chart
+  const quizCtx = document.getElementById('adminQuizDonutChart');
+  if (quizCtx) {
+    new Chart(quizCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Passed', 'Failed'],
+        datasets: [{
+          data: [{{ passed_quiz_count }}, {{ failed_quiz_count }}],
+          backgroundColor: ['#22C55E', '#EF4444'],
+          borderColor: '#172033',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        cutout: '72%'
+      }
+    });
+  }
+
+  // 3. Analytics Tab Charts
+  const analyticsCourseCtx = document.getElementById('analyticsCourseChart');
+  if (analyticsCourseCtx) {
+    new Chart(analyticsCourseCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ course_chart_labels_json|safe }},
+        datasets: [{
+          label: 'Enrollments',
+          data: {{ course_chart_enrollments_json|safe }},
+          backgroundColor: '#06B6D4',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: '#64748B', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  const analyticsLabCtx = document.getElementById('analyticsLabChart');
+  if (analyticsLabCtx) {
+    new Chart(analyticsLabCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ lab_chart_labels_json|safe }},
+        datasets: [{
+          label: 'Completed Runs',
+          data: {{ lab_chart_completions_json|safe }},
+          backgroundColor: '#10B981',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { ticks: { color: '#64748B', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+});
+
+// --- Dynamic Modal Targets ---
+function openAddTaskModal(labId, labTitle) {
+  document.getElementById('addTaskLabTitle').textContent = labTitle;
+  document.getElementById('addTaskForm').action = `/admin-portal/labs/${labId}/add-task/`;
+  new bootstrap.Modal(document.getElementById('addTaskModal')).show();
+}
+
+function openAddQuestionModal(quizId, quizTitle) {
+  document.getElementById('addQuestionQuizTitle').textContent = quizTitle;
+  document.getElementById('addQuestionForm').action = `/admin-portal/quizzes/${quizId}/add-question/`;
+  new bootstrap.Modal(document.getElementById('addQuestionModal')).show();
+}
+
+async function openUserModal(userId) {
+  const modalEl = document.getElementById('userInspectModal');
+  const body = document.getElementById('userModalBody');
+  const modal = new bootstrap.Modal(modalEl);
+  body.innerHTML = '<div class="text-center p-4"><span class="spinner-border text-cyan"></span></div>';
+  modal.show();
+
+  try {
+    const res = await fetch(`/admin-portal/users/${userId}/detail/`);
+    const data = await res.json();
+    let html = `
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="p-3 rounded bg-surface border-cyber">
+            <div class="text-white fw-bold mb-1">User Account Details</div>
+            <div class="text-muted">Username: <strong class="text-white font-mono">@${data.username}</strong></div>
+            <div class="text-muted">Full Name: <strong class="text-white">${data.full_name}</strong></div>
+            <div class="text-muted">Email: <span class="text-white">${data.email}</span></div>
+            <div class="text-muted">Role: <span class="badge bg-dark border border-secondary text-cyan font-mono">${data.role.toUpperCase()}</span></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded bg-surface border-cyber">
+            <div class="text-white fw-bold mb-1">Platform Activity</div>
+            <div class="text-muted">University: <strong class="text-white">${data.university}</strong></div>
+            <div class="text-muted">Status: <span class="badge ${data.is_active ? 'bg-success text-dark' : 'bg-danger text-white'}">${data.is_active ? 'Active' : 'Disabled'}</span></div>
+            <div class="text-muted">Joined: <span class="text-white font-mono">${data.date_joined}</span></div>
+            <div class="text-muted">Last Login: <span class="text-white font-mono">${data.last_login}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="fw-bold text-white mb-2">Enrolled Courses (${data.enrollments.length}):</div>
+        <div class="d-flex flex-column gap-1">
+          ${data.enrollments.map(e => `
+            <div class="p-2 rounded bg-surface border-cyber d-flex justify-content-between align-items-center">
+              <span class="text-white">${e.course__title}</span>
+              <span class="badge bg-dark border border-secondary text-cyan font-mono">${e.progress}%</span>
+            </div>
+          `).join('') || '<div class="text-muted">No courses enrolled.</div>'}
+        </div>
+      </div>
+
+      <div>
+        <div class="fw-bold text-white mb-2">Completed Labs (${data.completed_labs.length}):</div>
+        <div class="d-flex flex-column gap-1">
+          ${data.completed_labs.map(l => `
+            <div class="p-2 rounded bg-surface border-cyber d-flex justify-content-between align-items-center">
+              <span class="text-white">${l.lab__title}</span>
+              <span class="badge bg-success text-dark font-mono">${l.score} pts</span>
+            </div>
+          `).join('') || '<div class="text-muted">No labs completed yet.</div>'}
+        </div>
+      </div>
+    `;
+    body.innerHTML = html;
+  } catch(err) {
+    body.innerHTML = '<div class="text-danger p-3">Failed to load student progress details.</div>';
+  }
+}
+</script>
 {% endblock %}

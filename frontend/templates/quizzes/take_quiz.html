@@ -1,70 +1,456 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Taking Quiz: {{ quiz.title }}{% endblock %}
+{% block title %}Assessment: {{ quiz.title }} — Active Exam{% endblock %}
+
+{% block extra_head %}
+<style>
+  body { overflow-x: hidden; }
+  .navbar-cyber { position: sticky; top: 0; z-index: 1030; }
+  .quiz-option-card {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    user-select: none;
+  }
+  .quiz-option-card:hover {
+    border-color: rgba(6, 182, 212, 0.4);
+    background: rgba(6, 182, 212, 0.04);
+  }
+  .quiz-option-card.selected {
+    border-color: var(--color-accent-primary) !important;
+    background: rgba(6, 182, 212, 0.12) !important;
+  }
+  .quiz-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+  }
+  .quiz-nav-btn {
+    height: 40px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+    position: relative;
+  }
+  .quiz-nav-btn:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-accent-primary);
+  }
+  .quiz-nav-btn.active {
+    border-color: var(--color-accent-primary) !important;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+  }
+  .quiz-nav-btn.answered {
+    background: rgba(6, 182, 212, 0.18) !important;
+    border-color: rgba(6, 182, 212, 0.6) !important;
+    color: #38BDF8 !important;
+  }
+  .quiz-nav-btn.flagged::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    background: #F59E0B;
+    border-radius: 50%;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width:850px">
-  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="container py-4" style="max-width: 1140px;">
+  <!-- Exam Top Bar with Live Timer -->
+  <div class="card-cyber p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
-      <h1 class="h4 fw-bold mb-1">{{ quiz.title }}</h1>
-      <span class="text-secondary small">{{ quiz.course.title }}</span>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-danger rounded-circle p-1" style="width:8px;height:8px;animation:pulse 1.5s infinite;"></span>
+        <span class="text-white small fw-bold text-uppercase" style="font-size:0.75rem;letter-spacing:0.05em;">Live Examination In Progress</span>
+        <span class="badge bg-dark border border-secondary text-cyan small">{{ quiz.course.title|truncatechars:25 }}</span>
+      </div>
+      <h1 class="h5 fw-bold text-white mb-0">{{ quiz.title }}</h1>
     </div>
-    {% if quiz.time_limit_mins %}
-    <div class="card-stat p-2 px-3 d-inline-flex align-items-center gap-2">
-      <i class="bi bi-stopwatch text-cyan"></i>
-      <span id="quiz-timer" class="font-mono fw-bold text-white" data-minutes="{{ quiz.time_limit_mins }}">{{ quiz.time_limit_mins }}:00</span>
+
+    <!-- Countdown Timer -->
+    {% if time_limit_seconds > 0 %}
+    <div class="d-flex align-items-center gap-3">
+      <div class="p-2 px-3 rounded bg-surface border-cyber d-flex align-items-center gap-2" id="timerBox">
+        <i class="bi bi-clock-history text-cyan fs-5" id="timerIcon"></i>
+        <div>
+          <div class="text-muted" style="font-size:0.65rem;text-transform:uppercase;">Time Remaining</div>
+          <div class="h5 fw-bold font-mono text-white mb-0" id="quizTimerDisplay">--:--</div>
+        </div>
+      </div>
     </div>
     {% endif %}
   </div>
 
-  <form method="POST" id="quiz-form">
+  <!-- Time Warning Toast Banner (Hidden by Default) -->
+  <div id="timeWarningBanner" class="p-2 px-3 rounded bg-warning bg-opacity-25 border border-warning text-warning small mb-3 d-flex align-items-center justify-content-between" style="display:none;">
+    <span><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Warning:</strong> Less than 1 minute remaining! Review your answers and prepare to submit.</span>
+    <span class="font-mono fw-bold" id="timeWarningCountdown"></span>
+  </div>
+
+  <form method="POST" id="activeQuizForm" action="{% url 'take_quiz' quiz_id=quiz.id %}">
     {% csrf_token %}
 
-    {% for question in quiz.questions.all %}
-    <div class="card-cyber p-4 mb-4">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <h2 class="h6 fw-bold text-white mb-0">Question {{ forloop.counter }} of {{ quiz.total_questions }}</h2>
-        <span class="badge bg-dark border border-secondary small">{{ question.points }} pt{{ question.points|pluralize }}</span>
-      </div>
-      <p class="text-secondary mb-3">{{ question.question }}</p>
+    <div class="row g-4">
+      <!-- 1. LEFT MAIN COLUMN: Question Canvas -->
+      <div class="col-lg-8">
+        <!-- Progress Bar -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center small text-muted mb-1" style="font-size:0.75rem;">
+            <span>Exam Progress: <strong class="text-white" id="progressStatusText">0 of {{ total_questions }} Answered</strong></span>
+            <span class="text-cyan font-mono" id="progressPercentText">0%</span>
+          </div>
+          <div class="progress" style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;">
+            <div class="progress-bar bg-info" id="quizProgressBar" style="width:0%;border-radius:99px;transition:width 0.3s ease;"></div>
+          </div>
+        </div>
 
-      <div class="d-flex flex-column gap-2">
-        {% for option in question.options.all %}
-        <label class="p-3 rounded border border-secondary d-flex align-items-center gap-3" style="cursor:pointer;background:rgba(255,255,255,0.02)">
-          <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}" class="form-check-input mt-0" required>
-          <span class="small text-white">{{ option.option_text }}</span>
-        </label>
+        <!-- Question Cards (Only 1 Visible at a Time) -->
+        {% for question in questions %}
+        <div class="quiz-question-card card-cyber p-4 p-md-5 mb-4" id="questionCard{{ forloop.counter }}" style="{% if not forloop.first %}display:none;{% endif %}">
+          <!-- Question Meta Header -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark border border-secondary text-cyan font-mono small">
+                Question {{ forloop.counter }} of {{ total_questions }}
+              </span>
+              <span class="badge bg-dark border border-secondary text-muted small">
+                <i class="bi bi-tag me-1"></i>{{ question.topic }}
+              </span>
+            </div>
+            <span class="badge bg-dark border border-secondary text-warning font-mono small">
+              {{ question.points }} pt{{ question.points|pluralize }}
+            </span>
+          </div>
+
+          <!-- Question Content -->
+          <h2 class="h5 fw-semibold text-white mb-4" style="line-height:1.5;">
+            {{ question.question }}
+          </h2>
+
+          <!-- Options List -->
+          <div class="d-flex flex-column gap-3 mb-4">
+            {% for option in question.options.all %}
+            <label class="quiz-option-card" id="optionCard{{ option.id }}" for="opt_{{ option.id }}">
+              <input type="radio" name="question_{{ question.id }}" id="opt_{{ option.id }}" value="{{ option.id }}" class="form-check-input mt-0 quiz-radio-input" onchange="onAnswerSelected({{ forloop.parentloop.counter }}, {{ option.id }})">
+              <span class="small text-white flex-grow-1" style="line-height:1.4;">{{ option.option_text }}</span>
+            </label>
+            {% endfor %}
+          </div>
+
+          <!-- Step Navigation Bar -->
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-cyber">
+            <!-- Previous Button -->
+            <button type="button" class="btn btn-cyber-outline btn-sm px-3" onclick="navigateQuestion({{ forloop.counter|add:'-1' }})" {% if forloop.first %}disabled{% endif %}>
+              <i class="bi bi-chevron-left me-1"></i> Previous
+            </button>
+
+            <!-- Flag Button -->
+            <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted" id="flagBtn{{ forloop.counter }}" onclick="toggleFlagQuestion({{ forloop.counter }})">
+              <i class="bi bi-flag me-1" id="flagIcon{{ forloop.counter }}"></i> Flag for Review
+            </button>
+
+            <!-- Next Button -->
+            {% if not forloop.last %}
+            <button type="button" class="btn btn-cyber-primary btn-sm px-4" onclick="navigateQuestion({{ forloop.counter|add:'1' }})">
+              Next <i class="bi bi-chevron-right ms-1"></i>
+            </button>
+            {% else %}
+            <button type="button" class="btn btn-cyber-primary btn-sm px-4" onclick="confirmSubmitModal()">
+              <i class="bi bi-check-all me-1"></i> Review & Submit
+            </button>
+            {% endif %}
+          </div>
+        </div>
         {% endfor %}
       </div>
-    </div>
-    {% endfor %}
 
-    <div class="d-flex justify-content-end gap-2">
-      <button type="submit" class="btn btn-cyber-primary px-4 py-2">Submit Assessment</button>
+      <!-- 2. RIGHT SIDEBAR: Question Navigation Grid & Submission -->
+      <div class="col-lg-4">
+        <div class="card-cyber p-4 position-sticky" style="top:85px;">
+          <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+            <i class="bi bi-grid-3x3-gap text-cyan me-1"></i> Question Navigator
+          </h3>
+
+          <!-- Grid of Question Buttons -->
+          <div class="quiz-nav-grid mb-3">
+            {% for question in questions %}
+            <div class="quiz-nav-btn {% if forloop.first %}active{% endif %}" id="navBtn{{ forloop.counter }}" onclick="navigateQuestion({{ forloop.counter }})" title="Jump to Question {{ forloop.counter }}">
+              {{ forloop.counter }}
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Legend -->
+          <div class="d-flex flex-column gap-1 small text-muted mb-4" style="font-size:0.72rem;">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-info bg-opacity-25 border border-info" style="width:14px;height:14px;display:inline-block;"></span>
+              <span>Answered</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-surface border border-secondary" style="width:14px;height:14px;display:inline-block;"></span>
+              <span>Unanswered</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-warning rounded-circle" style="width:10px;height:10px;display:inline-block;"></span>
+              <span>Flagged for review</span>
+            </div>
+          </div>
+
+          <!-- Summary Status -->
+          <div class="p-3 rounded bg-surface border-cyber mb-4" style="font-size:0.78rem;">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-secondary">Answered:</span>
+              <strong class="text-cyan font-mono" id="navAnsweredCount">0</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-secondary">Unanswered:</span>
+              <strong class="text-muted font-mono" id="navUnansweredCount">{{ total_questions }}</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-secondary">Flagged:</span>
+              <strong class="text-warning font-mono" id="navFlaggedCount">0</strong>
+            </div>
+          </div>
+
+          <!-- Submit Assessment Button -->
+          <button type="button" class="btn btn-cyber-primary w-100 py-2 fw-bold" onclick="confirmSubmitModal()">
+            <i class="bi bi-send-check me-1"></i> Submit Assessment
+          </button>
+        </div>
+      </div>
     </div>
   </form>
+</div>
+
+<!-- SUBMIT CONFIRMATION MODAL -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-cyber p-4 border-cyber">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-question-circle-fill fs-3 text-cyan"></i>
+        <h3 class="h5 fw-bold text-white mb-0">Confirm Assessment Submission</h3>
+      </div>
+      <p class="text-secondary small mb-3" id="confirmModalSummaryText">
+        Are you sure you want to finalize and submit your assessment?
+      </p>
+
+      <div class="p-3 rounded bg-surface border-cyber mb-4 small" id="confirmModalStatsArea"></div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-cyber-outline btn-sm px-3" data-bs-dismiss="modal">
+          Return to Exam
+        </button>
+        <button type="button" class="btn btn-cyber-primary btn-sm px-4 fw-bold" id="btnFinalSubmit" onclick="executeFinalSubmit()">
+          Yes, Submit Now
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-// Timer Countdown
-document.addEventListener('DOMContentLoaded', () => {
-  const timerEl = document.getElementById('quiz-timer');
-  if (!timerEl) return;
-  let remainingSeconds = parseInt(timerEl.dataset.minutes) * 60;
+const TOTAL_QUESTIONS = {{ total_questions }};
+let currentQuestionIndex = 1;
+const answeredMap = {};
+const flaggedSet = new Set();
+let timerInterval = null;
 
-  const interval = setInterval(() => {
-    remainingSeconds--;
-    if (remainingSeconds <= 0) {
-      clearInterval(interval);
-      document.getElementById('quiz-form').submit();
+// 1. Navigation Between Questions
+function navigateQuestion(targetIndex) {
+  if (targetIndex < 1 || targetIndex > TOTAL_QUESTIONS) return;
+
+  // Hide current question
+  const currentCard = document.getElementById(`questionCard${currentQuestionIndex}`);
+  if (currentCard) currentCard.style.display = 'none';
+
+  const currentNav = document.getElementById(`navBtn${currentQuestionIndex}`);
+  if (currentNav) currentNav.classList.remove('active');
+
+  // Show target question
+  currentQuestionIndex = targetIndex;
+  const targetCard = document.getElementById(`questionCard${targetIndex}`);
+  if (targetCard) targetCard.style.display = 'block';
+
+  const targetNav = document.getElementById(`navBtn${targetIndex}`);
+  if (targetNav) targetNav.classList.add('active');
+
+  // Scroll to question top if on mobile
+  if (window.innerWidth < 992) {
+    targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// 2. Select & Change Answers
+function onAnswerSelected(questionNumber, optionId) {
+  answeredMap[questionNumber] = optionId;
+
+  // Update card styling
+  const questionCard = document.getElementById(`questionCard${questionNumber}`);
+  if (questionCard) {
+    questionCard.querySelectorAll('.quiz-option-card').forEach(c => c.classList.remove('selected'));
+    const selectedCard = document.getElementById(`optionCard${optionId}`);
+    if (selectedCard) selectedCard.classList.add('selected');
+  }
+
+  // Update nav button
+  const navBtn = document.getElementById(`navBtn${questionNumber}`);
+  if (navBtn) navBtn.classList.add('answered');
+
+  updateProgressSummary();
+}
+
+// 3. Flag Question for Review
+function toggleFlagQuestion(questionNumber) {
+  const navBtn = document.getElementById(`navBtn${questionNumber}`);
+  const flagBtn = document.getElementById(`flagBtn${questionNumber}`);
+  const flagIcon = document.getElementById(`flagIcon${questionNumber}`);
+
+  if (flaggedSet.has(questionNumber)) {
+    flaggedSet.delete(questionNumber);
+    if (navBtn) navBtn.classList.remove('flagged');
+    if (flagBtn) {
+      flagBtn.className = 'btn btn-sm btn-link text-decoration-none text-muted';
+      flagBtn.innerHTML = '<i class="bi bi-flag me-1"></i> Flag for Review';
     }
-    const mins = Math.floor(remainingSeconds / 60);
-    const secs = remainingSeconds % 60;
-    timerEl.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  }, 1000);
-});
+  } else {
+    flaggedSet.add(questionNumber);
+    if (navBtn) navBtn.classList.add('flagged');
+    if (flagBtn) {
+      flagBtn.className = 'btn btn-sm btn-link text-decoration-none text-warning fw-bold';
+      flagBtn.innerHTML = '<i class="bi bi-flag-fill me-1"></i> Flagged for Review';
+    }
+  }
+  updateProgressSummary();
+}
+
+// 4. Update Progress Counters
+function updateProgressSummary() {
+  const answeredCount = Object.keys(answeredMap).length;
+  const unansweredCount = TOTAL_QUESTIONS - answeredCount;
+  const pct = Math.round((answeredCount / TOTAL_QUESTIONS) * 100);
+
+  const statusText = document.getElementById('progressStatusText');
+  if (statusText) statusText.textContent = `${answeredCount} of ${TOTAL_QUESTIONS} Answered`;
+
+  const pctText = document.getElementById('progressPercentText');
+  if (pctText) pctText.textContent = `${pct}%`;
+
+  const bar = document.getElementById('quizProgressBar');
+  if (bar) bar.style.width = `${pct}%`;
+
+  const navAns = document.getElementById('navAnsweredCount');
+  if (navAns) navAns.textContent = answeredCount;
+
+  const navUnans = document.getElementById('navUnansweredCount');
+  if (navUnans) navUnans.textContent = unansweredCount;
+
+  const navFlag = document.getElementById('navFlaggedCount');
+  if (navFlag) navFlag.textContent = flaggedSet.size;
+}
+
+// 5. Submit Confirmation Modal
+function confirmSubmitModal() {
+  const answeredCount = Object.keys(answeredMap).length;
+  const unansweredCount = TOTAL_QUESTIONS - answeredCount;
+  const flaggedCount = flaggedSet.size;
+
+  const summaryText = document.getElementById('confirmModalSummaryText');
+  const statsArea = document.getElementById('confirmModalStatsArea');
+
+  if (unansweredCount > 0) {
+    summaryText.innerHTML = `<span class="text-warning fw-bold">⚠️ Warning: You have ${unansweredCount} unanswered question${unansweredCount > 1 ? 's' : ''}!</span> Submitting now will count unselected questions as incorrect.`;
+  } else {
+    summaryText.textContent = 'All questions have been answered. Would you like to finalize your submission?';
+  }
+
+  statsArea.innerHTML = `
+    <div class="d-flex justify-content-between mb-1"><span>Total Questions:</span> <strong>${TOTAL_QUESTIONS}</strong></div>
+    <div class="d-flex justify-content-between mb-1"><span>Answered:</span> <strong class="text-success">${answeredCount}</strong></div>
+    <div class="d-flex justify-content-between mb-1"><span>Unanswered:</span> <strong class="${unansweredCount > 0 ? 'text-warning' : 'text-muted'}">${unansweredCount}</strong></div>
+    <div class="d-flex justify-content-between"><span>Flagged for Review:</span> <strong class="text-warning">${flaggedCount}</strong></div>
+  `;
+
+  const modal = new bootstrap.Modal(document.getElementById('submitConfirmModal'));
+  modal.show();
+}
+
+function executeFinalSubmit() {
+  const btn = document.getElementById('btnFinalSubmit');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Grading Assessment...';
+  }
+  if (timerInterval) clearInterval(timerInterval);
+  document.getElementById('activeQuizForm').submit();
+}
+
+// 6. Countdown Timer & Auto-Submit
+const TOTAL_TIMER_SECONDS = {{ time_limit_seconds }};
+if (TOTAL_TIMER_SECONDS > 0) {
+  let remaining = TOTAL_TIMER_SECONDS;
+  const display = document.getElementById('quizTimerDisplay');
+  const warningBanner = document.getElementById('timeWarningBanner');
+  const warningCountdown = document.getElementById('timeWarningCountdown');
+  const timerBox = document.getElementById('timerBox');
+  const timerIcon = document.getElementById('timerIcon');
+
+  function updateTimer() {
+    remaining--;
+
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      if (display) display.textContent = '00:00';
+      alert('Time limit expired! Your assessment is being automatically submitted.');
+      executeFinalSubmit();
+      return;
+    }
+
+    const mins = Math.floor(remaining / 60);
+    const secs = remaining % 60;
+    const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    if (display) display.textContent = formatted;
+
+    // 1-minute warning
+    if (remaining <= 60) {
+      if (warningBanner) {
+        warningBanner.style.display = 'flex';
+        warningCountdown.textContent = formatted;
+      }
+      if (timerBox) timerBox.style.borderColor = '#EF4444';
+      if (timerIcon) timerIcon.className = 'bi bi-clock-history text-danger fs-5';
+      if (display) display.className = 'h5 fw-bold font-mono text-danger mb-0';
+    }
+  }
+
+  // Initial call
+  const initialMins = Math.floor(remaining / 60);
+  const initialSecs = remaining % 60;
+  if (display) display.textContent = `${initialMins.toString().padStart(2, '0')}:${initialSecs.toString().padStart(2, '0')}`;
+
+  timerInterval = setInterval(updateTimer, 1000);
+}
 </script>
 {% endblock %}

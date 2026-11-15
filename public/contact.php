@@ -10,10 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $message = Sanitizer::strip($_POST['message'] ?? '');
 
     $v = new Validator();
-    $v->required('name','name',$name,'Name')->minLength('name',$name,2,'Name')
-      ->required('email','email',$email,'Email')->email('email',$email)
-      ->required('subject','subject',$subject,'Subject')
-      ->required('message','message',$message,'Message')->minLength('message',$message,10,'Message');
+    $v->required('name', $name, 'Name')->minLength('name', $name, 2, 'Name')
+      ->required('email', $email, 'Email')->email('email', $email)
+      ->required('subject', $subject, 'Subject')
+      ->required('message', $message, 'Message')->minLength('message', $message, 10, 'Message');
 
     if (!$v->hasErrors()) {
         $fbModel = new Feedback();

@@ -1,70 +1,279 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Assessment Result: {{ quiz.title }}{% endblock %}
+{% block title %}Assessment Result: {{ quiz.title }} — CyberLab Ethiopia{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js for Performance Visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width:850px">
-  <div class="card-cyber p-4 p-md-5 mb-4 text-center">
-    <div style="font-size:3.5rem">
-      {% if passed %}🎉{% else %}⚠️{% endif %}
+<div class="container py-5" style="max-width: 1040px;">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'course_list' %}" class="text-secondary text-decoration-none">Courses</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'course_detail' slug=quiz.course.slug %}" class="text-secondary text-decoration-none">{{ quiz.course.title|truncatechars:25 }}</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'quiz_detail' quiz_id=quiz.id %}" class="text-secondary text-decoration-none">{{ quiz.title|truncatechars:25 }}</a></li>
+      <li class="breadcrumb-item active text-cyan" aria-current="page">Attempt #{{ attempt.id }}</li>
+    </ol>
+  </nav>
+
+  <!-- Pass/Fail Banner Card -->
+  <div class="card-cyber p-4 p-md-5 mb-4 text-center position-relative overflow-hidden">
+    <!-- Status Icon -->
+    <div class="rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3 mx-auto {% if passed %}bg-success text-dark{% else %}bg-danger text-white{% endif %}" style="width:72px;height:72px;">
+      {% if passed %}
+        <i class="bi bi-patch-check-fill fs-1"></i>
+      {% else %}
+        <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+      {% endif %}
     </div>
-    <h1 class="h3 fw-bold mt-2">
+
+    <!-- Status Headline -->
+    <h1 class="display-6 fw-bold text-white mb-2">
       {% if passed %}Assessment Passed!{% else %}Assessment Not Passed{% endif %}
     </h1>
-    <p class="text-secondary small">
+    <p class="text-secondary small mb-4" style="max-width: 600px; margin: 0 auto; line-height: 1.6;">
       {% if passed %}
-        Congratulations! You have demonstrated a solid understanding of the concepts.
+        Outstanding achievement! You exceeded the <strong class="text-white">{{ quiz.passing_score }}%</strong> threshold required for {{ quiz.title }}. Your score is recorded toward course certification.
       {% else %}
-        You did not reach the {{ quiz.passing_score }}% passing threshold. Review the questions and retry.
+        You scored below the <strong class="text-white">{{ quiz.passing_score }}%</strong> passing threshold. Review the question analysis below and retry to improve your score.
       {% endif %}
     </p>
 
-    <div class="d-inline-block p-3 px-5 my-3 rounded bg-dark border border-secondary">
-      <div class="display-5 fw-bold {% if passed %}text-success{% else %}text-danger{% endif %}">{{ score_percent }}%</div>
-      <div class="small text-muted">Passing threshold: {{ quiz.passing_score }}%</div>
+    <!-- Score Highlight Pill -->
+    <div class="d-inline-flex align-items-center gap-3 p-3 px-4 rounded bg-surface border-cyber mb-4">
+      <div class="text-start">
+        <div class="text-muted small" style="font-size:0.7rem;text-transform:uppercase;">Overall Score</div>
+        <div class="display-5 fw-bold font-mono {% if passed %}text-success{% else %}text-danger{% endif %} mb-0" style="line-height:1;">
+          {{ score_percent }}%
+        </div>
+      </div>
+      <div class="vr bg-secondary opacity-50" style="height:45px;"></div>
+      <div class="text-start small">
+        <div class="text-muted" style="font-size:0.7rem;">Passing Threshold: <strong class="text-cyan">{{ quiz.passing_score }}%</strong></div>
+        <div class="text-muted" style="font-size:0.7rem;">Time Spent: <strong class="text-white font-mono">{{ formatted_time }}</strong></div>
+        <div class="text-muted" style="font-size:0.7rem;">Questions: <strong class="text-white">{{ correct_count }}/{{ total_questions }} Correct</strong></div>
+      </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-4">
-      <a href="{% url 'quiz_detail' quiz_id=quiz.id %}" class="btn btn-cyber-outline btn-sm">Assessment Info</a>
-      <a href="{% url 'course_detail' slug=quiz.course.slug %}" class="btn btn-cyber-primary btn-sm">Back to Course</a>
-    </div>
-  </div>
-
-  <!-- Detailed Question Breakdown -->
-  <h2 class="h5 fw-bold mb-3">Detailed Assessment Review</h2>
-  {% for res in detailed_results %}
-  <div class="card-cyber p-4 mb-3" style="border-left: 4px solid {% if res.is_correct %}var(--accent-green){% else %}var(--accent-red){% endif %}">
-    <div class="d-flex justify-content-between align-items-start mb-2">
-      <h3 class="h6 fw-bold mb-0">Question {{ forloop.counter }}</h3>
-      {% if res.is_correct %}
-        <span class="badge-cyber badge-beginner">Correct (+{{ res.question.points }} pt)</span>
-      {% else %}
-        <span class="badge-cyber badge-advanced">Incorrect (0 pt)</span>
+    <!-- Action Buttons -->
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% if can_retry %}
+        <a href="{% url 'take_quiz' quiz_id=quiz.id %}" class="btn btn-cyber-primary btn-sm px-4 py-2 fw-semibold">
+          <i class="bi bi-arrow-repeat me-1"></i> Retake Assessment ({{ attempts_remaining }} Remaining)
+        </a>
       {% endif %}
+      <a href="{% url 'course_detail' slug=quiz.course.slug %}" class="btn btn-cyber-outline btn-sm px-4 py-2">
+        <i class="bi bi-journal-text me-1"></i> Return to Course Syllabus
+      </a>
+      <a href="{% url 'student_dashboard' %}" class="btn btn-cyber-outline btn-sm px-3 py-2">
+        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+      </a>
     </div>
-    <p class="text-secondary small mb-3">{{ res.question.question }}</p>
-
-    <div class="small mb-2">
-      <span class="text-muted">Your answer:</span>
-      <strong class="{% if res.is_correct %}text-success{% else %}text-danger{% endif %}">
-        {{ res.selected_option.option_text|default:"None selected" }}
-      </strong>
-    </div>
-
-    {% if not res.is_correct and res.correct_option %}
-    <div class="small mb-2">
-      <span class="text-muted">Correct answer:</span>
-      <strong class="text-success">{{ res.correct_option.option_text }}</strong>
-    </div>
-    {% endif %}
-
-    {% if res.question.explanation %}
-    <div class="mt-2 p-2 rounded small text-secondary" style="background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.15)">
-      <strong class="text-cyan">Explanation:</strong> {{ res.question.explanation }}
-    </div>
-    {% endif %}
   </div>
-  {% endfor %}
+
+  <!-- Performance Visualizations: Donut Chart & Topic Breakdown -->
+  <div class="row g-4 mb-4">
+    <!-- Donut Chart: Score Breakdown -->
+    <div class="col-md-5">
+      <div class="card-cyber p-4 h-100 d-flex flex-column">
+        <h2 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-pie-chart text-cyan me-1"></i> Performance Breakdown
+        </h2>
+        <div class="flex-grow-1 d-flex align-items-center justify-content-center position-relative" style="min-height: 200px;">
+          <canvas id="quizScoreDonutChart" style="max-height: 200px; max-width: 200px;"></canvas>
+        </div>
+        <div class="d-flex justify-content-around text-center small pt-3 border-top border-cyber mt-3">
+          <div>
+            <div class="text-muted" style="font-size:0.7rem;">Correct</div>
+            <strong class="text-success font-mono">{{ correct_count }}</strong>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:0.7rem;">Incorrect</div>
+            <strong class="text-danger font-mono">{{ incorrect_count }}</strong>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:0.7rem;">Accuracy</div>
+            <strong class="text-cyan font-mono">{{ score_percent }}%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topic-Based Performance Bars -->
+    <div class="col-md-7">
+      <div class="card-cyber p-4 h-100">
+        <h2 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
+          <i class="bi bi-bar-chart-steps text-cyan me-1"></i> Topic-Based Performance
+        </h2>
+        <p class="text-secondary small mb-3" style="font-size:0.78rem;">
+          Your mastery breakdown across individual cybersecurity domains assessed in this exam:
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+          {% for t in topic_stats %}
+          <div>
+            <div class="d-flex justify-content-between align-items-center small mb-1">
+              <span class="text-white fw-semibold" style="font-size:0.8rem;">
+                <i class="bi bi-shield-check text-cyan me-1"></i> {{ t.topic }}
+              </span>
+              <span class="font-mono {% if t.percentage >= quiz.passing_score %}text-success{% else %}text-warning{% endif %} fw-bold" style="font-size:0.78rem;">
+                {{ t.percentage }}% ({{ t.correct }}/{{ t.total }})
+              </span>
+            </div>
+            <div class="progress" style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;">
+              <div class="progress-bar {% if t.percentage >= quiz.passing_score %}bg-success{% else %}bg-warning{% endif %}" style="width:{{ t.percentage }}%;border-radius:99px;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Question Review Section -->
+  <div class="card-cyber p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h2 class="h5 fw-bold text-white mb-1">Detailed Question Review & Explanations</h2>
+        <p class="text-secondary small mb-0">Review correct answers, your choices, and security explanations for each question.</p>
+      </div>
+
+      <!-- Filter Buttons (All, Incorrect Only, Correct Only) -->
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-cyber-primary active" id="filterAllBtn" onclick="filterReview('all', this)">All ({{ total_questions }})</button>
+        <button type="button" class="btn btn-cyber-outline" id="filterIncorrectBtn" onclick="filterReview('incorrect', this)">Incorrect ({{ incorrect_count }})</button>
+        <button type="button" class="btn btn-cyber-outline" id="filterCorrectBtn" onclick="filterReview('correct', this)">Correct ({{ correct_count }})</button>
+      </div>
+    </div>
+
+    <!-- Review Items List -->
+    <div class="d-flex flex-column gap-3" id="reviewItemsList">
+      {% for item in detailed_results %}
+      <div class="p-3 p-md-4 rounded bg-surface border-cyber review-item {% if item.is_correct %}item-correct{% else %}item-incorrect{% endif %}" style="border-left: 4px solid {% if item.is_correct %}var(--color-success){% else %}var(--color-danger){% endif %} !important;">
+        <!-- Question Header -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-dark border border-secondary text-cyan font-mono small">
+              Question {{ forloop.counter }}
+            </span>
+            <span class="badge bg-dark border border-secondary text-muted small">
+              {{ item.question.topic }}
+            </span>
+          </div>
+
+          {% if item.is_correct %}
+            <span class="badge bg-success text-dark small fw-bold d-flex align-items-center gap-1">
+              <i class="bi bi-check-circle-fill"></i> Correct (+{{ item.question.points }} pt)
+            </span>
+          {% else %}
+            <span class="badge bg-danger text-white small fw-bold d-flex align-items-center gap-1">
+              <i class="bi bi-x-circle-fill"></i> {% if item.is_skipped %}Skipped / Unanswered{% else %}Incorrect{% endif %} (0 pt)
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Question Text -->
+        <h3 class="h6 fw-semibold text-white mb-3" style="line-height: 1.5;">
+          {{ item.question.question }}
+        </h3>
+
+        <!-- Answers Display -->
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <div class="p-2 px-3 rounded bg-dark border {% if item.is_correct %}border-success{% else %}border-danger{% endif %} small">
+              <div class="text-muted" style="font-size:0.68rem;text-transform:uppercase;">Your Answer:</div>
+              <div class="{% if item.is_correct %}text-success{% else %}text-danger{% endif %} fw-semibold">
+                {{ item.selected_option.option_text|default:"[No answer selected]" }}
+              </div>
+            </div>
+          </div>
+
+          {% if not item.is_correct and item.correct_option %}
+          <div class="col-md-6">
+            <div class="p-2 px-3 rounded bg-dark border border-success small">
+              <div class="text-muted" style="font-size:0.68rem;text-transform:uppercase;">Correct Answer:</div>
+              <div class="text-success fw-semibold">
+                <i class="bi bi-check2 me-1"></i> {{ item.correct_option.option_text }}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Explanation Callout -->
+        {% if item.question.explanation %}
+        <div class="p-3 rounded bg-dark border-cyber small text-secondary" style="font-size:0.78rem;line-height:1.5;">
+          <strong class="text-cyan d-block mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Security Concept Explanation:</strong>
+          {{ item.question.explanation }}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// 1. Chart.js Donut Visualization
+document.addEventListener('DOMContentLoaded', function() {
+  const ctx = document.getElementById('quizScoreDonutChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Correct', 'Incorrect'],
+        datasets: [{
+          data: [{{ correct_count }}, {{ incorrect_count }}],
+          backgroundColor: ['#22C55E', '#EF4444'],
+          borderColor: '#111827',
+          borderWidth: 3,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${context.label}: ${context.raw} question(s)`;
+              }
+            }
+          }
+        },
+        cutout: '72%'
+      }
+    });
+  }
+});
+
+// 2. Review Filter Buttons
+function filterReview(mode, btn) {
+  document.querySelectorAll('.btn-group button').forEach(b => {
+    b.classList.remove('btn-cyber-primary', 'active');
+    b.classList.add('btn-cyber-outline');
+  });
+  btn.classList.remove('btn-cyber-outline');
+  btn.classList.add('btn-cyber-primary', 'active');
+
+  const items = document.querySelectorAll('.review-item');
+  items.forEach(el => {
+    if (mode === 'all') {
+      el.style.display = 'block';
+    } else if (mode === 'correct') {
+      el.style.display = el.classList.contains('item-correct') ? 'block' : 'none';
+    } else if (mode === 'incorrect') {
+      el.style.display = el.classList.contains('item-incorrect') ? 'block' : 'none';
+    }
+  });
+}
+</script>
 {% endblock %}

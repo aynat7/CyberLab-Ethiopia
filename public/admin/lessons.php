@@ -8,6 +8,7 @@ $lessonModel = new Lesson();
 $message = '';
 $error   = '';
 $selectedCourseId = (int)($_GET['course_id'] ?? 0);
+$pdo = Database::getConnection();
 
 // ── Handle POST actions ────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

@@ -1,0 +1,85 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Workspace: {{ lab.title }} — CyberLab Ethiopia{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Lab Workspace Base Overrides */
+  body {
+    background-color: var(--color-bg-primary);
+  }
+  .workspace-container {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .workspace-left-sticky {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .workspace-left-sticky::-webkit-scrollbar {
+    width: 5px;
+  }
+  .workspace-left-sticky::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+  }
+  .workspace-left-sticky::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent-primary);
+  }
+  .workspace-subtab-btn {
+    border: none;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    transition: all var(--transition-fast);
+  }
+  .workspace-subtab-btn.active {
+    border-bottom-color: var(--color-accent-primary);
+    background: rgba(6, 182, 212, 0.08);
+  }
+  @media (max-width: 991px) {
+    .workspace-left-sticky {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+      margin-bottom: 1.5rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-wrapper-modern">
+  <!-- SECTION A: TOP LAB HEADER & PROGRESS -->
+  {% include "labs/includes/workspace_header.html" %}
+
+  <!-- MAIN WORKSPACE: BALANCED TWO-COLUMN RESPONSIVE LAYOUT -->
+  <main class="workspace-container px-3 px-lg-4 pb-5">
+    <div class="row g-4 align-items-start">
+      
+      <!-- LEFT COLUMN: TASK NAVIGATION, STATUS & FLAG SUBMISSION (40% Desktop) -->
+      <aside class="col-lg-5 col-xl-4">
+        <div class="workspace-left-sticky">
+          {% include "labs/includes/task_navigation.html" %}
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: INTERACTIVE SIMULATION SANDBOX & TERMINAL (60% Desktop) -->
+      <section class="col-lg-7 col-xl-8">
+        {% include "labs/includes/simulation_workspace.html" %}
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- SECTION E: COMPLETION CELEBRATION MODAL -->
+{% include "labs/includes/completion_modal.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/lab_workspace.js' %}"></script>
+{% endblock %}

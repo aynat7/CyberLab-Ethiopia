@@ -15,13 +15,14 @@
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
+<a href="#main-content" class="skip-link sr-only sr-only-focusable">Skip to main content</a>
 <body class="{% block body_class %}{% endblock %}">
 
   <!-- Public Navigation Bar -->
   <header>
     <nav class="navbar navbar-cyber navbar-expand-lg" aria-label="Main Navigation">
-      <div class="container" style="max-width: 1240px;">
-        <a class="navbar-brand" href="{% url 'home' %}">
+      <div class="container-fluid px-3 px-lg-4" style="max-width: 1440px;">
+        <a class="navbar-brand text-nowrap" href="{% url 'home' %}">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="me-1">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="m9 12 2 2 4-4"/>
@@ -33,29 +34,119 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navMain">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
             <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
             <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'course_list' %}active{% endif %}" href="{% url 'course_list' %}">Courses</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'learning_paths' %}active{% endif %}" href="{% url 'learning_paths' %}">Learning Paths</a></li>
             <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'lab_list' %}active{% endif %}" href="{% url 'lab_list' %}">Cyber Labs</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'global_search' %}active{% endif %}" href="{% url 'global_search' %}"><i class="bi bi-search me-1 text-cyan"></i>Search</a></li>
             <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'faq' %}active{% endif %}" href="{% url 'faq' %}">FAQ</a></li>
             <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact</a></li>
           </ul>
 
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap flex-lg-nowrap mt-2 mt-lg-0">
             {% if user.is_authenticated %}
+              <!-- 1. Direct Student / User Dashboard Link (Always available for all authenticated users) -->
+              <a href="{% url 'student_dashboard' %}" class="btn btn-sm btn-cyber-outline text-nowrap d-inline-flex align-items-center gap-1 {% if request.resolver_match.url_name == 'student_dashboard' %}border-cyan text-cyan{% endif %}" title="User Learning Dashboard">
+                <i class="bi bi-speedometer2 text-cyan"></i>
+                <span>Dashboard</span>
+              </a>
+
+              <!-- 2. Admin Portal Link (Visible for Administrators) -->
               {% if user.is_platform_admin %}
-                <a href="{% url 'admin_dashboard' %}" class="btn-cyber-primary btn-sm">
-                  <i class="bi bi-shield-lock"></i> Admin Portal
-                </a>
-              {% else %}
-                <a href="{% url 'student_dashboard' %}" class="btn-cyber-outline btn-sm">
-                  <i class="bi bi-speedometer2"></i> Dashboard
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-cyber-primary text-nowrap d-inline-flex align-items-center gap-1" title="Security Operations Center Admin Portal">
+                  <i class="bi bi-shield-shaded"></i>
+                  <span>Admin Portal</span>
                 </a>
               {% endif %}
-              <a href="{% url 'logout' %}" class="btn-cyber-danger btn-sm">Logout</a>
+
+              <!-- 3. Notification Bell Dropdown -->
+              <div class="dropdown">
+                <button class="btn btn-sm btn-cyber-outline position-relative p-2 rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications" style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;">
+                  <i class="bi bi-bell-fill"></i>
+                  {% if unread_notifications_count > 0 %}
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">
+                    {{ unread_notifications_count }}
+                  </span>
+                  {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end bg-surface border-cyber shadow-lg p-3" style="min-width:320px;max-width:360px;max-height:460px;overflow-y:auto;">
+                  <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-cyber">
+                    <div class="fw-bold small text-white"><i class="bi bi-bell me-1 text-cyan"></i> Notifications</div>
+                    <a href="{% url 'notifications' %}" class="small text-cyan text-decoration-none">View All</a>
+                  </div>
+                  <div class="d-flex flex-column gap-2">
+                    {% if navbar_notifications %}
+                      {% for n in navbar_notifications %}
+                      <a href="{% if n.target_url %}{{ n.target_url }}{% else %}{% url 'notifications' %}{% endif %}" class="p-2 rounded bg-surface border-cyber d-flex align-items-start gap-2 text-decoration-none text-white {% if not n.is_read %}border-info{% endif %}" style="font-size:0.8rem;">
+                        <div class="flex-grow-1 overflow-hidden">
+                          <div class="d-flex justify-content-between align-items-center">
+                            <strong class="text-truncate">{{ n.title }}</strong>
+                            {% if not n.is_read %}<span class="badge bg-primary ms-1" style="font-size:0.55rem;">NEW</span>{% endif %}
+                          </div>
+                          <div class="text-muted text-truncate" style="font-size:0.75rem;">{{ n.message }}</div>
+                          <div class="text-secondary" style="font-size:0.68rem;">{{ n.created_at|timesince }} ago</div>
+                        </div>
+                      </a>
+                      {% endfor %}
+                    {% else %}
+                      <div class="text-center py-2 text-muted small">No notifications</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. User Account Menu Dropdown -->
+              <div class="dropdown">
+                <button class="btn btn-sm btn-cyber-ghost d-flex align-items-center gap-2 p-1 pe-2 rounded-pill border border-cyber text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Account Menu">
+                  <div class="user-avatar-sm">
+                    {{ user.username|slice:":1"|upper }}
+                  </div>
+                  <span class="text-white small fw-medium d-none d-sm-inline text-truncate" style="max-width: 110px;">{{ user.first_name|default:user.username }}</span>
+                  <i class="bi bi-chevron-down text-muted" style="font-size:0.65rem;"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end bg-surface border-cyber shadow-lg p-2" style="min-width: 230px;">
+                  <li class="px-3 py-2 border-bottom border-cyber mb-1">
+                    <div class="text-white fw-bold small text-truncate">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="text-muted small text-truncate" style="font-size: 0.72rem;">{{ user.email }}</div>
+                    <span class="badge {% if user.is_platform_admin %}bg-info text-dark{% else %}bg-dark border border-secondary text-cyan{% endif %} mt-1 font-mono" style="font-size:0.6rem;">
+                      {{ user.get_role_display|upper }}
+                    </span>
+                  </li>
+                  <li>
+                    <a class="dropdown-item text-white small py-2 rounded d-flex align-items-center gap-2" href="{% url 'student_dashboard' %}">
+                      <i class="bi bi-speedometer2 text-cyan"></i> Student Dashboard
+                    </a>
+                  </li>
+                  {% if user.is_platform_admin %}
+                  <li>
+                    <a class="dropdown-item text-white small py-2 rounded d-flex align-items-center gap-2" href="{% url 'admin_dashboard' %}">
+                      <i class="bi bi-shield-lock text-cyan"></i> SOC Admin Portal
+                    </a>
+                  </li>
+                  {% endif %}
+                  <li>
+                    <a class="dropdown-item text-white small py-2 rounded d-flex align-items-center gap-2" href="{% url 'profile' %}">
+                      <i class="bi bi-person-circle text-cyan"></i> Profile & Settings
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item text-white small py-2 rounded d-flex align-items-center gap-2" href="{% url 'activity_timeline' %}">
+                      <i class="bi bi-clock-history text-cyan"></i> Activity Timeline
+                    </a>
+                  </li>
+                  <li><hr class="dropdown-divider border-cyber my-1"></li>
+                  <li>
+                    <a class="dropdown-item text-danger small py-2 rounded d-flex align-items-center gap-2" href="{% url 'logout' %}">
+                      <i class="bi bi-box-arrow-right"></i> Sign Out
+                    </a>
+                  </li>
+                </ul>
+              </div>
             {% else %}
-              <a href="{% url 'login' %}" class="btn-cyber-outline btn-sm">Login</a>
-              <a href="{% url 'register' %}" class="btn-cyber-primary btn-sm">Get Started</a>
+              <a href="{% url 'login' %}" class="btn-cyber-outline btn-sm text-nowrap">Login</a>
+              <a href="{% url 'register' %}" class="btn-cyber-primary btn-sm text-nowrap">Get Started</a>
             {% endif %}
           </div>
         </div>
@@ -76,7 +167,7 @@
   {% endif %}
 
   <!-- Main Content -->
-  <main class="flex-grow-1">
+  <main id="main-content" class="flex-grow-1">
     {% block content %}{% endblock %}
   </main>
 
@@ -126,6 +217,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <!-- CyberLab Main JS -->
   <script src="{% static 'js/main.js' %}"></script>
+  <div id="cyber-toast-container" class="toast-cyber-container"></div>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

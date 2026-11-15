@@ -13,7 +13,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'cyberlab-django-default-dev-secret-key-202
 
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
-ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')]
+ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')] + ['testserver']
 
 # Application definition
 INSTALLED_APPS = [
@@ -59,6 +59,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'progress.context_processors.notifications_context',
             ],
         },
     },

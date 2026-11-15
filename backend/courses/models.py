@@ -105,3 +105,38 @@ class Lesson(models.Model):
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"
+
+
+class Resource(models.Model):
+    TYPE_CHEATSHEET = 'cheatsheet'
+    TYPE_GUIDE = 'guide'
+    TYPE_STANDARD = 'standard'
+    TYPE_TOOL = 'tool'
+    TYPE_CHOICES = [
+        (TYPE_CHEATSHEET, 'Cheat Sheet'),
+        (TYPE_GUIDE, 'Security Guide'),
+        (TYPE_STANDARD, 'Framework / Standard'),
+        (TYPE_TOOL, 'Tool Documentation'),
+    ]
+
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, blank=True)
+    description = models.TextField()
+    category = models.CharField(max_length=100, default='General Security')
+    resource_type = models.CharField(max_length=50, choices=TYPE_CHOICES, default=TYPE_GUIDE)
+    url = models.CharField(max_length=255, help_text='Internal or external URL')
+    is_external = models.BooleanField(default=False)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'courses_resource'
+        ordering = ['title']
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title

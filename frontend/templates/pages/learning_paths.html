@@ -1,0 +1,139 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Curated Learning Paths — CyberLab Ethiopia{% endblock %}
+
+{% block content %}
+<!-- Learning Paths Hero -->
+<section class="hero-section py-5 text-center">
+  <div class="hero-grid-overlay"></div>
+  <div class="container container-lg position-relative" style="z-index: 1;">
+    <div class="section-label mb-3">
+      <i class="bi bi-signpost-split"></i> Structured Roadmap
+    </div>
+    <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
+      Cybersecurity <span class="text-cyan">Learning Paths</span>
+    </h1>
+    <p class="text-secondary small max-w-lg mx-auto mb-4" style="max-width:580px;">
+      Follow our structured roadmap from basic IT hygiene and Linux administration to advanced web exploitation defense and SOC monitoring.
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary">Explore All Courses</a>
+      <a href="{% url 'lab_list' %}" class="btn btn-sm btn-cyber-outline">Virtual Labs Catalog</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3-Stage Learning Tracks -->
+<section class="py-5" style="background:var(--color-bg-primary);">
+  <div class="container container-lg">
+
+    <!-- Track 1: Foundations -->
+    <div class="card-cyber p-4 p-md-5 mb-4 position-relative overflow-hidden" style="border-left: 4px solid #22C55E;">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge-cyber badge-beginner">Stage 01</span>
+            <span class="badge-cyber badge-beginner">Beginner Level</span>
+            <span class="text-muted small font-mono">• 0 Prerequisites Required</span>
+          </div>
+          <h2 class="h4 fw-bold text-white mb-2">Track 1: Security Foundations & Systems</h2>
+          <p class="text-secondary small mb-3" style="line-height:1.65;">
+            Master core cybersecurity doctrine: the CIA triad (Confidentiality, Integrity, Availability), TCP/IP packet transmission, network ports, essential Linux security commands, and basic threat modeling.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">CIA Triad</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Linux CLI</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">TCP/IP & Ports</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Cyber Hygiene</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'course_list' %}?category=security-foundations" class="btn btn-sm btn-cyber-primary">
+              View Track Courses &rarr;
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="p-4 rounded bg-surface border-cyber">
+            <div class="fs-1 fw-bold text-success mb-1">01</div>
+            <div class="text-white fw-semibold small mb-1">Foundational Competency</div>
+            <div class="text-muted small">Estimated Duration: ~3 Weeks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track 2: Web Security -->
+    <div class="card-cyber p-4 p-md-5 mb-4 position-relative overflow-hidden" style="border-left: 4px solid #06B6D4;">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge-cyber badge-intermediate">Stage 02</span>
+            <span class="badge-cyber badge-intermediate">Intermediate Level</span>
+            <span class="text-muted small font-mono">• Offensive & Defensive Analysis</span>
+          </div>
+          <h2 class="h4 fw-bold text-white mb-2">Track 2: Web Application Security & OWASP Top 10</h2>
+          <p class="text-secondary small mb-3" style="line-height:1.65;">
+            Learn how attackers target client-server architectures and how developers remediate vulnerabilities. Covers SQL Injection (in-band, boolean, error-based), Cross-Site Scripting (Reflected, Stored, DOM), IDOR access control breaches, and CSRF attacks.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">SQL Injection (SQLi)</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Cross-Site Scripting (XSS)</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">IDOR & BOLA</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Authentication Security</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'course_list' %}?category=web-security" class="btn btn-sm btn-cyber-primary">
+              View Web Security Track &rarr;
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="p-4 rounded bg-surface border-cyber">
+            <div class="fs-1 fw-bold text-cyan mb-1">02</div>
+            <div class="text-white fw-semibold small mb-1">AppSec & Exploit Defense</div>
+            <div class="text-muted small">Estimated Duration: ~4 Weeks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track 3: Defensive Engineering -->
+    <div class="card-cyber p-4 p-md-5 mb-4 position-relative overflow-hidden" style="border-left: 4px solid #F59E0B;">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge-cyber badge-advanced">Stage 03</span>
+            <span class="badge-cyber badge-advanced">Advanced Track</span>
+            <span class="text-muted small font-mono">• Blue Team & SOC Operations</span>
+          </div>
+          <h2 class="h4 fw-bold text-white mb-2">Track 3: Defensive Security & Threat Mitigation</h2>
+          <p class="text-secondary small mb-3" style="line-height:1.65;">
+            Implement industrial defense standards: HTTP security header configurations (HSTS, strict CSP, X-Frame-Options), Linux file permission audits, password hashing algorithms (Argon2, PBKDF2), audit logging, and intrusion detection.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">HTTP Security Headers</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Linux Hardening</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Cryptographic Hashing</span>
+            <span class="badge bg-dark border border-secondary text-secondary small py-1 px-2 font-mono">Incident Detection</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'lab_list' %}" class="btn btn-sm btn-cyber-primary">
+              Launch Practical Labs &rarr;
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="p-4 rounded bg-surface border-cyber">
+            <div class="fs-1 fw-bold text-warning mb-1">03</div>
+            <div class="text-white fw-semibold small mb-1">SOC Defense Specialist</div>
+            <div class="text-muted small">Estimated Duration: ~4 Weeks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,150 @@
+{% load static %}
+<!-- SECTION B: TASK NAVIGATION & FLAG SUBMISSION PANEL -->
+<div class="workspace-task-panel">
+  <!-- Nav Tabs for Tasks vs Reference Info -->
+  <div class="d-flex border-bottom border-cyber mb-3 bg-surface rounded-top overflow-hidden">
+    <button type="button" class="btn btn-sm flex-grow-1 py-2 px-3 text-start fw-bold active workspace-subtab-btn" id="btnTabChallenges" onclick="switchTaskSubTab('challenges')">
+      <i class="bi bi-list-check text-cyan me-1"></i> Challenges ({{ total_tasks }})
+    </button>
+    <button type="button" class="btn btn-sm flex-grow-1 py-2 px-3 text-start text-secondary workspace-subtab-btn" id="btnTabIntel" onclick="switchTaskSubTab('intel')">
+      <i class="bi bi-info-circle me-1"></i> Intel & Defense
+    </button>
+  </div>
+
+  <!-- SubTab 1: Challenge Cards -->
+  <div id="subTabChallenges" class="d-flex flex-column gap-3">
+    {% for task in tasks %}
+    <div class="card-cyber p-3 task-card {% if task.id in completed_task_ids %}task-solved{% else %}task-active{% endif %}" id="task-card-{{ task.id }}">
+      <!-- Task Header -->
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span id="task-status-icon-{{ task.id }}">
+            {% if task.id in completed_task_ids %}
+              <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            {% else %}
+              <span class="badge bg-dark border border-secondary text-cyan font-mono" style="width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem;">
+                {{ task.task_number }}
+              </span>
+            {% endif %}
+          </span>
+          <div>
+            <h2 class="h6 text-white fw-bold mb-0" style="font-size: 0.88rem;">
+              Task {{ task.task_number }}: {{ task.title }}
+            </h2>
+            <div class="text-muted small" style="font-size: 0.72rem;">
+              Status: <span id="task-status-label-{{ task.id }}" class="fw-semibold {% if task.id in completed_task_ids %}text-success{% else %}text-muted{% endif %}">
+                {% if task.id in completed_task_ids %}Completed{% else %}Unsolved{% endif %}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <span class="badge bg-dark border border-secondary text-warning font-mono" style="font-size: 0.72rem;">
+          +{{ task.points }} pts
+        </span>
+      </div>
+
+      <!-- Task Description -->
+      <p class="text-secondary small mb-3" style="font-size: 0.8rem; line-height: 1.5;">
+        {{ task.description }}
+      </p>
+
+      <!-- Hint Section -->
+      <div class="mb-3">
+        <div id="hint-text-{{ task.id }}" class="p-2 px-3 rounded bg-surface border-cyber small text-cyan mb-2" style="font-size: 0.75rem; {% if task.id not in revealed_hint_ids %}display:none;{% endif %}">
+          <i class="bi bi-lightbulb-fill text-warning me-1"></i> <span id="hint-content-{{ task.id }}">{{ task.hint }}</span>
+        </div>
+        {% if task.id not in revealed_hint_ids %}
+        <button type="button" class="btn btn-sm btn-link text-warning text-decoration-none p-0 d-inline-flex align-items-center gap-1" style="font-size: 0.74rem;" id="hint-btn-{{ task.id }}" onclick="CyberLabWorkspace.revealHint('{{ lab.slug }}', {{ task.id }})">
+          <i class="bi bi-unlock"></i> Reveal Task Hint
+        </button>
+        {% endif %}
+      </div>
+
+      <!-- Flag Submission Section (Always Clearly Visible) -->
+      <div class="border-top border-cyber pt-2 mt-auto">
+        <label class="form-label small text-muted mb-1 fw-semibold" style="font-size: 0.72rem;" for="flag-input-{{ task.id }}">
+          <i class="bi bi-flag-fill text-cyan me-1"></i> Flag Submission:
+        </label>
+
+        {% if task.id in completed_task_ids %}
+          <div class="p-2 px-3 rounded bg-dark border border-success d-flex align-items-center justify-content-between text-success small" id="task-solved-banner-{{ task.id }}">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-all fs-6"></i>
+              <strong>Flag Captured & Validated</strong>
+            </span>
+            <span class="badge bg-success bg-opacity-25 text-success font-mono border border-success">
+              +{{ task.points }} pts awarded
+            </span>
+          </div>
+        {% else %}
+          <div class="input-group input-group-sm" id="task-form-group-{{ task.id }}">
+            <span class="input-group-text bg-surface border-cyber text-muted font-mono" style="font-size: 0.75rem;">
+              <i class="bi bi-key"></i>
+            </span>
+            <input type="text" id="flag-input-{{ task.id }}" data-task-number="{{ task.task_number }}" class="form-control form-control-cyber font-mono" placeholder="FLAG{...}" style="font-size: 0.78rem;" onkeydown="if(event.key==='Enter') CyberLabWorkspace.submitFlag('{{ lab.slug }}', {{ task.id }})">
+            <button class="btn btn-cyber-primary" type="button" id="submit-btn-{{ task.id }}" onclick="CyberLabWorkspace.submitFlag('{{ lab.slug }}', {{ task.id }})" style="font-size: 0.75rem;">
+              <i class="bi bi-send me-1"></i> Submit Flag
+            </button>
+          </div>
+          <div id="feedback-{{ task.id }}" class="small mt-2 p-2 rounded" style="font-size: 0.75rem; display: none;"></div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="card-cyber p-4 text-center text-muted small">
+      No challenges configured for this laboratory exercise.
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- SubTab 2: Scenario Intel & Remediation Reference (Accessible without leaving) -->
+  <div id="subTabIntel" class="d-flex flex-column gap-3" style="display: none !important;">
+    <div class="card-cyber p-3">
+      <h3 class="h6 text-cyan fw-bold text-uppercase mb-2" style="font-size: 0.75rem;">
+        <i class="bi bi-shield-shaded me-1"></i> Exercise Scenario Briefing
+      </h3>
+      <div class="text-secondary small" style="font-size: 0.8rem; line-height: 1.6;">
+        {{ lab.scenario|default:lab.description|linebreaks }}
+      </div>
+    </div>
+
+    <div class="card-cyber p-3">
+      <h3 class="h6 text-cyan fw-bold text-uppercase mb-2" style="font-size: 0.75rem;">
+        <i class="bi bi-bullseye me-1"></i> Learning Objectives
+      </h3>
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary small" style="font-size: 0.78rem;">
+        {% for obj in lab.objectives_list %}
+        <li class="d-flex align-items-start gap-2">
+          <i class="bi bi-check2-circle text-cyan mt-1"></i>
+          <span>{{ obj }}</span>
+        </li>
+        {% empty %}
+        <li>Complete all practical challenges outlined in this lab.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card-cyber p-3">
+      <h3 class="h6 text-cyan fw-bold text-uppercase mb-2" style="font-size: 0.75rem;">
+        <i class="bi bi-shield-check text-success me-1"></i> Secure Architecture & Remediation
+      </h3>
+      <div class="terminal mb-2" style="min-height: auto;">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+          <span class="terminal-title">defensive_pattern.py</span>
+        </div>
+        <div class="terminal-body p-3 font-mono" style="font-size: 0.74rem; min-height: auto;">
+          <span class="text-danger"># Vulnerable Pattern (Direct string interpolation)</span><br>
+          <code>raw_query = f"SELECT * FROM users WHERE user = '{user_input}'"</code><br><br>
+          <span class="text-success"># Defensive Pattern (Parameterized Execution / ORM)</span><br>
+          <code>users = User.objects.filter(username=user_input)</code>
+        </div>
+      </div>
+      <div class="text-muted small" style="font-size: 0.75rem; line-height: 1.5;">
+        Always validate input data against strict whitelist schemas and utilize prepared statements or ORM binding to separate code logic from untrusted user data.
+      </div>
+    </div>
+  </div>
+</div>
+

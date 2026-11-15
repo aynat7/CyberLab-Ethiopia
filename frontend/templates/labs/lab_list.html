@@ -1,39 +1,227 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Interactive Cybersecurity Labs{% endblock %}
+{% block title %}Cybersecurity Labs Platform — CyberLab Ethiopia{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="mb-4">
-    <span class="badge-cyber badge-intermediate mb-2">Practice Hub</span>
-    <h1 class="h2 fw-bold mb-2">Interactive Cybersecurity Labs</h1>
-    <p class="text-secondary" style="max-width:700px">
-      Safely practice vulnerability identification and mitigation with self-contained, in-browser simulations. No real targets or external networks are probed.
-    </p>
-  </div>
+<div class="container py-5" style="max-width: 1240px;">
+  <!-- Header & Stats Banner -->
+  <div class="card-cyber p-4 p-md-5 mb-5 position-relative overflow-hidden">
+    <div class="position-absolute end-0 top-0 p-4 opacity-10 d-none d-md-block pointer-events-none">
+      <i class="bi bi-shield-lock" style="font-size: 14rem; line-height: 1; color: var(--accent-cyan);"></i>
+    </div>
 
-  <div class="row g-4">
-    {% for lab in labs %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card-cyber h-100 p-4 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="badge-cyber badge-{{ lab.difficulty }}">{{ lab.get_difficulty_display }}</span>
-          {% if lab.id in completed_lab_ids %}
-            <span class="badge-cyber badge-beginner small">✓ Completed</span>
-          {% else %}
-            <span class="badge bg-dark border border-secondary small">{{ lab.lab_type }}</span>
-          {% endif %}
+    <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge-cyber badge-intermediate"><i class="bi bi-cpu me-1"></i> Interactive Training</span>
+          <span class="badge bg-dark border border-secondary text-cyan small"><i class="bi bi-shield-check me-1"></i> Sandboxed Environment</span>
         </div>
-        <h3 class="h5 fw-bold mb-2">{{ lab.title }}</h3>
-        <p class="text-secondary small flex-grow-1 mb-4">{{ lab.description }}</p>
+        <h1 class="display-5 fw-bold text-white mb-2">Cybersecurity Hands-on Labs</h1>
+        <p class="text-secondary lead fs-6 mb-0" style="max-width: 720px;">
+          Practice real-world vulnerability identification, exploitation analysis, and defense configuration in safely simulated browser environments. All exercises execute against controlled fictional data with zero risk to production.
+        </p>
+      </div>
 
-        <a href="{% url 'lab_detail' slug=lab.slug %}" class="btn btn-cyber-primary btn-sm w-100">
-          Open Lab Simulation →
-        </a>
+      <!-- Quick Metrics Counters -->
+      <div class="col-lg-4">
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div class="p-3 rounded bg-surface border-cyber">
+              <div class="fs-4 fw-bold font-mono text-cyan">{{ total_labs_count }}</div>
+              <div class="text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Total Labs</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded bg-surface border-cyber">
+              <div class="fs-4 fw-bold font-mono text-success">{{ completed_count }}</div>
+              <div class="text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Completed</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded bg-surface border-cyber">
+              <div class="fs-4 fw-bold font-mono text-warning">{{ total_points_earned }}</div>
+              <div class="text-muted" style="font-size: 0.68rem; text-transform: uppercase;">Points</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- Multi-Faceted Filter & Search Bar -->
+  <div class="card-cyber p-3 p-md-4 mb-4">
+    <form method="GET" action="{% url 'lab_list' %}" class="row g-3 align-items-end" id="labFilterForm">
+      <!-- Search Input -->
+      <div class="col-md-4">
+        <label class="form-label small text-secondary fw-semibold mb-1">Search Labs & Scenarios</label>
+        <div class="input-group">
+          <span class="input-group-text bg-surface border-cyber text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-cyber" placeholder="e.g. SQL Injection, XSS, Telnet...">
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-md-3">
+        <label class="form-label small text-secondary fw-semibold mb-1">Category</label>
+        <select name="category" class="form-select form-control-cyber" onchange="this.form.submit()">
+          <option value="">All Categories ({{ all_categories|length }})</option>
+          {% for cat in all_categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Difficulty Filter -->
+      <div class="col-md-2">
+        <label class="form-label small text-secondary fw-semibold mb-1">Difficulty</label>
+        <select name="difficulty" class="form-select form-control-cyber" onchange="this.form.submit()">
+          <option value="">All Levels</option>
+          <option value="beginner" {% if selected_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+          <option value="intermediate" {% if selected_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+          <option value="advanced" {% if selected_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="col-md-2">
+        <label class="form-label small text-secondary fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select form-control-cyber" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option>
+          <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>In Progress</option>
+          <option value="not_started" {% if selected_status == 'not_started' %}selected{% endif %}>Not Started</option>
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="col-md-1 d-flex gap-2">
+        {% if selected_category or selected_difficulty or selected_status or search_query %}
+          <a href="{% url 'lab_list' %}" class="btn btn-cyber-outline w-100" title="Clear Filters">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        {% else %}
+          <button type="submit" class="btn btn-cyber-primary w-100" title="Apply Filter">
+            <i class="bi bi-funnel"></i>
+          </button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Category Pills Quick Jump -->
+  <div class="d-flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-cyber">
+    <a href="{% url 'lab_list' %}" class="btn btn-sm {% if not selected_category %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %} text-nowrap">
+      All Labs
+    </a>
+    {% for cat in all_categories %}
+      <a href="{% url 'lab_list' %}?category={{ cat|urlencode }}" class="btn btn-sm {% if selected_category == cat %}btn-cyber-primary{% else %}btn-cyber-outline{% endif %} text-nowrap">
+        {{ cat }}
+      </a>
     {% endfor %}
   </div>
+
+  <!-- Lab Cards Grid (3 Columns Desktop, 2 Tablet, 1 Mobile) -->
+  {% if labs_data %}
+  <div class="row g-4">
+    {% for item in labs_data %}
+    {% with lab=item.lab %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card-cyber h-100 p-4 d-flex flex-column hover-glow position-relative" style="transition: transform 0.2s, border-color 0.2s;">
+        <!-- Top Badges Row -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge-cyber badge-{{ lab.difficulty }} text-uppercase" style="font-size:0.68rem;">
+            {{ lab.get_difficulty_display }}
+          </span>
+
+          {% if item.is_completed %}
+            <span class="badge bg-success text-dark small fw-bold d-flex align-items-center gap-1">
+              <i class="bi bi-check-circle-fill"></i> Completed
+            </span>
+          {% elif item.is_in_progress %}
+            <span class="badge bg-warning text-dark small fw-bold d-flex align-items-center gap-1">
+              <i class="bi bi-play-circle-fill"></i> In Progress ({{ item.score }} pts)
+            </span>
+          {% else %}
+            <span class="badge bg-dark border border-secondary text-muted small">
+              Not Started
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Category Tag -->
+        <div class="small text-cyan fw-semibold mb-1" style="font-size: 0.75rem;">
+          <i class="bi bi-tag-fill me-1"></i> {{ lab.category }}
+        </div>
+
+        <!-- Title -->
+        <h2 class="h5 fw-bold text-white mb-2">
+          <a href="{% url 'lab_detail' slug=lab.slug %}" class="text-white text-decoration-none hover-cyan">
+            {{ lab.title }}
+          </a>
+        </h2>
+
+        <!-- Description -->
+        <p class="text-secondary small flex-grow-1 mb-3" style="line-height: 1.5;">
+          {{ lab.description|truncatewords:24 }}
+        </p>
+
+        <!-- Lab Meta Info Chips -->
+        <div class="d-flex align-items-center gap-3 small text-muted mb-3 font-mono" style="font-size: 0.75rem;">
+          <span title="Estimated Duration"><i class="bi bi-clock me-1 text-cyan"></i> {{ lab.estimated_time }}m</span>
+          <span title="Total Points"><i class="bi bi-trophy me-1 text-warning"></i> {{ lab.points }} pts</span>
+          <span title="Hands-on Tasks"><i class="bi bi-list-check me-1 text-info"></i> {{ item.task_count }} Tasks</span>
+        </div>
+
+        <!-- Key Objectives Preview -->
+        <div class="p-2 rounded bg-surface border-cyber mb-4" style="font-size: 0.72rem;">
+          <div class="text-muted fw-bold mb-1 text-uppercase" style="font-size: 0.65rem;">Key Objectives:</div>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1 text-secondary">
+            {% for obj in lab.objectives_list|slice:":2" %}
+              <li class="d-flex align-items-start gap-1">
+                <i class="bi bi-check2 text-cyan mt-1"></i>
+                <span class="text-truncate">{{ obj }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-auto d-flex gap-2">
+          <a href="{% url 'lab_detail' slug=lab.slug %}" class="btn btn-cyber-outline btn-sm flex-grow-1">
+            <i class="bi bi-file-text me-1"></i> Overview
+          </a>
+          <a href="{% url 'lab_workspace' slug=lab.slug %}" class="btn {% if item.is_completed %}btn-cyber-outline text-success{% else %}btn-cyber-primary{% endif %} btn-sm flex-grow-1">
+            {% if item.is_completed %}
+              <i class="bi bi-arrow-repeat me-1"></i> Review Lab
+            {% elif item.is_in_progress %}
+              <i class="bi bi-play-fill me-1"></i> Resume Lab
+            {% else %}
+              <i class="bi bi-terminal me-1"></i> Start Lab
+            {% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="card-cyber p-5 text-center my-4">
+    <div class="rounded-circle bg-surface d-inline-flex align-items-center justify-content-center p-4 mb-3 border-cyber">
+      <i class="bi bi-search fs-1 text-muted"></i>
+    </div>
+    <h3 class="h5 fw-bold text-white mb-2">No Labs Match Your Search</h3>
+    <p class="text-secondary small mb-4" style="max-width: 480px; margin: 0 auto;">
+      We couldn't find any cybersecurity labs matching the selected filters. Try clearing your search query or selecting a different category.
+    </p>
+    <div>
+      <a href="{% url 'lab_list' %}" class="btn btn-cyber-primary btn-sm">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset All Filters
+      </a>
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

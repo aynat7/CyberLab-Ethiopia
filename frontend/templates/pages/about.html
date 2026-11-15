@@ -1,30 +1,127 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}About Us{% endblock %}
+{% block title %}About Us — CyberLab Ethiopia{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width:900px">
-  <div class="card-cyber p-4 p-md-5">
-    <h1 class="h2 fw-bold mb-3">About CyberLab Ethiopia</h1>
-    <p class="lead text-secondary mb-4">
-      CyberLab Ethiopia is an educational platform committed to bridging the cybersecurity skills gap across universities in Ethiopia.
+<!-- About Hero -->
+<section class="hero-section py-5 text-center">
+  <div class="hero-grid-overlay"></div>
+  <div class="container container-lg position-relative" style="z-index: 1;">
+    <div class="section-label mb-3">
+      <i class="bi bi-shield-shaded"></i> Academic Cybersecurity Mission
+    </div>
+    <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
+      Empowering Ethiopia's <span class="text-cyan">Cyber Defenders</span>
+    </h1>
+    <p class="text-secondary small max-w-lg mx-auto mb-4" style="max-width:620px;">
+      CyberLab Ethiopia is an open educational initiative dedicated to bridging the national cybersecurity talent gap through practical, safe, browser-based hands-on learning.
     </p>
-
-    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Our Mission</h2>
-    <p class="text-secondary small">
-      To provide free, structured, high-quality cybersecurity education tailored to university students in Ethiopia. By combining theory with safe, interactive simulation labs, we equip future defenders with practical insights into modern attack patterns and defense engineering.
-    </p>
-
-    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Technology Architecture</h2>
-    <p class="text-secondary small">
-      Built with Python 3, Django, Django REST Framework, MySQL, Bootstrap 5, and vanilla JavaScript. All security simulations operate in isolated browser memory with zero risk to host systems or networks.
-    </p>
-
-    <h2 class="h5 fw-bold text-cyan mt-4 mb-2">Ethics & Educational Integrity</h2>
-    <p class="text-secondary small mb-0">
-      All materials and simulations are intended strictly for educational, defensive, and authorized research purposes. Unauthorized penetration testing or scanning against external entities is against platform terms and Ethiopian cyber laws.
-    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-primary">Explore Courses</a>
+      <a href="{% url 'lab_list' %}" class="btn btn-sm btn-cyber-outline">Virtual Labs</a>
+    </div>
   </div>
-</div>
+</section>
+
+<!-- Mission & Core Pillars -->
+<section class="py-5" style="background:var(--color-bg-primary);">
+  <div class="container container-lg">
+
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100">
+          <div class="rounded-circle p-2 d-inline-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;background:rgba(6,182,212,0.15);color:#06B6D4;">
+            <i class="bi bi-mortarboard-fill fs-5"></i>
+          </div>
+          <h2 class="h5 fw-bold text-white mb-2">Academic Alignment</h2>
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Tailored specifically for Ethiopian university computing, IT, and software engineering curricula to bridge the gap between abstract textbook theory and real-world cybersecurity practice.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100">
+          <div class="rounded-circle p-2 d-inline-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;background:rgba(34,197,94,0.15);color:#22C55E;">
+            <i class="bi bi-cpu-fill fs-5"></i>
+          </div>
+          <h2 class="h5 fw-bold text-white mb-2">100% Safe Simulations</h2>
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            All practical exercises run inside controlled, isolated browser memory using synthetic test datasets. Students learn offensive vectors and defensive mitigations without ever executing dangerous payloads on live networks.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card-cyber p-4 h-100">
+          <div class="rounded-circle p-2 d-inline-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;background:rgba(245,158,11,0.15);color:#F59E0B;">
+            <i class="bi bi-award-fill fs-5"></i>
+          </div>
+          <h2 class="h5 fw-bold text-white mb-2">Verifiable Competency</h2>
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Student milestones, assessment results, and skill badges are tracked server-side in real-time, giving students a credible portfolio of completed labs, exam scores, and practical capabilities.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Educational Methodology -->
+    <div class="card-cyber p-4 p-md-5 mb-5">
+      <div class="section-label mb-2"><i class="bi bi-gear-wide-connected"></i> Methodology</div>
+      <h2 class="h4 fw-bold text-white mb-3">Our 3-Step Educational Philosophy</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-surface border-cyber h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge-cyber badge-beginner">Step 1</span>
+              <strong class="text-white small">Foundational Theory</strong>
+            </div>
+            <p class="text-secondary small mb-0">
+              Structured lessons deconstruct protocols, vulnerability mechanics, threat vectors, and architectural principles.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-surface border-cyber h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge-cyber badge-intermediate">Step 2</span>
+              <strong class="text-white small">Hands-on Exploitation</strong>
+            </div>
+            <p class="text-secondary small mb-0">
+              Students analyze vulnerable code, craft injection strings, tamper with headers, and safely trigger vulnerability conditions in simulated workspaces.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded bg-surface border-cyber h-100">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge-cyber badge-advanced">Step 3</span>
+              <strong class="text-white small">Defensive Remediation</strong>
+            </div>
+            <p class="text-secondary small mb-0">
+              Learners inspect secure patches, configure parameterization, output encoding, security headers, and implement defensive hardening controls.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ethics & Compliance -->
+    <div class="card-cyber p-4 border-cyber">
+      <div class="d-flex align-items-start gap-3">
+        <div class="rounded-circle p-2 text-warning d-flex align-items-center justify-content-center flex-shrink-0" style="background:rgba(245,158,11,0.15);width:42px;height:42px;">
+          <i class="bi bi-shield-exclamation fs-5"></i>
+        </div>
+        <div>
+          <h3 class="h6 fw-bold text-white mb-1">Ethical Conduct & Legal Integrity</h3>
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            All learning resources, tutorials, and practical labs on CyberLab Ethiopia are designed exclusively for educational, defensive, and authorized research purposes. Unsanctioned penetration testing, port scanning, or malicious activity against external systems is illegal under Ethiopian cyber proclamation laws and strictly forbidden under platform terms of service.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
 {% endblock %}

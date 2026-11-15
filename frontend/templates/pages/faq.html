@@ -1,0 +1,146 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions — CyberLab Ethiopia{% endblock %}
+
+{% block content %}
+<!-- FAQ Hero -->
+<section class="hero-section py-5 text-center">
+  <div class="hero-grid-overlay"></div>
+  <div class="container container-lg text-center position-relative" style="z-index: 1;">
+    <div class="section-label mb-3">
+      <i class="bi bi-question-circle"></i> Help & Knowledge Base
+    </div>
+    <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
+      Frequently Asked <span class="text-cyan">Questions</span>
+    </h1>
+    <p class="text-secondary small max-w-lg mx-auto mb-4" style="max-width:580px;">
+      Find answers to common questions about CyberLab Ethiopia courses, browser-based practical lab safety, academic accreditation, and platform mechanics.
+    </p>
+
+    <!-- Quick Filter Search for FAQs -->
+    <div class="position-relative max-w-md mx-auto" style="max-width: 480px;">
+      <input type="text" id="faqSearchInput" class="form-control form-control-cyber font-mono" placeholder="Filter questions by keyword (e.g. sandbox, free, quiz, certificate)...">
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Accordion Section -->
+<section class="py-5" style="background:var(--color-bg-primary);">
+  <div class="container" style="max-width: 860px;">
+    <div class="accordion d-flex flex-column gap-3" id="faqAccordion">
+
+      <!-- FAQ Item 1 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="free cost price payment university ethiopia">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol1" aria-expanded="true">
+          <span class="fw-semibold"><i class="bi bi-currency-dollar me-2 text-cyan"></i> Is CyberLab Ethiopia completely free for students?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol1" class="collapse show mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Yes, 100% free. CyberLab Ethiopia is built as an open academic initiative to empower Ethiopian university students and aspiring cybersecurity professionals with high-quality, practical training without any paywalls or subscription fees.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Item 2 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="safety sandbox terminal dangerous legal law malware server">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol2" aria-expanded="false">
+          <span class="fw-semibold"><i class="bi bi-shield-check me-2 text-cyan"></i> Are practical cybersecurity labs safe to execute on my device?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol2" class="collapse mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Completely safe. All virtual cybersecurity exercises operate inside isolated, browser-controlled simulation engines with fictional test datasets. No harmful commands or real exploit payloads are executed on your personal computer or host network.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Item 3 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="programming coding python beginner experience prerequisite">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol3" aria-expanded="false">
+          <span class="fw-semibold"><i class="bi bi-code-slash me-2 text-cyan"></i> Do I need advanced programming experience to begin?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol3" class="collapse mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            No. Our <em>Security Foundations</em> track assumes zero prior cybersecurity or coding background. You will learn fundamental networking, Linux commands, and security principles step-by-step with interactive checkpoints.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Item 4 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="quiz attempt score passing grade retake assessment">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol4" aria-expanded="false">
+          <span class="fw-semibold"><i class="bi bi-patch-question me-2 text-cyan"></i> How do module quizzes and assessment scoring work?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol4" class="collapse mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Each course features knowledge assessment quizzes with multiple-choice questions. Quizzes feature a passing score threshold (typically 70% or 75%) and countdown timers. If you do not pass on your first try, you can review detailed answer explanations and retry the assessment up to the allowed limit.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Item 5 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="tracking progress dashboard streak achievements badges">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol5" aria-expanded="false">
+          <span class="fw-semibold"><i class="bi bi-trophy me-2 text-cyan"></i> How are learning streaks and achievements awarded?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol5" class="collapse mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Achievements and daily learning streaks are calculated server-side based strictly on real learning milestones in the database (e.g. completed lessons, solved virtual labs, passed assessments, and active study days). There are no simulated or fake badges.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Item 6 -->
+      <div class="faq-card p-3 rounded bg-surface border-cyber faq-item-row" data-keywords="university institution faculty teacher addis ababa jimma">
+        <button class="btn btn-link text-decoration-none text-white w-100 d-flex justify-content-between align-items-center p-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faqCol6" aria-expanded="false">
+          <span class="fw-semibold"><i class="bi bi-mortarboard me-2 text-cyan"></i> Can Ethiopian universities integrate CyberLab into curriculum?</span>
+          <i class="bi bi-chevron-down text-cyan"></i>
+        </button>
+        <div id="faqCol6" class="collapse mt-3 pt-3 border-top border-cyber" data-bs-parent="#faqAccordion">
+          <p class="text-secondary small mb-0" style="line-height:1.65;">
+            Yes. CyberLab Ethiopia collaborates with computing and IT departments across Ethiopian higher education institutions. Faculty can contact us to set up class cohorts, monitor student lab completion metrics, and utilize our structured curriculum.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Contact Support Box -->
+    <div class="card-cyber p-4 mt-5 text-center">
+      <h3 class="h5 fw-bold text-white mb-2">Still have questions?</h3>
+      <p class="text-secondary small max-w-md mx-auto mb-3" style="max-width:440px;">
+        Our team and community mentors are here to support your cybersecurity learning journey.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'contact' %}" class="btn btn-sm btn-cyber-primary">Contact Support</a>
+        <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-outline">Explore Courses</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const faqInput = document.getElementById('faqSearchInput');
+if (faqInput) {
+  faqInput.addEventListener('input', function() {
+    const q = this.value.trim().toLowerCase();
+    document.querySelectorAll('.faq-item-row').forEach(row => {
+      const text = (row.textContent + ' ' + (row.dataset.keywords || '')).toLowerCase();
+      if (!q || text.includes(q)) {
+        row.style.display = 'block';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+}
+</script>
+{% endblock %}
+

@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Sign In{% endblock %}
+{% block title %}Sign In — CyberLab Ethiopia{% endblock %}
 
 {% block content %}
 <div class="py-5 d-flex align-items-center" style="min-height: 80vh;">
@@ -18,39 +18,82 @@
         <p class="text-secondary small mb-0">Access your CyberLab learning workspace</p>
       </div>
 
-      <form method="POST" novalidate>
+      <form method="POST" novalidate id="loginForm">
         {% csrf_token %}
 
         <div class="mb-3">
-          <label class="form-label">Username</label>
-          {{ form.username }}
+          <label class="form-label" for="id_username">
+            <i class="bi bi-person me-1 text-cyan"></i> Username or Email
+          </label>
+          <div class="input-group">
+            <span class="input-group-text bg-surface border-cyber text-muted"><i class="bi bi-person"></i></span>
+            <input type="text" name="username" id="id_username" class="form-control form-control-cyber font-mono" placeholder="Username or email" required autofocus>
+          </div>
           {% if form.username.errors %}
-            <div class="text-red small mt-1">{{ form.username.errors.0 }}</div>
+            <div class="form-feedback-error">{{ form.username.errors.0 }}</div>
           {% endif %}
         </div>
 
-        <div class="mb-4">
-          <label class="form-label">Password</label>
-          {{ form.password }}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label mb-0" for="id_password">
+              <i class="bi bi-shield-lock me-1 text-cyan"></i> Password
+            </label>
+            <a href="{% url 'password_reset' %}" class="small text-cyan text-decoration-none" style="font-size:0.75rem;">Forgot Password?</a>
+          </div>
+          <div class="password-field-wrapper input-group">
+            <span class="input-group-text bg-surface border-cyber text-muted"><i class="bi bi-key"></i></span>
+            <input type="password" name="password" id="id_password" class="form-control form-control-cyber font-mono" placeholder="Enter your password" required>
+            <button type="button" class="btn-pw-toggle" aria-label="Toggle password visibility">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
           {% if form.password.errors %}
-            <div class="text-red small mt-1">{{ form.password.errors.0 }}</div>
+            <div class="form-feedback-error">{{ form.password.errors.0 }}</div>
           {% endif %}
         </div>
 
-        <button type="submit" class="btn-cyber-primary w-100 py-2">Sign In</button>
+        <button type="submit" class="btn-cyber-primary w-100 py-2 mt-2" id="loginSubmitBtn">
+          <span>Sign In</span> <i class="bi bi-arrow-right ms-1"></i>
+        </button>
       </form>
 
       <div class="mt-4 pt-3 border-top border-cyber text-center small text-secondary">
         Don't have an account? <a href="{% url 'register' %}" class="text-cyan fw-medium">Register here</a>
       </div>
 
-      <!-- Demo Credentials Reference -->
+      <!-- Demo Credentials Quick Access Reference -->
       <div class="mt-4 p-3 rounded bg-surface border-cyber">
-        <div class="small fw-semibold text-cyan mb-1">Pre-Seeded Demo Credentials:</div>
-        <div class="small text-secondary mb-1"><strong>Admin:</strong> <code class="font-mono">admin</code> / <code class="font-mono">password123</code></div>
-        <div class="small text-secondary"><strong>Student:</strong> <code class="font-mono">abebe</code> / <code class="font-mono">password123</code></div>
+        <div class="small fw-semibold text-cyan mb-2 d-flex align-items-center justify-content-between">
+          <span><i class="bi bi-shield-check me-1"></i>Quick Demo Credentials:</span>
+          <span class="badge-cyber badge-beginner" style="font-size:0.6rem;">1-Click</span>
+        </div>
+        <div class="d-flex flex-column gap-1">
+          <div class="d-flex align-items-center justify-content-between small text-secondary p-1 rounded hover-glow cursor-pointer" onclick="fillCredentials('admin', 'password123')">
+            <span><strong>Admin:</strong> <code class="font-mono text-cyan">admin</code> / <code class="font-mono">password123</code></span>
+            <i class="bi bi-arrow-down-left-square text-cyan"></i>
+          </div>
+          <div class="d-flex align-items-center justify-content-between small text-secondary p-1 rounded hover-glow cursor-pointer" onclick="fillCredentials('abebe', 'password123')">
+            <span><strong>Student:</strong> <code class="font-mono text-cyan">abebe</code> / <code class="font-mono">password123</code></span>
+            <i class="bi bi-arrow-down-left-square text-cyan"></i>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function fillCredentials(u, p) {
+  const uInput = document.getElementById('id_username');
+  const pInput = document.getElementById('id_password');
+  if (uInput && pInput) {
+    uInput.value = u;
+    pInput.value = p;
+    CyberLab.toast('Credentials Loaded', `Loaded credentials for ${u}`, 'info', 2000);
+  }
+}
+</script>
 {% endblock %}
