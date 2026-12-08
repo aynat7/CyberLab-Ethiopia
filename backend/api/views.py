@@ -32,6 +32,10 @@ class MarkLessonCompleteAPIView(APIView):
 
         # Server-side authorization check: must be enrolled or staff/admin
         is_staff_or_admin = request.user.is_staff or getattr(request.user, 'role', '') == 'admin'
+
+        if not lesson.is_published and not is_staff_or_admin:
+            return Response({'error': 'This lesson is unpublished.'}, status=status.HTTP_404_NOT_FOUND)
+
         enrollment = Enrollment.objects.filter(user=request.user, course=course).first()
         if not enrollment and not is_staff_or_admin:
             return Response({'error': 'Active course enrollment required.'}, status=status.HTTP_403_FORBIDDEN)

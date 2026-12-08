@@ -1,635 +1,349 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/app_shell.html" %}
 {% load static %}
 
-{% block title %}Student Profile & Settings — CyberLab Ethiopia{% endblock %}
+{% block title %}Student Profile & Settings{% endblock %}
+{% block breadcrumb %}Profile &amp; Settings{% endblock %}
 
-{% block extra_head %}
-<style>
-  .profile-avatar-wrapper {
-    width: 104px;
-    height: 104px;
-    border-radius: 50%;
-    border: 3px solid var(--color-accent-primary);
-    overflow: hidden;
-    background: var(--color-bg-surface);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
-  }
-  .profile-avatar-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .profile-avatar-fallback {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--color-accent-primary);
-    font-family: var(--font-mono);
-  }
-  .profile-nav-pills .nav-link {
-    color: var(--color-text-secondary);
-    border-radius: 8px;
-    padding: 0.65rem 1rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    transition: all var(--transition-fast);
-    border: 1px solid transparent;
-  }
-  .profile-nav-pills .nav-link:hover {
-    color: var(--color-text-primary);
-    background: rgba(255, 255, 255, 0.04);
-  }
-  .profile-nav-pills .nav-link.active {
-    color: #fff;
-    background: rgba(6, 182, 212, 0.15);
-    border-color: rgba(6, 182, 212, 0.4);
-  }
-  .badge-card {
-    background: var(--color-bg-surface);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    padding: 1.25rem;
-    transition: all var(--transition-fast);
-    position: relative;
-  }
-  .badge-card.unlocked {
-    border-color: rgba(6, 182, 212, 0.35);
-  }
-  .badge-card.unlocked:hover {
-    border-color: var(--color-accent-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.12);
-  }
-  .badge-card.locked {
-    opacity: 0.55;
-    filter: grayscale(0.85);
-  }
-  .badge-icon-box {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-  }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="container py-5" style="max-width: 1180px;">
-  <!-- 1. TOP PROFILE HEADER BANNER -->
-  <div class="card-cyber p-4 p-md-5 mb-4 position-relative overflow-hidden">
-    <div class="row align-items-center g-4">
-      <!-- Avatar -->
-      <div class="col-auto">
-        <div class="profile-avatar-wrapper">
-          {% if user.avatar %}
-            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="profile-avatar-img">
-          {% else %}
-            <div class="profile-avatar-fallback">
-              {{ user.first_name|default:user.username|slice:":1"|upper }}
-            </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- User Main Meta -->
-      <div class="col">
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-          <span class="badge bg-dark border border-secondary text-cyan font-mono small">
-            <i class="bi bi-shield-shaded me-1"></i> {{ learning_level }}
-          </span>
-          {% if user.university %}
-            <span class="badge bg-dark border border-secondary text-secondary small">
-              <i class="bi bi-building me-1"></i> {{ user.university }}
-            </span>
-          {% endif %}
-          <span class="text-muted small">
-            <i class="bi bi-calendar-check me-1"></i> Member since {{ user.date_joined|date:"M Y" }}
-          </span>
-        </div>
-
-        <h1 class="h3 fw-bold text-white mb-1">
-          {{ user.get_full_name|default:user.username }}
-        </h1>
-        <div class="text-secondary small font-mono mb-2">@{{ user.username }} &bull; {{ user.email }}</div>
-
-        {% if user.bio %}
-          <p class="text-secondary small mb-0" style="max-width: 680px; line-height: 1.5;">
-            {{ user.bio }}
-          </p>
+{% block app_content %}
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
+  <!-- 1. Profile Header Card (Stitch 23_student_profile_achievements) -->
+  <section class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div class="flex items-center gap-5 min-w-0">
+      <div class="w-16 h-16 rounded-full bg-surface-container-high border border-primary flex items-center justify-center font-headline text-headline-md text-cyan-accent shrink-0 overflow-hidden">
+        {% if user.avatar %}
+          <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="w-full h-full object-cover">
+        {% else %}
+          {{ user.first_name|default:user.username|slice:":1"|upper }}
         {% endif %}
       </div>
-
-      <!-- Quick Metrics Counters -->
-      <div class="col-12 col-lg-auto">
-        <div class="row g-2 text-center">
-          <div class="col-3 col-lg-auto">
-            <div class="p-2 px-3 rounded bg-surface border-cyber" style="min-width: 80px;">
-              <div class="h5 fw-bold font-mono text-cyan mb-0">{{ completed_courses_count }}</div>
-              <div class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">Courses</div>
-            </div>
-          </div>
-          <div class="col-3 col-lg-auto">
-            <div class="p-2 px-3 rounded bg-surface border-cyber" style="min-width: 80px;">
-              <div class="h5 fw-bold font-mono text-success mb-0">{{ completed_labs_count }}</div>
-              <div class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">Labs</div>
-            </div>
-          </div>
-          <div class="col-3 col-lg-auto">
-            <div class="p-2 px-3 rounded bg-surface border-cyber" style="min-width: 80px;">
-              <div class="h5 fw-bold font-mono text-warning mb-0">{{ total_learning_hours }}h</div>
-              <div class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">Hours</div>
-            </div>
-          </div>
-          <div class="col-3 col-lg-auto">
-            <div class="p-2 px-3 rounded bg-surface border-cyber" style="min-width: 80px;">
-              <div class="h5 fw-bold font-mono text-info mb-0">{{ unlocked_achievements_count }}</div>
-              <div class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">Badges</div>
-            </div>
-          </div>
+      <div class="flex flex-col gap-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="font-headline text-headline-md text-on-surface mb-0">{{ user.get_full_name|default:user.username }}</h1>
+          <span class="px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-label-sm">{{ learning_level }}</span>
+          {% if user.university %}
+          <span class="px-2.5 py-0.5 rounded bg-surface-container-low border border-outline font-label text-label-sm text-on-surface-variant">{{ user.university }}</span>
+          {% endif %}
         </div>
+        <span class="font-mono text-mono-sm text-cyan-accent">@{{ user.username }} &middot; Joined {{ user.date_joined|date:"M Y" }}</span>
+        {% if user.bio %}
+        <p class="font-body text-body-sm text-on-surface-variant max-w-xl mb-0">{{ user.bio }}</p>
+        {% endif %}
       </div>
     </div>
-  </div>
 
-  <!-- 2. NAVIGATION TABS (Overview, Edit Profile, Achievements, Security, Settings) -->
-  <div class="d-flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-cyber profile-nav-pills">
-    <a href="?tab=overview" class="nav-link {% if active_tab == 'overview' %}active{% endif %}">
-      <i class="bi bi-person-badge me-1"></i> Overview
-    </a>
-    <a href="?tab=profile" class="nav-link {% if active_tab == 'profile' %}active{% endif %}">
-      <i class="bi bi-pencil-square me-1"></i> Edit Profile
-    </a>
-    <a href="?tab=achievements" class="nav-link {% if active_tab == 'achievements' %}active{% endif %}">
-      <i class="bi bi-award me-1"></i> Achievements & Badges ({{ unlocked_achievements_count }})
-    </a>
-    <a href="?tab=security" class="nav-link {% if active_tab == 'security' %}active{% endif %}">
-      <i class="bi bi-shield-lock me-1"></i> Account Security
-    </a>
-    <a href="?tab=settings" class="nav-link {% if active_tab == 'settings' %}active{% endif %}">
-      <i class="bi bi-sliders me-1"></i> Preferences
-    </a>
-  </div>
+    <div class="grid grid-cols-3 gap-5 shrink-0 border-t sm:border-t-0 sm:border-l border-outline pt-4 sm:pt-0 sm:pl-6">
+      <div class="flex flex-col">
+        <span class="font-headline text-headline-sm text-on-surface tabular-nums">{{ completed_courses_count }}</span>
+        <span class="font-label text-label-sm text-on-surface-variant">Courses</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-headline text-headline-sm text-secondary tabular-nums">{{ completed_labs_count }}</span>
+        <span class="font-label text-label-sm text-on-surface-variant">Labs</span>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-headline text-headline-sm text-cyan-accent tabular-nums">{{ total_learning_hours }}h</span>
+        <span class="font-label text-label-sm text-on-surface-variant">Hours</span>
+      </div>
+    </div>
+  </section>
 
-  <!-- 3. TAB CONTENT AREAS -->
+  <!-- 2. Navigation Tabs -->
+  <nav class="flex flex-wrap items-center gap-2 border-b border-outline pb-3" aria-label="Profile Sections">
+    <a href="?tab=overview" class="px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if active_tab == 'overview' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      Overview
+    </a>
+    <a href="?tab=profile" class="px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if active_tab == 'profile' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      Edit Profile
+    </a>
+    <a href="?tab=achievements" class="px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if active_tab == 'achievements' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      Achievements ({{ unlocked_achievements_count }})
+    </a>
+    <a href="?tab=security" class="px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if active_tab == 'security' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      Account Security
+    </a>
+    <a href="?tab=settings" class="px-3.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if active_tab == 'settings' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+      Settings
+    </a>
+  </nav>
 
   <!-- TAB 1: OVERVIEW -->
   {% if active_tab == 'overview' %}
-  <div class="row g-4">
-    <!-- Left Column: Goals, Bio, Enrolled Courses -->
-    <div class="col-lg-8">
-      <!-- Current Learning Goals -->
-      <div class="card-cyber p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h2 class="h6 fw-bold text-white mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-compass text-cyan"></i> Current Learning Goals
-          </h2>
-          <a href="?tab=profile" class="btn btn-sm btn-link text-cyan text-decoration-none p-0" style="font-size:0.75rem;">
-            Edit Goals <i class="bi bi-pencil ms-1"></i>
-          </a>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Achievements & Goals -->
+    <section class="lg:col-span-7 flex flex-col gap-6">
+      <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">Learning Goals</h2>
+          <a href="?tab=profile" class="font-label text-label-sm text-cyan-accent hover:underline">Edit Goals</a>
         </div>
-        <div class="p-3 rounded bg-surface border-cyber small text-secondary" style="line-height:1.5;">
-          {% if user.learning_goals %}
-            {{ user.learning_goals }}
-          {% else %}
-            <span class="text-muted fst-italic">No learning goals defined yet. Click "Edit Goals" to outline your cybersecurity study targets.</span>
-          {% endif %}
-        </div>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">
+          {{ user.learning_goals|default:"No learning goals defined yet. Click Edit Goals to outline your cybersecurity study targets." }}
+        </p>
       </div>
 
-      <!-- Enrolled Courses & Progress -->
-      <div class="card-cyber p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h6 fw-bold text-white mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-journal-bookmark text-cyan"></i> Active Courses ({{ enrollments|length }})
-          </h2>
-          <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-outline py-0 px-2" style="font-size:0.75rem;">
-            Explore Courses
-          </a>
+      <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">Achievements</h2>
+          <a href="?tab=achievements" class="font-label text-label-md text-secondary tabular-nums hover:underline">{{ unlocked_achievements_count }} / {{ achievements|length }} Earned</a>
         </div>
-
-        <div class="d-flex flex-column gap-3">
-          {% for enr in enrollments %}
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <a href="{% url 'course_detail' slug=enr.course.slug %}" class="fw-bold text-white text-decoration-none hover-cyan small">
-                {{ enr.course.title }}
-              </a>
-              <span class="badge bg-dark border border-secondary text-cyan font-mono" style="font-size:0.72rem;">
-                {{ enr.progress }}%
-              </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {% for a in achievements|slice:":4" %}
+          <div class="bg-surface-container-low border {% if a.unlocked %}border-secondary{% else %}border-outline opacity-60{% endif %} rounded-lg p-4 flex items-start gap-3">
+            <span class="material-symbols-outlined {% if a.unlocked %}text-secondary{% else %}text-on-surface-variant{% endif %} text-headline-md shrink-0" aria-hidden="true">
+              {% if a.unlocked %}emoji_events{% else %}lock{% endif %}
+            </span>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-on-surface truncate">{{ a.title }}</span>
+              <span class="font-body text-body-sm text-on-surface-variant">{{ a.category }} &middot; {{ a.progress }}</span>
             </div>
-            <div class="progress mb-2" style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;">
-              <div class="progress-bar bg-info" style="width:{{ enr.progress }}%;border-radius:99px;"></div>
-            </div>
-            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size:0.72rem;">
-              <span>Enrolled on {{ enr.enrolled_at|date:"M j, Y" }}</span>
-              <a href="{% url 'course_detail' slug=enr.course.slug %}" class="text-cyan text-decoration-none">
-                Continue Learning →
-              </a>
-            </div>
-          </div>
-          {% empty %}
-          <div class="text-muted small">You are not currently enrolled in any courses. Browse the catalog to begin.</div>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Profile Info & Quick Achievements -->
-    <div class="col-lg-4">
-      <!-- Contact & Social Details -->
-      <div class="card-cyber p-4 mb-4">
-        <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
-          <i class="bi bi-info-circle text-cyan me-1"></i> Student Info
-        </h3>
-        <div class="d-flex flex-column gap-2 small">
-          <div class="d-flex justify-content-between text-secondary">
-            <span>Username:</span>
-            <strong class="text-white font-mono">@{{ user.username }}</strong>
-          </div>
-          <div class="d-flex justify-content-between text-secondary">
-            <span>Email:</span>
-            <strong class="text-white">{{ user.email }}</strong>
-          </div>
-          {% if user.university %}
-          <div class="d-flex justify-content-between text-secondary">
-            <span>University:</span>
-            <strong class="text-white">{{ user.university }}</strong>
-          </div>
-          {% endif %}
-          {% if user.phone %}
-          <div class="d-flex justify-content-between text-secondary">
-            <span>Phone:</span>
-            <strong class="text-white font-mono">{{ user.phone }}</strong>
-          </div>
-          {% endif %}
-          {% if user.github_profile %}
-          <div class="d-flex justify-content-between text-secondary">
-            <span>GitHub:</span>
-            <a href="{{ user.github_profile }}" target="_blank" class="text-cyan text-decoration-none">View Profile <i class="bi bi-box-arrow-up-right ms-1"></i></a>
-          </div>
-          {% endif %}
-          {% if user.linkedin_profile %}
-          <div class="d-flex justify-content-between text-secondary">
-            <span>LinkedIn:</span>
-            <a href="{{ user.linkedin_profile }}" target="_blank" class="text-cyan text-decoration-none">View Profile <i class="bi bi-box-arrow-up-right ms-1"></i></a>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- Recent Badges Preview -->
-      <div class="card-cyber p-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3 class="h6 fw-bold text-white mb-0 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
-            <i class="bi bi-award text-warning me-1"></i> Top Badges
-          </h3>
-          <a href="?tab=achievements" class="small text-cyan text-decoration-none">View All</a>
-        </div>
-        <div class="d-flex flex-column gap-2">
-          {% for a in achievements|slice:":3" %}
-          <div class="p-2 rounded bg-surface border-cyber d-flex align-items-center gap-3">
-            <div class="rounded p-2 text-{{ a.color }} bg-dark border border-secondary" style="font-size:1.1rem;">
-              <i class="bi {{ a.icon }}"></i>
-            </div>
-            <div class="overflow-hidden flex-grow-1">
-              <div class="text-white small fw-bold text-truncate">{{ a.title }}</div>
-              <div class="text-muted" style="font-size:0.68rem;">{{ a.category }} &bull; {{ a.progress }}</div>
-            </div>
-            {% if a.unlocked %}
-              <span class="badge bg-success text-dark small" style="font-size:0.65rem;">✓</span>
-            {% else %}
-              <span class="badge bg-secondary text-white small" style="font-size:0.65rem;">Locked</span>
-            {% endif %}
           </div>
           {% endfor %}
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Enrolled Courses & Progress -->
+    <section class="lg:col-span-5 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-on-surface mb-0">Enrolled Courses</h2>
+        <a href="{% url 'course_list' %}" class="font-label text-label-sm text-cyan-accent hover:underline">Catalog</a>
+      </div>
+      <div class="flex flex-col gap-3">
+        {% for enr in enrollments %}
+        <a href="{% url 'course_detail' slug=enr.course.slug %}" class="bg-surface-container-low border border-outline hover:border-primary rounded-lg p-4 flex flex-col gap-2 text-decoration-none">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded {% if enr.progress >= 100 %}bg-success-container text-on-success-container{% else %}bg-primary-container text-on-primary-container{% endif %} font-label text-label-sm">
+              {% if enr.progress >= 100 %}Completed{% else %}In Progress{% endif %}
+            </span>
+            <span class="font-mono text-mono-sm text-cyan-accent tabular-nums">{{ enr.progress|floatformat:0 }}%</span>
+          </div>
+          <span class="font-title text-title-md text-on-surface">{{ enr.course.title }}</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Enrolled {{ enr.enrolled_at|date:"M j, Y" }}</span>
+        </a>
+        {% empty %}
+        <p class="font-body text-body-sm text-on-surface-variant mb-0">You are not enrolled in any courses yet.</p>
+        {% endfor %}
+      </div>
+    </section>
   </div>
 
   <!-- TAB 2: EDIT PROFILE -->
   {% elif active_tab == 'profile' %}
-  <div class="card-cyber p-4 p-md-5">
-    <div class="mb-4">
-      <h2 class="h5 fw-bold text-white mb-1">Edit Student Profile</h2>
-      <p class="text-secondary small mb-0">Update your personal details, biography, learning targets, and social profile links.</p>
+  <section class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-5">
+    <div>
+      <h2 class="font-headline text-headline-sm text-on-surface mb-1">Account &amp; Profile Information</h2>
+      <p class="font-body text-body-sm text-on-surface-variant mb-0">Update your personal details, university affiliation, biography, and study goals.</p>
     </div>
 
-    <form method="POST" action="{% url 'update_profile' %}" enctype="multipart/form-data">
+    <form method="POST" action="{% url 'update_profile' %}" enctype="multipart/form-data" class="flex flex-col gap-4">
       {% csrf_token %}
-      <div class="row g-3">
-        <!-- Names -->
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">First Name</label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">First Name</span>
           {{ profile_form.first_name }}
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">Last Name</label>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Last Name</span>
           {{ profile_form.last_name }}
-        </div>
-
-        <!-- Email & Phone -->
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">Email Address</label>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Email Address</span>
           {{ profile_form.email }}
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">Phone Number</label>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Phone Number</span>
           {{ profile_form.phone }}
-        </div>
+        </label>
+      </div>
 
-        <!-- University -->
-        <div class="col-md-12">
-          <label class="form-label small text-secondary fw-semibold">University or Institution</label>
-          {{ profile_form.university }}
-        </div>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">University / Institution</span>
+        {{ profile_form.university }}
+      </label>
 
-        <!-- Bio -->
-        <div class="col-12">
-          <label class="form-label small text-secondary fw-semibold">Biography</label>
-          {{ profile_form.bio }}
-        </div>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Biography</span>
+        {{ profile_form.bio }}
+      </label>
 
-        <!-- Learning Goals -->
-        <div class="col-12">
-          <label class="form-label small text-secondary fw-semibold">Current Learning Goals</label>
-          {{ profile_form.learning_goals }}
-        </div>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Learning Goals</span>
+        {{ profile_form.learning_goals }}
+      </label>
 
-        <!-- Social Profiles -->
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">GitHub Profile URL</label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">GitHub Profile</span>
           {{ profile_form.github_profile }}
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary fw-semibold">LinkedIn Profile URL</label>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">LinkedIn Profile</span>
           {{ profile_form.linkedin_profile }}
-        </div>
+        </label>
+      </div>
 
-        <!-- Avatar Image Upload -->
-        <div class="col-12">
-          <label class="form-label small text-secondary fw-semibold">Profile Photo / Avatar</label>
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="row align-items-center g-3">
-              <div class="col-auto">
-                <div class="profile-avatar-wrapper" style="width:64px;height:64px;">
-                  {% if user.avatar %}
-                    <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="profile-avatar-img">
-                  {% else %}
-                    <div class="profile-avatar-fallback" style="font-size:1.5rem;">
-                      {{ user.first_name|default:user.username|slice:":1"|upper }}
-                    </div>
-                  {% endif %}
-                </div>
-              </div>
-              <div class="col">
-                {{ profile_form.avatar }}
-                <div class="text-muted small mt-1" style="font-size:0.72rem;">
-                  Allowed formats: JPG, PNG, WEBP, SVG. Maximum file size: 3MB.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Profile Avatar</span>
+        {{ profile_form.avatar }}
+      </label>
 
-        <!-- Submit Button -->
-        <div class="col-12 pt-3">
-          <button type="submit" class="btn btn-cyber-primary px-4 py-2">
-            <i class="bi bi-save me-1"></i> Save Profile Changes
-          </button>
-        </div>
+      <div class="flex justify-end pt-2">
+        <button type="submit" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover border-0 cursor-pointer">
+          Save Profile Changes
+        </button>
       </div>
     </form>
-  </div>
+  </section>
 
-  <!-- TAB 3: ACHIEVEMENTS & BADGES -->
+  <!-- TAB 3: ACHIEVEMENTS -->
   {% elif active_tab == 'achievements' %}
-  <div class="card-cyber p-4 p-md-5 mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <section class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="h5 fw-bold text-white mb-1">Learning Achievements & Badges</h2>
-        <p class="text-secondary small mb-0">Verifiable badges earned by completing courses, exercises, labs, and assessments on CyberLab Ethiopia.</p>
+        <h2 class="font-headline text-headline-sm text-on-surface mb-1">Learning Achievements &amp; Badges</h2>
+        <p class="font-body text-body-sm text-on-surface-variant mb-0">Verifiable milestones earned from completed courses, labs, and quizzes.</p>
       </div>
-      <div class="badge bg-dark border border-secondary text-warning font-mono px-3 py-2">
-        {{ unlocked_achievements_count }} of {{ achievements|length }} Badges Unlocked
-      </div>
+      <span class="px-3 py-1 rounded bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums">
+        {{ unlocked_achievements_count }} / {{ achievements|length }} Unlocked
+      </span>
     </div>
 
-    <!-- Badges Grid -->
-    <div class="row g-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for a in achievements %}
-      <div class="col-md-6 col-lg-4">
-        <div class="badge-card {% if a.unlocked %}unlocked{% else %}locked{% endif %} h-100 d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-start mb-3">
-            <div class="badge-icon-box bg-dark text-{{ a.color }} border border-secondary">
-              <i class="bi {{ a.icon }}"></i>
-            </div>
-            <span class="badge {% if a.unlocked %}bg-success text-dark{% else %}bg-secondary text-white{% endif %} small" style="font-size:0.68rem;">
+      <div class="bg-surface-container-low border {% if a.unlocked %}border-secondary{% else %}border-outline opacity-60{% endif %} rounded-lg p-5 flex flex-col justify-between gap-3">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-cyan-accent uppercase">{{ a.category }}</span>
+            <span class="px-2 py-0.5 rounded font-label text-label-sm {% if a.unlocked %}bg-success-container text-on-success-container{% else %}bg-surface-container text-on-surface-variant{% endif %}">
               {% if a.unlocked %}Unlocked{% else %}Locked{% endif %}
             </span>
           </div>
-
-          <div class="text-cyan small fw-semibold mb-1" style="font-size:0.72rem;text-transform:uppercase;">{{ a.category }}</div>
-          <h3 class="h6 fw-bold text-white mb-2">{{ a.title }}</h3>
-          <p class="text-secondary small flex-grow-1 mb-3" style="font-size:0.78rem;line-height:1.45;">
-            {{ a.description }}
-          </p>
-
-          <div class="pt-2 border-top border-cyber mt-auto d-flex justify-content-between align-items-center text-muted" style="font-size:0.72rem;">
-            <span>Criteria:</span>
-            <span class="font-mono text-white">{{ a.progress }}</span>
-          </div>
+          <h3 class="font-title text-title-md text-on-surface mb-0">{{ a.title }}</h3>
+          <p class="font-body text-body-sm text-on-surface-variant mb-0">{{ a.description }}</p>
+        </div>
+        <div class="pt-3 border-t border-outline flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+          <span>Progress</span>
+          <span class="text-on-surface">{{ a.progress }}</span>
         </div>
       </div>
       {% endfor %}
     </div>
-  </div>
+  </section>
 
   <!-- TAB 4: ACCOUNT SECURITY -->
   {% elif active_tab == 'security' %}
-  <div class="row g-4">
-    <!-- Password Change Card -->
-    <div class="col-lg-7">
-      <div class="card-cyber p-4 p-md-5 h-100">
-        <div class="mb-4">
-          <h2 class="h5 fw-bold text-white mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-key text-cyan"></i> Change Password
-          </h2>
-          <p class="text-secondary small mb-0">Ensure your account uses a secure password with at least 8 characters.</p>
-        </div>
-
-        <form method="POST" action="{% url 'change_password' %}">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label small text-secondary fw-semibold">Current Password</label>
-            {{ password_form.current_password }}
-          </div>
-          <div class="mb-3">
-            <label class="form-label small text-secondary fw-semibold">New Password</label>
-            {{ password_form.new_password }}
-          </div>
-          <div class="mb-4">
-            <label class="form-label small text-secondary fw-semibold">Confirm New Password</label>
-            {{ password_form.confirm_new_password }}
-          </div>
-
-          <button type="submit" class="btn btn-cyber-primary px-4 py-2">
-            <i class="bi bi-shield-check me-1"></i> Update Password
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section class="lg:col-span-7 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <div>
+        <h2 class="font-headline text-headline-sm text-on-surface mb-1">Change Password</h2>
+        <p class="font-body text-body-sm text-on-surface-variant mb-0">Use a strong password with at least 8 characters.</p>
+      </div>
+      <form method="POST" action="{% url 'change_password' %}" class="flex flex-col gap-4">
+        {% csrf_token %}
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Current Password</span>
+          {{ password_form.current_password }}
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">New Password</span>
+          {{ password_form.new_password }}
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Confirm New Password</span>
+          {{ password_form.confirm_new_password }}
+        </label>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover border-0 cursor-pointer">
+            Update Password
           </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Security Overview & Sessions Card -->
-    <div class="col-lg-5">
-      <div class="card-cyber p-4 p-md-5 h-100">
-        <h3 class="h6 fw-bold text-white mb-3 text-uppercase font-mono" style="font-size:0.8rem;letter-spacing:0.05em;">
-          <i class="bi bi-shield-lock text-cyan me-1"></i> Security Status
-        </h3>
-
-        <div class="d-flex flex-column gap-3 mb-4">
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="small fw-bold text-white">Password Encryption</span>
-              <span class="badge bg-success text-dark small">PBKDF2 SHA-256</span>
-            </div>
-            <p class="text-secondary small mb-0" style="font-size:0.75rem;">Your password is never stored in plain text and uses industry standard cryptographic key stretching.</p>
-          </div>
-
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="small fw-bold text-white">Last Login</span>
-              <span class="text-muted small font-mono">{{ user.last_login|date:"M j, Y, H:i"|default:"Active session" }}</span>
-            </div>
-            <p class="text-secondary small mb-0" style="font-size:0.75rem;">Session authentication authenticated through Django security session layer.</p>
-          </div>
-
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="small fw-bold text-white">Account Isolation</span>
-              <span class="badge bg-info text-dark small">Enforced</span>
-            </div>
-            <p class="text-secondary small mb-0" style="font-size:0.75rem;">Protected with server-side object ownership and CSRF protection on all forms.</p>
-          </div>
         </div>
+      </form>
+    </section>
 
-        <div class="pt-3 border-top border-cyber">
-          <a href="{% url 'logout' %}" class="btn btn-cyber-danger w-100 py-2">
-            <i class="bi bi-box-arrow-right me-1"></i> Terminate Session & Logout
-          </a>
-        </div>
+    <aside class="lg:col-span-5 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <h2 class="font-headline text-headline-sm text-on-surface mb-0">Security Status</h2>
+      <div class="p-3.5 rounded bg-surface-container-low border border-outline flex items-center justify-between">
+        <span class="font-title text-title-md text-on-surface">Password Hashing</span>
+        <span class="px-2 py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">PBKDF2 SHA-256</span>
       </div>
-    </div>
+      <div class="p-3.5 rounded bg-surface-container-low border border-outline flex items-center justify-between">
+        <span class="font-title text-title-md text-on-surface">Last Login</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant">{{ user.last_login|date:"M j, Y, H:i"|default:"Active" }}</span>
+      </div>
+      <a href="{% url 'logout' %}" class="mt-auto text-center px-4 py-2.5 rounded bg-error-container border border-error text-on-error-container font-label text-label-md">
+        Sign Out of Session
+      </a>
+    </aside>
   </div>
 
-  <!-- TAB 5: PREFERENCES & PRIVACY -->
+  <!-- TAB 5: SETTINGS (Stitch 25_student_settings) -->
   {% elif active_tab == 'settings' %}
-  <div class="row g-4">
-    <!-- Notification Preferences -->
-    <div class="col-lg-6">
-      <div class="card-cyber p-4 p-md-5 h-100">
-        <h2 class="h5 fw-bold text-white mb-1 d-flex align-items-center gap-2">
-          <i class="bi bi-bell text-cyan"></i> Notification Preferences
-        </h2>
-        <p class="text-secondary small mb-4">Choose which emails and platform updates you wish to receive.</p>
-
-        <form method="POST" action="{% url 'update_settings' %}">
-          {% csrf_token %}
-          <input type="hidden" name="setting_type" value="notifications">
-
-          <div class="d-flex flex-column gap-3 mb-4">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="course_updates" id="notifCourses" {% if notif_prefs.course_updates %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="notifCourses">
-                Course Curriculum Updates
-                <div class="text-muted" style="font-size:0.75rem;">Notifications when enrolled courses add new lessons or exercises.</div>
-              </label>
-            </div>
-
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="security_alerts" id="notifSecurity" {% if notif_prefs.security_alerts %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="notifSecurity">
-                Security & Assessment Alerts
-                <div class="text-muted" style="font-size:0.75rem;">Important announcements regarding exam deadlines and security advisories.</div>
-              </label>
-            </div>
-
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="lab_announcements" id="notifLabs" {% if notif_prefs.lab_announcements %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="notifLabs">
-                New Cyber Lab Releases
-                <div class="text-muted" style="font-size:0.75rem;">Alerts when new simulated vulnerability labs become available.</div>
-              </label>
-            </div>
-
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="weekly_digest" id="notifWeekly" {% if notif_prefs.weekly_digest %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="notifWeekly">
-                Weekly Learning Digest
-                <div class="text-muted" style="font-size:0.75rem;">Summary of your weekly learning hours, completed exercises, and streak.</div>
-              </label>
-            </div>
+  <div class="flex flex-col gap-6 max-w-4xl">
+    <section class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <h2 class="font-headline text-headline-sm text-on-surface mb-0">Notifications</h2>
+      <form method="POST" action="{% url 'update_settings' %}" class="flex flex-col gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="setting_type" value="notifications">
+        <label class="flex items-center justify-between gap-4 py-2.5 border-b border-outline cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface">Course Curriculum Updates</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Receive alerts when enrolled courses publish new lessons.</span>
           </div>
-
-          <button type="submit" class="btn btn-cyber-primary px-4 py-2">
-            <i class="bi bi-save me-1"></i> Save Notification Settings
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Privacy Settings -->
-    <div class="col-lg-6">
-      <div class="card-cyber p-4 p-md-5 h-100">
-        <h2 class="h5 fw-bold text-white mb-1 d-flex align-items-center gap-2">
-          <i class="bi bi-eye text-cyan"></i> Privacy & Visibility
-        </h2>
-        <p class="text-secondary small mb-4">Control how your learning activity and profile appear to others.</p>
-
-        <form method="POST" action="{% url 'update_settings' %}">
-          {% csrf_token %}
-          <input type="hidden" name="setting_type" value="privacy">
-
-          <div class="mb-4">
-            <label class="form-label small text-secondary fw-semibold">Profile Visibility</label>
-            <select name="profile_visibility" class="form-select form-control-cyber">
-              <option value="public" {% if privacy_prefs.profile_visibility == 'public' %}selected{% endif %}>Public (Visible to everyone)</option>
-              <option value="students_only" {% if privacy_prefs.profile_visibility == 'students_only' %}selected{% endif %}>Students Only (Enrolled CyberLab students)</option>
-              <option value="private" {% if privacy_prefs.profile_visibility == 'private' %}selected{% endif %}>Private (Only visible to you and instructors)</option>
-            </select>
+          <input type="checkbox" name="course_updates" {% if notif_prefs.course_updates %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <label class="flex items-center justify-between gap-4 py-2.5 border-b border-outline cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface">Security &amp; Assessment Alerts</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Notify on exam results and security advisories.</span>
           </div>
-
-          <div class="d-flex flex-column gap-3 mb-4">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="show_achievements" id="privAchievements" {% if privacy_prefs.show_achievements %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="privAchievements">
-                Display Badges on Public Profile
-                <div class="text-muted" style="font-size:0.75rem;">Allow other students to view your verified achievements.</div>
-              </label>
-            </div>
-
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" name="show_learning_streak" id="privStreak" {% if privacy_prefs.show_learning_streak %}checked{% endif %}>
-              <label class="form-check-label text-white small" for="privStreak">
-                Display Learning Streak
-                <div class="text-muted" style="font-size:0.75rem;">Display your active learning streak on leaderboard rankings.</div>
-              </label>
-            </div>
+          <input type="checkbox" name="security_alerts" {% if notif_prefs.security_alerts %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <label class="flex items-center justify-between gap-4 py-2.5 border-b border-outline cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface">New Cyber Lab Releases</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Receive notifications when new sandboxed labs go live.</span>
           </div>
+          <input type="checkbox" name="lab_announcements" {% if notif_prefs.lab_announcements %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <label class="flex items-center justify-between gap-4 py-2.5 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-surface">Weekly Lab Digest</span>
+            <span class="font-body text-body-sm text-on-surface-variant">Summary of weekly learning hours and study streaks.</span>
+          </div>
+          <input type="checkbox" name="weekly_digest" {% if notif_prefs.weekly_digest %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover border-0 cursor-pointer">Save Notification Settings</button>
+        </div>
+      </form>
+    </section>
 
-          <button type="submit" class="btn btn-cyber-primary px-4 py-2">
-            <i class="bi bi-save me-1"></i> Save Privacy Settings
-          </button>
-        </form>
-      </div>
-    </div>
+    <section class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <h2 class="font-headline text-headline-sm text-on-surface mb-0">Privacy &amp; Visibility</h2>
+      <form method="POST" action="{% url 'update_settings' %}" class="flex flex-col gap-3">
+        {% csrf_token %}
+        <input type="hidden" name="setting_type" value="privacy">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Profile Visibility</span>
+          <select name="profile_visibility" class="rounded bg-surface-container-low border border-outline px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus:outline-none">
+            <option value="public" {% if privacy_prefs.profile_visibility == 'public' %}selected{% endif %}>Public (Visible to everyone)</option>
+            <option value="students_only" {% if privacy_prefs.profile_visibility == 'students_only' %}selected{% endif %}>Students Only (Enrolled CyberLab students)</option>
+            <option value="private" {% if privacy_prefs.profile_visibility == 'private' %}selected{% endif %}>Private (Only you and instructors)</option>
+          </select>
+        </label>
+        <label class="flex items-center justify-between gap-4 py-2 border-b border-outline cursor-pointer">
+          <span class="font-body text-body-md text-on-surface">Display Achievements on Profile</span>
+          <input type="checkbox" name="show_achievements" {% if privacy_prefs.show_achievements %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <label class="flex items-center justify-between gap-4 py-2 cursor-pointer">
+          <span class="font-body text-body-md text-on-surface">Display Learning Streak</span>
+          <input type="checkbox" name="show_learning_streak" {% if privacy_prefs.show_learning_streak %}checked{% endif %} class="rounded bg-surface-container-low border-outline text-primary focus:ring-primary">
+        </label>
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover border-0 cursor-pointer">Save Privacy Settings</button>
+        </div>
+      </form>
+    </section>
   </div>
   {% endif %}
 </div>

@@ -20,18 +20,34 @@ User = get_user_model()
 
 
 def home_view(request):
-    featured_courses = Course.objects.filter(is_published=True).select_related('category')[:6]
+    featured_courses = (
+        Course.objects.filter(is_published=True)
+        .select_related('category')
+        .annotate(
+            module_count=Count('modules', distinct=True),
+            lesson_count=Count('lessons', distinct=True),
+        )
+        .order_by('sort_order', '-created_at')[:3]
+    )
     total_courses = Course.objects.filter(is_published=True).count()
     total_students = User.objects.filter(role=User.ROLE_STUDENT).count()
     total_labs = Lab.objects.filter(is_published=True).count()
-    recent_labs = Lab.objects.filter(is_published=True)[:3]
+    total_lessons = Lesson.objects.filter(is_published=True).count()
+    recent_labs = Lab.objects.filter(is_published=True).prefetch_related('tasks').order_by('sort_order')[:4]
+    enrolled_course_ids = []
+    if request.user.is_authenticated:
+        enrolled_course_ids = list(
+            Enrollment.objects.filter(user=request.user).values_list('course_id', flat=True)
+        )
 
     return render(request, 'pages/home.html', {
         'featured_courses': featured_courses,
         'total_courses': total_courses,
         'total_students': total_students,
         'total_labs': total_labs,
+        'total_lessons': total_lessons,
         'recent_labs': recent_labs,
+        'enrolled_course_ids': enrolled_course_ids,
     })
 
 

@@ -4,458 +4,239 @@
 {% block title %}{{ course.title }} — CyberLab Ethiopia{% endblock %}
 
 {% block content %}
-<div class="py-5">
-  <div class="container" style="max-width: 1240px;">
-    <!-- Breadcrumbs -->
-    <nav aria-label="breadcrumb" class="mb-4 animate-fade-in-up">
-      <ol class="breadcrumb small">
-        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-secondary text-decoration-none">Home</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'course_list' %}" class="text-secondary text-decoration-none">Courses</a></li>
-        {% if course.category %}
-        <li class="breadcrumb-item"><a href="{% url 'course_list' %}?category={{ course.category.slug }}" class="text-secondary text-decoration-none">{{ course.category.name }}</a></li>
-        {% endif %}
-        <li class="breadcrumb-item active text-cyan" aria-current="page">{{ course.title }}</li>
-      </ol>
+<div class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
+  <!-- Breadcrumb & Admin Shortcut -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-md text-on-surface-variant">
+      <a href="{% url 'course_list' %}" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Courses</span>
+      </a>
+      <span>/</span>
+      <span class="text-on-surface font-semibold truncate">{{ course.title }}</span>
     </nav>
 
-    <!-- Two-Column Layout -->
-    <div class="row g-4 g-xl-5">
-      <!-- Main Content Column (Left) -->
-      <div class="col-lg-8">
-        <!-- 1. Hero Overview Section -->
-        <div class="course-hero-detail mb-5 animate-fade-in-up">
-          <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-            <span class="badge-cyber badge-{{ course.difficulty }}">
-              {{ course.get_difficulty_display }}
-            </span>
-            <span class="badge-cyber badge-intermediate">
-              <i class="bi {{ course.category.icon|default:'bi-shield-check' }} me-1"></i>
-              {{ course.category.name|default:"General" }}
-            </span>
-            <span class="badge-cyber badge-beginner">
-              <i class="bi bi-patch-check-fill me-1"></i> University Curriculum
-            </span>
-          </div>
+    <div class="flex items-center gap-2.5">
+      {% if user.is_platform_admin or user.is_staff %}
+      <a href="{% url 'admin_course_curriculum' course_id=course.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-cyan-accent hover:border-primary">
+        <span class="material-symbols-outlined text-title-md">edit_note</span>
+        <span>Manage Curriculum</span>
+      </a>
+      {% endif %}
 
-          <h1 class="display-6 fw-bold text-white mb-3" style="font-family:var(--font-heading)">
-            {{ course.title }}
-          </h1>
-
-          <p class="lead text-secondary mb-4" style="line-height:1.6; font-size:1.05rem;">
-            {{ course.short_desc|default:course.description }}
-          </p>
-
-          <!-- Meta Strip -->
-          <div class="row g-3 pt-3 border-top border-cyber text-secondary" style="font-size:0.8125rem;">
-            <div class="col-6 col-md-3">
-              <div class="text-muted" style="font-size:0.7rem;">INSTRUCTOR</div>
-              <div class="text-white fw-semibold d-flex align-items-center gap-1">
-                <i class="bi bi-person-badge text-cyan"></i>
-                <span class="text-truncate">{{ course.created_by.first_name|default:"CyberLab Faculty" }}</span>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="text-muted" style="font-size:0.7rem;">DURATION</div>
-              <div class="text-white fw-semibold">
-                <i class="bi bi-clock text-cyan me-1"></i> {{ duration_display }} Hours
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="text-muted" style="font-size:0.7rem;">LESSONS</div>
-              <div class="text-white fw-semibold">
-                <i class="bi bi-journal-code text-cyan me-1"></i> {{ all_lessons|length }} Lessons
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="text-muted" style="font-size:0.7rem;">STUDENTS</div>
-              <div class="text-white fw-semibold">
-                <i class="bi bi-people text-cyan me-1"></i> {{ enrollment_count }} Enrolled
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. What You Will Learn Section -->
-        <div class="card-cyber p-4 mb-4">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="rounded-circle d-flex align-items-center justify-content-center bg-info text-dark" style="width:26px;height:26px;font-size:0.8rem;">
-              <i class="bi bi-lightbulb-fill"></i>
-            </span>
-            <h2 class="h5 fw-bold text-white mb-0">What You Will Learn</h2>
-          </div>
-          <p class="text-secondary small mb-3">Core defensive and analytical skills developed in this curriculum:</p>
-
-          <div class="row g-3">
-            {% for item in learning_objectives %}
-            <div class="col-md-6">
-              <div class="d-flex align-items-start gap-2">
-                <div class="outcome-check-box mt-1">
-                  <i class="bi bi-check-lg"></i>
-                </div>
-                <span class="text-secondary small" style="line-height:1.5;">{{ item }}</span>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <!-- 3. Practical Skills Gained -->
-        <div class="card-cyber p-4 mb-4">
-          <h2 class="h6 fw-bold text-white text-uppercase mb-3" style="letter-spacing:0.04em;">
-            <i class="bi bi-tools text-cyan me-1"></i> Practical Skills Acquired
-          </h2>
-          <div class="d-flex flex-wrap gap-2">
-            {% for skill in skills_gained %}
-            <span class="skill-chip">
-              <i class="bi bi-shield-check"></i> {{ skill }}
-            </span>
-            {% endfor %}
-          </div>
-        </div>
-
-        <!-- 4. Course Curriculum Section -->
-        <div class="card-cyber p-4 mb-4" id="curriculum-section">
-          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <div>
-              <h2 class="h5 fw-bold text-white mb-0">Course Curriculum</h2>
-              <span class="text-muted small">
-                {{ modules_data|length }} Modules • {{ all_lessons|length }} Lessons • {{ duration_display }} Hours Total
-              </span>
-            </div>
-            <button class="btn btn-cyber-outline btn-sm py-1 px-3" type="button" id="toggleAllModulesBtn" onclick="toggleAllModules()">
-              <i class="bi bi-arrows-expand me-1"></i> Expand All
-            </button>
-          </div>
-
-          <!-- Modules List -->
-          <div class="curriculum-accordion">
-            {% for m in modules_data %}
-            <div class="module-accordion-item {% if forloop.first or is_enrolled and m.progress < 100 %}open{% endif %}" id="module-{{ m.module.id }}">
-              <!-- Module Header -->
-              <div class="module-accordion-header" onclick="toggleModule('module-{{ m.module.id }}')">
-                <div class="d-flex align-items-center gap-3 overflow-hidden">
-                  <span class="fw-bold text-cyan font-mono" style="font-size:0.85rem;">0{{ forloop.counter }}</span>
-                  <div class="overflow-hidden">
-                    <h3 class="h6 fw-bold text-white mb-0 text-truncate">{{ m.module.title }}</h3>
-                    <div class="text-muted" style="font-size:0.72rem;">
-                      {{ m.lesson_count }} Lessons • {{ m.duration_mins }} mins
-                      {% if is_enrolled %}
-                        • <span class="text-cyan fw-bold">{{ m.progress }}% completed</span>
-                      {% endif %}
-                    </div>
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center gap-3">
-                  {% if is_enrolled %}
-                    {% if m.progress >= 100 %}
-                      <span class="badge bg-success text-dark small" style="font-size:0.65rem;">Completed</span>
-                    {% else %}
-                      <span class="badge bg-dark border border-secondary text-cyan small" style="font-size:0.65rem;">{{ m.completed_count }}/{{ m.lesson_count }}</span>
-                    {% endif %}
-                  {% endif %}
-                  <i class="bi bi-chevron-down text-muted chevron-icon"></i>
-                </div>
-              </div>
-
-              <!-- Module Body: Lessons List -->
-              <div class="module-accordion-body">
-                {% if m.module.description %}
-                <div class="p-3 text-secondary small border-bottom border-cyber bg-surface" style="font-size:0.78rem;">
-                  {{ m.module.description }}
-                </div>
-                {% endif %}
-
-                {% for lesson in m.lessons %}
-                <div class="lesson-row-interactive">
-                  <div class="d-flex align-items-center gap-3 overflow-hidden">
-                    <span class="text-muted" style="font-size:0.75rem;">
-                      {% if lesson.type == 'video' %}
-                        <i class="bi bi-play-circle text-purple" title="Video Lesson"></i>
-                      {% elif lesson.type == 'quiz' %}
-                        <i class="bi bi-patch-question text-orange" title="Quiz / Assessment"></i>
-                      {% else %}
-                        <i class="bi bi-file-earmark-text text-cyan" title="Text / Reading"></i>
-                      {% endif %}
-                    </span>
-
-                    <div class="overflow-hidden">
-                      {% if is_enrolled %}
-                        <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=lesson.id %}" class="text-white small fw-medium text-decoration-none hover-cyan text-truncate d-block">
-                          {{ lesson.title }}
-                        </a>
-                      {% elif forloop.parentloop.first and forloop.first %}
-                        <!-- First lesson preview allowed -->
-                        <div class="d-flex align-items-center gap-2">
-                          <span class="text-white small fw-medium text-truncate">{{ lesson.title }}</span>
-                          <span class="badge bg-info text-dark" style="font-size:0.6rem;">Preview</span>
-                        </div>
-                      {% else %}
-                        <div class="d-flex align-items-center gap-2">
-                          <span class="text-secondary small fw-medium text-truncate">{{ lesson.title }}</span>
-                          <i class="bi bi-lock-fill text-muted" style="font-size:0.7rem;" title="Enroll to unlock"></i>
-                        </div>
-                      {% endif %}
-                    </div>
-                  </div>
-
-                  <div class="d-flex align-items-center gap-3 flex-shrink-0">
-                    <span class="text-muted" style="font-size:0.72rem;">{{ lesson.duration_mins }}m</span>
-
-                    {% if lesson.id in completed_lesson_ids %}
-                      <span class="text-success small" title="Completed"><i class="bi bi-check-circle-fill"></i></span>
-                    {% elif is_enrolled %}
-                      <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=lesson.id %}" class="btn-cyber-outline btn-sm py-0 px-2" style="font-size:0.72rem;">
-                        Start
-                      </a>
-                    {% else %}
-                      <span class="text-muted small"><i class="bi bi-lock"></i></span>
-                    {% endif %}
-                  </div>
-                </div>
-                {% empty %}
-                <div class="p-3 text-muted small text-center">Module lessons are being finalized.</div>
-                {% endfor %}
-              </div>
-            </div>
-            {% empty %}
-            <div class="p-4 rounded bg-surface border-cyber text-center text-muted small">
-              Curriculum content is being updated for this course. Check back shortly.
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-
-        <!-- 5. Quizzes & Assessments (If attached) -->
-        {% if quizzes %}
-        <div class="card-cyber p-4 mb-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <h2 class="h5 fw-bold text-white mb-0">Course Assessments</h2>
-              <span class="text-muted small">Evaluated quizzes required to earn the verified course badge</span>
-            </div>
-          </div>
-
-          <div class="d-flex flex-column gap-3">
-            {% for q in quizzes %}
-            <div class="p-3 rounded bg-surface border-cyber d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <div>
-                <h3 class="h6 fw-bold text-cyan mb-1">
-                  <i class="bi bi-patch-question me-1"></i> {{ q.title }}
-                </h3>
-                <p class="text-secondary small mb-0">{{ q.description|default:"Test your theoretical and practical knowledge." }}</p>
-                <div class="text-muted mt-1" style="font-size:0.7rem;">
-                  Passing score: <strong class="text-white">{{ q.passing_score }}%</strong> • Limit: {{ q.max_attempts }} attempts
-                </div>
-              </div>
-              <a href="{% url 'quiz_detail' quiz_id=q.id %}" class="btn-cyber-primary btn-sm py-1 px-3" style="font-size:0.78rem;">
-                Take Quiz <i class="bi bi-arrow-right ms-1"></i>
-              </a>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
+      {% if is_enrolled and next_unfinished_lesson %}
+      <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=next_unfinished_lesson.id %}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+        <span>{% if enrollment.progress >= 100 %}Review Course{% else %}Continue Learning{% endif %}</span>
+      </a>
+      {% elif not is_enrolled %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'enroll_course' slug=course.slug %}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+          <span>Enroll in Course (Free)</span>
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}?next={% url 'course_detail' slug=course.slug %}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">
+          <span>Sign In to Enroll</span>
+        </a>
         {% endif %}
-
-        <!-- 6. Course Prerequisites & Requirements -->
-        <div class="card-cyber p-4 mb-4">
-          <h2 class="h5 fw-bold text-white mb-3">Requirements & Prerequisites</h2>
-          <ul class="list-unstyled mb-0">
-            {% for req in requirements %}
-            <li class="small text-secondary mb-2 d-flex align-items-start gap-2">
-              <i class="bi bi-arrow-right-short text-cyan fs-5" style="line-height:1;"></i>
-              <span>{{ req }}</span>
-            </li>
-            {% endfor %}
-          </ul>
-        </div>
-
-        <!-- 7. Related Courses -->
-        {% if related_courses %}
-        <div class="mb-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 fw-bold text-white mb-0">Related Cybersecurity Courses</h2>
-            <a href="{% url 'course_list' %}" class="text-cyan small text-decoration-none">Catalog →</a>
-          </div>
-
-          <div class="row g-3">
-            {% for rc in related_courses %}
-            <div class="col-md-4">
-              <div class="course-card-premium h-100 p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge-cyber badge-{{ rc.difficulty }}" style="font-size:0.65rem;">{{ rc.get_difficulty_display }}</span>
-                  <span class="text-muted" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>{{ rc.duration_hours|default:"3" }}h</span>
-                </div>
-                <h3 class="h6 fw-bold mb-1">
-                  <a href="{% url 'course_detail' slug=rc.slug %}" class="text-white text-decoration-none hover-cyan">
-                    {{ rc.title }}
-                  </a>
-                </h3>
-                <p class="text-secondary small mb-3 flex-grow-1" style="font-size:0.75rem;">
-                  {{ rc.short_desc|default:rc.description|truncatewords:12 }}
-                </p>
-                <a href="{% url 'course_detail' slug=rc.slug %}" class="btn-cyber-outline btn-sm w-100 text-center py-1" style="font-size:0.75rem;">
-                  Explore Course
-                </a>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
-      </div>
-
-      <!-- Sticky Enrollment Card Column (Right) -->
-      <div class="col-lg-4">
-        <div class="sticky-enrollment-card">
-          <!-- Cover Art -->
-          <div class="card-cover-art">
-            <i class="bi {{ course.category.icon|default:'bi-shield-lock-fill' }}"></i>
-          </div>
-
-          <div class="p-4">
-            <!-- Free / Access Tag -->
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <div>
-                <span class="h4 fw-bold text-cyan mb-0">Free</span>
-                <span class="text-muted small ms-1">University Access</span>
-              </div>
-              <span class="badge-cyber badge-beginner small">
-                <i class="bi bi-check-circle-fill me-1"></i> Verified
-              </span>
-            </div>
-
-            <!-- Dynamic Enrollment CTA -->
-            {% if is_enrolled %}
-              <!-- Progress Bar -->
-              <div class="p-3 rounded bg-surface border-cyber mb-3">
-                <div class="d-flex justify-content-between align-items-center small mb-1">
-                  <span class="text-muted">Your Learning Progress:</span>
-                  <span class="text-cyan font-mono fw-bold">{{ enrollment.progress }}%</span>
-                </div>
-                <div class="progress" style="height:7px;background:rgba(255,255,255,0.06);border-radius:99px;">
-                  <div class="progress-bar {% if enrollment.progress >= 100 %}bg-success{% else %}bg-info{% endif %}" style="width:{{ enrollment.progress }}%;border-radius:99px;"></div>
-                </div>
-                {% if enrollment.progress >= 100 %}
-                  <div class="text-success small mt-2 d-flex align-items-center gap-1">
-                    <i class="bi bi-award-fill"></i> Curriculum completed!
-                  </div>
-                {% endif %}
-              </div>
-
-              {% if next_unfinished_lesson %}
-                <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=next_unfinished_lesson.id %}" class="btn-cyber-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-3">
-                  <i class="bi bi-play-circle-fill"></i>
-                  <span>{% if enrollment.progress >= 100 %}Review Course{% else %}Resume Lesson{% endif %}</span>
-                </a>
-                <div class="text-muted text-center small mb-3" style="font-size:0.75rem;">
-                  Next: <strong class="text-white">{{ next_unfinished_lesson.title }}</strong>
-                </div>
-              {% endif %}
-            {% else %}
-              {% if user.is_authenticated %}
-                <a href="{% url 'enroll_course' slug=course.slug %}" class="btn-cyber-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-3">
-                  <i class="bi bi-rocket-takeoff-fill"></i>
-                  <span>Enroll in Course (Free)</span>
-                </a>
-              {% else %}
-                <a href="{% url 'login' %}?next={% url 'course_detail' slug=course.slug %}" class="btn-cyber-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2 mb-3">
-                  <i class="bi bi-box-arrow-in-right"></i>
-                  <span>Sign In to Enroll</span>
-                </a>
-              {% endif %}
-              <div class="text-muted text-center small mb-3" style="font-size:0.72rem;">
-                Free lifetime access for Ethiopian university learners.
-              </div>
-            {% endif %}
-
-            <!-- Course Checklist Specs -->
-            <div class="pt-3 border-top border-cyber">
-              <h4 class="small fw-bold text-white text-uppercase mb-3" style="letter-spacing:0.04em;">
-                This course includes:
-              </h4>
-              <ul class="list-unstyled mb-4 small text-secondary">
-                <li class="mb-2 d-flex align-items-center gap-2">
-                  <i class="bi bi-clock-history text-cyan"></i>
-                  <span>{{ duration_display }} Hours of on-demand content</span>
-                </li>
-                <li class="mb-2 d-flex align-items-center gap-2">
-                  <i class="bi bi-file-earmark-code text-cyan"></i>
-                  <span>{{ all_lessons|length }} Interactive text & practical lessons</span>
-                </li>
-                <li class="mb-2 d-flex align-items-center gap-2">
-                  <i class="bi bi-cpu text-cyan"></i>
-                  <span>In-browser safe lab simulations</span>
-                </li>
-                <li class="mb-2 d-flex align-items-center gap-2">
-                  <i class="bi bi-patch-question text-cyan"></i>
-                  <span>Server-evaluated quizzes & scoring</span>
-                </li>
-                <li class="mb-2 d-flex align-items-center gap-2">
-                  <i class="bi bi-award text-cyan"></i>
-                  <span>Certificate badge upon completion</span>
-                </li>
-                <li class="d-flex align-items-center gap-2">
-                  <i class="bi bi-phone text-cyan"></i>
-                  <span>Access on mobile, tablet, and desktop</span>
-                </li>
-              </ul>
-
-              <!-- Share Action -->
-              <button class="btn btn-cyber-outline btn-sm w-100" type="button" onclick="copyCourseUrl()" id="shareBtn">
-                <i class="bi bi-share me-1"></i> Share Course
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% endif %}
     </div>
   </div>
+
+  <!-- Course Hero Banner (Stitch 12-col Split) -->
+  <section class="bg-surface-container border border-outline rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded font-label text-label-sm {% if course.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif course.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">
+            {{ course.get_difficulty_display }}
+          </span>
+          <span class="px-2.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">
+            {{ modules_data|length }} Modules &middot; {{ all_lessons|length }} Lessons
+          </span>
+          <span class="font-label text-label-md text-on-surface-variant tabular-nums">{{ duration_display }} Hours</span>
+        </div>
+
+        <h1 class="font-headline text-headline-lg text-on-surface mb-0">{{ course.title }}</h1>
+        <p class="font-body text-body-md text-on-surface-variant max-w-prose mb-0">
+          {{ course.short_desc|default:course.description }}
+        </p>
+      </div>
+
+      {% if is_enrolled %}
+      <div class="flex flex-col gap-2 pt-2">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface">Your Course Progress</span>
+          <span class="font-label text-label-md text-cyan-accent tabular-nums">{{ completed_lesson_ids|length }} / {{ all_lessons|length }} Lessons ({{ enrollment.progress|floatformat:0 }}%)</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-surface-container-low border border-outline overflow-hidden">
+          <div class="h-full bg-primary rounded-full" style="width: {{ enrollment.progress|floatformat:0 }}%"></div>
+        </div>
+      </div>
+      {% else %}
+      <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-outline font-body text-body-sm text-on-surface-variant">
+        <span><strong class="text-on-surface">{{ enrollment_count }}</strong> Students Enrolled</span>
+        <span>&middot;</span>
+        <span>Free Academic Access</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-outline bg-surface-container-low">
+      {% if course.category.slug == 'web-security' %}
+        <img src="{% static 'images/stitch/course-web-security.png' %}" alt="{{ course.title }}" class="w-full h-full min-h-[220px] object-cover">
+      {% elif course.category.slug == 'network-security' %}
+        <img src="{% static 'images/stitch/course-network.svg' %}" alt="{{ course.title }}" class="w-full h-full min-h-[220px] object-cover">
+      {% elif course.category.slug == 'systems-linux' %}
+        <img src="{% static 'images/stitch/course-linux.svg' %}" alt="{{ course.title }}" class="w-full h-full min-h-[220px] object-cover">
+      {% elif course.category.slug == 'defensive-ops' %}
+        <img src="{% static 'images/stitch/course-defensive.svg' %}" alt="{{ course.title }}" class="w-full h-full min-h-[220px] object-cover">
+      {% else %}
+        <img src="{% static 'images/stitch/course-foundations.svg' %}" alt="{{ course.title }}" class="w-full h-full min-h-[220px] object-cover">
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Objectives, Skills & Instructor -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-5">
+      <div class="flex flex-col gap-3">
+        <h2 class="font-headline text-headline-sm text-on-surface mb-0">What You Will Learn</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
+          {% for item in learning_objectives %}
+          <li class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-success text-title-md mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-on-surface-variant">{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="pt-4 border-t border-outline flex flex-wrap gap-2">
+        {% for skill in skills_gained %}
+        <span class="px-2.5 py-1 rounded bg-surface-container-low border border-outline font-label text-label-sm text-cyan-accent">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="lg:col-span-4 bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-4">
+      <h2 class="font-headline text-headline-sm text-on-surface mb-0">Instructor &amp; Prerequisites</h2>
+      <div class="flex items-center gap-3 pb-3 border-b border-outline">
+        <div class="w-10 h-10 rounded-full bg-secondary-container border border-secondary flex items-center justify-center font-label text-label-md text-on-secondary-container shrink-0">
+          {{ course.created_by.first_name|default:"CF"|slice:":2"|upper }}
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface">{{ course.created_by.get_full_name|default:"CyberLab Faculty" }}</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Cybersecurity Instructor</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Prerequisites</span>
+        <ul class="flex flex-col gap-1 list-none p-0 m-0">
+          {% for req in requirements %}
+          <li class="font-body text-body-sm text-on-surface-variant">&bull; {{ req }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {% if quizzes %}
+      <div class="pt-3 border-t border-outline flex flex-col gap-2">
+        <span class="font-label text-label-md text-on-surface">Course Assessments</span>
+        {% for q in quizzes %}
+        <a href="{% url 'quiz_detail' quiz_id=q.id %}" class="flex items-center justify-between p-2.5 rounded bg-surface-container-low border border-outline hover:border-primary text-decoration-none">
+          <span class="font-label text-label-sm text-on-surface truncate">{{ q.title }}</span>
+          <span class="material-symbols-outlined text-cyan-accent text-title-md shrink-0">quiz</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </section>
+
+  <!-- Expandable Curriculum -->
+  <section class="flex flex-col gap-4" id="curriculum-section">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-headline text-headline-md text-on-surface mb-0">Course Curriculum</h2>
+      <button type="button" id="toggleAllModulesBtn" onclick="toggleAllModules()" class="px-3 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-on-surface hover:border-primary cursor-pointer">
+        Expand All
+      </button>
+    </div>
+
+    {% for m in modules_data %}
+    <div class="module-accordion-item bg-surface-container {% if is_enrolled and m.progress < 100 and m.progress > 0 %}border-primary{% else %}border-outline{% endif %} border rounded-lg overflow-hidden" id="module-{{ m.module.id }}">
+      <button type="button" onclick="toggleModule('module-{{ m.module.id }}')" class="w-full px-5 py-4 bg-surface-container-low border-b border-outline flex items-center justify-between gap-4 text-left cursor-pointer border-0">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title text-title-md text-on-surface">{{ m.module.title }}</span>
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ m.completed_count }} / {{ m.lesson_count }} Lessons Completed &middot; {{ m.duration_mins }}m</span>
+        </div>
+        {% if m.progress >= 100 %}
+          <span class="px-2.5 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Completed</span>
+        {% elif m.completed_count > 0 %}
+          <span class="px-2.5 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">In Progress</span>
+        {% else %}
+          <span class="px-2.5 py-0.5 rounded bg-surface-container border border-outline text-on-surface-variant font-label text-label-sm">{{ m.lesson_count }} Lessons</span>
+        {% endif %}
+      </button>
+
+      <div id="mod-body-{{ m.module.id }}" class="{% if not forloop.first and m.completed_count == 0 %}hidden{% endif %} divide-y divide-outline">
+        {% for l in m.lessons %}
+        <div class="px-5 py-3.5 flex items-center justify-between gap-4 {% if next_unfinished_lesson and l.id == next_unfinished_lesson.id and is_enrolled %}bg-surface-container-high{% endif %}">
+          <div class="flex items-center gap-3 min-w-0">
+            {% if l.id in completed_lesson_ids %}
+              <span class="material-symbols-outlined text-success text-title-md shrink-0" aria-hidden="true">check_circle</span>
+            {% elif next_unfinished_lesson and l.id == next_unfinished_lesson.id and is_enrolled %}
+              <span class="material-symbols-outlined text-cyan-accent text-title-md shrink-0" aria-hidden="true">play_circle</span>
+            {% else %}
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            {% endif %}
+
+            {% if is_enrolled or user.is_platform_admin or user.is_staff %}
+              <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=l.id %}" class="font-body text-body-md {% if next_unfinished_lesson and l.id == next_unfinished_lesson.id %}text-cyan-accent font-medium{% else %}text-on-surface hover:text-cyan-accent{% endif %} truncate">
+                {{ l.title }}
+              </a>
+            {% else %}
+              <span class="font-body text-body-md text-on-surface-variant truncate">{{ l.title }}</span>
+            {% endif %}
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ l.get_type_display }} &middot; {{ l.duration_mins }} min</span>
+            {% if is_enrolled or user.is_platform_admin or user.is_staff %}
+              <a href="{% url 'lesson_view' course_slug=course.slug lesson_id=l.id %}" class="px-3 py-1 rounded {% if next_unfinished_lesson and l.id == next_unfinished_lesson.id %}bg-primary text-on-primary{% else %}bg-surface-container-high border border-outline text-on-surface hover:border-primary{% endif %} font-label text-label-sm">
+                {% if l.id in completed_lesson_ids %}Review{% else %}Open{% endif %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-// Expand / Collapse Accordion logic
 function toggleModule(id) {
   const item = document.getElementById(id);
-  if (item) {
-    item.classList.toggle('open');
-  }
+  if (!item) return;
+  const body = item.querySelector('[id^="mod-body-"]');
+  if (body) body.classList.toggle('hidden');
 }
 
 let allExpanded = false;
 function toggleAllModules() {
-  const items = document.querySelectorAll('.module-accordion-item');
+  const bodies = document.querySelectorAll('[id^="mod-body-"]');
   const btn = document.getElementById('toggleAllModulesBtn');
   allExpanded = !allExpanded;
-
-  items.forEach(item => {
-    if (allExpanded) {
-      item.classList.add('open');
-    } else {
-      item.classList.remove('open');
-    }
+  bodies.forEach(b => {
+    if (allExpanded) b.classList.remove('hidden');
+    else b.classList.add('hidden');
   });
-
-  if (btn) {
-    btn.innerHTML = allExpanded 
-      ? '<i class="bi bi-arrows-collapse me-1"></i> Collapse All' 
-      : '<i class="bi bi-arrows-expand me-1"></i> Expand All';
-  }
-}
-
-function copyCourseUrl() {
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    const btn = document.getElementById('shareBtn');
-    if (btn) {
-      const original = btn.innerHTML;
-      btn.innerHTML = '<i class="bi bi-check2 text-success me-1"></i> Link Copied!';
-      setTimeout(() => {
-        btn.innerHTML = original;
-      }, 2500);
-    }
-  });
+  if (btn) btn.textContent = allExpanded ? 'Collapse All' : 'Expand All';
 }
 </script>
 {% endblock %}

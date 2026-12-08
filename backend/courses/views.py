@@ -197,8 +197,18 @@ def course_detail_view(request, slug):
     all_lessons = []
     total_course_duration_mins = 0
 
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or getattr(request.user, 'role', '') == 'admin' or request.user.is_superuser)
+
     for mod in course.modules.order_by('sort_order', 'id'):
-        mod_lessons = list(mod.lessons.order_by('sort_order', 'id'))
+        if not mod.is_published and not is_staff_user:
+            continue
+        mod_lessons_qs = mod.lessons.all()
+        if not is_staff_user:
+            mod_lessons_qs = mod_lessons_qs.filter(is_published=True)
+        mod_lessons = list(mod_lessons_qs.order_by('sort_order', 'id'))
+        if not mod_lessons and not is_staff_user:
+            continue
+
         all_lessons.extend(mod_lessons)
         mod_lesson_count = len(mod_lessons)
         mod_duration_mins = sum(l.duration_mins for l in mod_lessons)
@@ -339,6 +349,11 @@ def lesson_view(request, course_slug, lesson_id):
     course = get_object_or_404(Course, slug=course_slug)
     lesson = get_object_or_404(Lesson, id=lesson_id, course=course)
 
+    # Server-side access control: unpublished lessons cannot be viewed by students
+    if not lesson.is_published and not request.user.is_staff and not getattr(request.user, 'role', '') == 'admin' and not request.user.is_superuser:
+        messages.warning(request, f'Lesson "{lesson.title}" is currently unpublished.')
+        return redirect('course_detail', slug=course.slug)
+
     # Server-side enrollment check
     enrollment = Enrollment.objects.filter(user=request.user, course=course).first()
     if not enrollment and not request.user.is_staff and not request.user.is_platform_admin:
@@ -356,8 +371,11 @@ def lesson_view(request, course_slug, lesson_id):
         defaults={'course': course}
     )
 
-    # Fetch all course lessons and modules tree
-    all_lessons = list(Lesson.objects.filter(course=course).select_related('module').order_by('module__sort_order', 'sort_order', 'id'))
+    # Fetch course lessons (students only see published lessons)
+    lessons_qs = Lesson.objects.filter(course=course).select_related('module')
+    if not request.user.is_staff and not getattr(request.user, 'role', '') == 'admin' and not request.user.is_superuser:
+        lessons_qs = lessons_qs.filter(is_published=True)
+    all_lessons = list(lessons_qs.order_by('module__sort_order', 'sort_order', 'id'))
     
     # Completed lesson IDs for this student
     completed_ids = set(
@@ -368,6 +386,8 @@ def lesson_view(request, course_slug, lesson_id):
     modules_data = []
     for mod in course.modules.order_by('sort_order', 'id'):
         mod_lessons = [l for l in all_lessons if l.module_id == mod.id]
+        if not mod_lessons and not request.user.is_staff:
+            continue
         mod_completed = sum(1 for l in mod_lessons if l.id in completed_ids)
         modules_data.append({
             'module': mod,
@@ -396,24 +416,46 @@ def lesson_view(request, course_slug, lesson_id):
     title_lower = lesson.title.lower()
     course_title_lower = course.title.lower()
 
-    if 'sql' in title_lower or 'sql' in course_title_lower:
-        learning_objectives = [
-            "Analyze how dynamic query concatenation creates injection vulnerabilities.",
-            "Understand in-band, error-based, and blind SQL injection payloads.",
-            "Implement parameterized database queries using Django ORM.",
-            "Review database permission hardening and least-privilege principles.",
-        ]
+    learning_objectives = lesson.objectives_list if lesson.objectives_list else None
+    checkpoint = None
+    code_example = None
+
+    # Check if attached quiz has questions for dynamic checkpoint
+    if lesson.attached_quiz and lesson.attached_quiz.questions.exists():
+        q = lesson.attached_quiz.questions.first()
+        opts = list(q.options.all().order_by('sort_order', 'id'))
+        letters = ['A', 'B', 'C', 'D']
         checkpoint = {
-            'question': "What is the primary technical cause of SQL Injection vulnerabilities?",
+            'question': q.question,
             'options': [
-                {"id": "A", "text": "Using HTTP GET requests instead of HTTP POST"},
-                {"id": "B", "text": "Direct concatenation of untrusted user input into raw SQL queries"},
-                {"id": "C", "text": "Failing to enable SSL/TLS on database connections"},
-                {"id": "D", "text": "Storing database passwords in plain text"},
+                {"id": letters[i] if i < len(letters) else str(i + 1), "text": opt.option_text}
+                for i, opt in enumerate(opts)
             ],
-            'correct_id': "B",
-            'explanation': "SQL Injection occurs when user input is concatenated directly into SQL command strings, causing the SQL interpreter to parse input as executable SQL commands."
+            'correct_id': next((letters[i] for i, opt in enumerate(opts) if opt.is_correct), "A"),
+            'explanation': q.explanation or "Well done! Review the key concepts and summary above."
         }
+
+    # Topic-specific fallbacks for checkpoints, objectives, and code examples
+    if 'sql' in title_lower or 'sql' in course_title_lower:
+        if not learning_objectives:
+            learning_objectives = [
+                "Analyze how dynamic query concatenation creates injection vulnerabilities.",
+                "Understand in-band, error-based, and blind SQL injection payloads.",
+                "Implement parameterized database queries using Django ORM.",
+                "Review database permission hardening and least-privilege principles.",
+            ]
+        if not checkpoint:
+            checkpoint = {
+                'question': "What is the primary technical cause of SQL Injection vulnerabilities?",
+                'options': [
+                    {"id": "A", "text": "Using HTTP GET requests instead of HTTP POST"},
+                    {"id": "B", "text": "Direct concatenation of untrusted user input into raw SQL queries"},
+                    {"id": "C", "text": "Failing to enable SSL/TLS on database connections"},
+                    {"id": "D", "text": "Storing database passwords in plain text"},
+                ],
+                'correct_id': "B",
+                'explanation': "SQL Injection occurs when user input is concatenated directly into SQL command strings, causing the SQL interpreter to parse input as executable SQL commands."
+            }
         code_example = {
             'title': "SQL Query Defense Demonstration",
             'language': "Python / Django",
@@ -423,22 +465,24 @@ def lesson_view(request, course_slug, lesson_id):
             'solution': "# Defense Rule:\nNever concatenate unvalidated strings into SQL queries. Always use ORM filters or parameterized query placeholders (%s or ?)."
         }
     elif 'xss' in title_lower or 'cross-site' in course_title_lower:
-        learning_objectives = [
-            "Distinguish between Reflected, Stored, and DOM-based Cross-Site Scripting.",
-            "Inspect how attackers hijack sessions through cookie theft and DOM access.",
-            "Apply contextual HTML output encoding and Content Security Policy (CSP).",
-        ]
-        checkpoint = {
-            'question': "Which cookie flag prevents client-side JavaScript from reading sensitive session cookies?",
-            'options': [
-                {"id": "A", "text": "Secure"},
-                {"id": "B", "text": "HttpOnly"},
-                {"id": "C", "text": "SameSite=Lax"},
-                {"id": "D", "text": "Expires"},
-            ],
-            'correct_id': "B",
-            'explanation': "The HttpOnly flag blocks client-side scripts from accessing cookies via document.cookie, substantially mitigating session hijacking via XSS."
-        }
+        if not learning_objectives:
+            learning_objectives = [
+                "Distinguish between Reflected, Stored, and DOM-based Cross-Site Scripting.",
+                "Inspect how attackers hijack sessions through cookie theft and DOM access.",
+                "Apply contextual HTML output encoding and Content Security Policy (CSP).",
+            ]
+        if not checkpoint:
+            checkpoint = {
+                'question': "Which cookie flag prevents client-side JavaScript from reading sensitive session cookies?",
+                'options': [
+                    {"id": "A", "text": "Secure"},
+                    {"id": "B", "text": "HttpOnly"},
+                    {"id": "C", "text": "SameSite=Lax"},
+                    {"id": "D", "text": "Expires"},
+                ],
+                'correct_id': "B",
+                'explanation': "The HttpOnly flag blocks client-side scripts from accessing cookies via document.cookie, substantially mitigating session hijacking via XSS."
+            }
         code_example = {
             'title': "Contextual Output Encoding & Cookie Protection",
             'language': "HTML / Python",
@@ -448,22 +492,24 @@ def lesson_view(request, course_slug, lesson_id):
             'solution': "# Defense Rule:\nNever mark untrusted user input as |safe in templates. Enable HTTPOnly on session cookies and configure Content-Security-Policy headers."
         }
     elif 'threat' in title_lower or 'landscape' in title_lower:
-        learning_objectives = [
-            "Classify cyber adversaries: Script Kiddies, Hacktivists, Cybercriminals, and APTs.",
-            "Understand common attack vectors: Phishing, Credential Stuffing, and Zero-days.",
-            "Analyze defensive countermeasures and incident detection posture.",
-        ]
-        checkpoint = {
-            'question': "What distinguishes an Advanced Persistent Threat (APT) from opportunistic attackers?",
-            'options': [
-                {"id": "A", "text": "APTs only use automated port scanning tools"},
-                {"id": "B", "text": "APTs are state-sponsored or well-resourced, targeting specific entities over long periods"},
-                {"id": "C", "text": "APTs only target personal home computers"},
-                {"id": "D", "text": "APTs immediately announce their presence with ransomware notes"},
-            ],
-            'correct_id': "B",
-            'explanation': "APTs have significant financial and technical resources, conducting prolonged, stealthy cyber espionage or sabotage campaigns against specific critical targets."
-        }
+        if not learning_objectives:
+            learning_objectives = [
+                "Classify cyber adversaries: Script Kiddies, Hacktivists, Cybercriminals, and APTs.",
+                "Understand common attack vectors: Phishing, Credential Stuffing, and Zero-days.",
+                "Analyze defensive countermeasures and incident detection posture.",
+            ]
+        if not checkpoint:
+            checkpoint = {
+                'question': "What distinguishes an Advanced Persistent Threat (APT) from opportunistic attackers?",
+                'options': [
+                    {"id": "A", "text": "APTs only use automated port scanning tools"},
+                    {"id": "B", "text": "APTs are state-sponsored or well-resourced, targeting specific entities over long periods"},
+                    {"id": "C", "text": "APTs only target personal home computers"},
+                    {"id": "D", "text": "APTs immediately announce their presence with ransomware notes"},
+                ],
+                'correct_id': "B",
+                'explanation': "APTs have significant financial and technical resources, conducting prolonged, stealthy cyber espionage or sabotage campaigns against specific critical targets."
+            }
         code_example = {
             'title': "Threat Detection Log Parsing",
             'language': "Bash / Python",
@@ -473,22 +519,24 @@ def lesson_view(request, course_slug, lesson_id):
             'solution': "# Defense Rule:\nDeploy automated account lockout policies and rate-limiting to neutralize automated brute-force attempts."
         }
     else:  # Defining Cybersecurity / Foundations
-        learning_objectives = [
-            "Master the CIA Triad: Confidentiality, Integrity, and Availability.",
-            "Understand defense-in-depth security architecture.",
-            "Examine physical, administrative, and technical security controls.",
-        ]
-        checkpoint = {
-            'question': "Which component of the CIA Triad is directly violated when an attacker alters financial transaction records?",
-            'options': [
-                {"id": "A", "text": "Confidentiality"},
-                {"id": "B", "text": "Integrity"},
-                {"id": "C", "text": "Availability"},
-                {"id": "D", "text": "Authenticity"},
-            ],
-            'correct_id': "B",
-            'explanation': "Integrity guarantees that information is accurate, authentic, and protected against unauthorized modification or deletion."
-        }
+        if not learning_objectives:
+            learning_objectives = [
+                "Master the CIA Triad: Confidentiality, Integrity, and Availability.",
+                "Understand defense-in-depth security architecture.",
+                "Examine physical, administrative, and technical security controls.",
+            ]
+        if not checkpoint:
+            checkpoint = {
+                'question': "Which component of the CIA Triad is directly violated when an attacker alters financial transaction records?",
+                'options': [
+                    {"id": "A", "text": "Confidentiality"},
+                    {"id": "B", "text": "Integrity"},
+                    {"id": "C", "text": "Availability"},
+                    {"id": "D", "text": "Authenticity"},
+                ],
+                'correct_id': "B",
+                'explanation': "Integrity guarantees that information is accurate, authentic, and protected against unauthorized modification or deletion."
+            }
         code_example = {
             'title': "Cryptographic Integrity Verification",
             'language': "Python / hashlib",
@@ -504,6 +552,17 @@ def lesson_view(request, course_slug, lesson_id):
         {"title": "NIST Cybersecurity Framework", "url": "https://www.nist.gov/cyberframework", "icon": "bi-journal-bookmark"},
         {"title": "CyberLab Practical Lab Reference", "url": "/labs/", "icon": "bi-cpu"},
     ]
+
+    # Attached Activities & Assessments
+    attached_quiz = lesson.attached_quiz
+    quiz_attempt = None
+    if attached_quiz and request.user.is_authenticated:
+        quiz_attempt = attached_quiz.attempts.filter(user=request.user).order_by('-started_at').first()
+
+    attached_lab = lesson.attached_lab
+    lab_progress = None
+    if attached_lab and request.user.is_authenticated:
+        lab_progress = attached_lab.user_progress.filter(user=request.user).first()
 
     context = {
         'course': course,
@@ -524,6 +583,10 @@ def lesson_view(request, course_slug, lesson_id):
         'checkpoint': checkpoint,
         'code_example': code_example,
         'resources': resources,
+        'attached_quiz': attached_quiz,
+        'quiz_attempt': quiz_attempt,
+        'attached_lab': attached_lab,
+        'lab_progress': lab_progress,
     }
 
     return render(request, 'courses/lesson.html', context)

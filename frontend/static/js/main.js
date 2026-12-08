@@ -323,6 +323,41 @@ function initMatrixRain(canvasId) {
   });
 }
 
+function toggleNavSearch() {
+  const popover = document.getElementById('navSearchPopover');
+  const input = document.getElementById('navSearchInput');
+  if (!popover) return;
+  const isHidden = popover.classList.contains('hidden');
+  popover.classList.toggle('hidden');
+  if (isHidden && input) {
+    setTimeout(() => input.focus(), 50);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const wrapper = document.getElementById('navSearchWrapper');
+  const popover = document.getElementById('navSearchPopover');
+  if (wrapper && popover && !wrapper.contains(e.target)) {
+    popover.classList.add('hidden');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName))) {
+    const popover = document.getElementById('navSearchPopover');
+    const input = document.getElementById('navSearchInput');
+    if (popover && input) {
+      e.preventDefault();
+      popover.classList.remove('hidden');
+      input.focus();
+      input.select();
+    }
+  } else if (e.key === 'Escape') {
+    const popover = document.getElementById('navSearchPopover');
+    if (popover) popover.classList.add('hidden');
+  }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   CyberLab.init();
   initMatrixRain('matrix-canvas');

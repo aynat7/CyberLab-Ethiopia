@@ -4,338 +4,211 @@
 {% block title %}Explore Cybersecurity Courses{% endblock %}
 
 {% block content %}
-<div class="py-5">
-  <div class="container" style="max-width: 1240px;">
-    <!-- 1. Catalog Hero Header -->
-    <div class="catalog-hero mb-4 animate-fade-in-up">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-          <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="badge-cyber badge-intermediate">
-              <i class="bi bi-mortarboard-fill me-1"></i> Academic Curriculum
-            </span>
-            <span class="badge-cyber badge-beginner">
-              <i class="bi bi-shield-check me-1"></i> University-Aligned
-            </span>
-          </div>
-          <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
-            Explore Cybersecurity Courses
-          </h1>
-          <p class="text-secondary small mb-0" style="max-width: 650px; line-height: 1.6;">
-            Discover university-aligned, hands-on cybersecurity courses designed for Ethiopian students and IT professionals. Build foundational defense knowledge, exploit web vulnerabilities in safe labs, and advance into defensive operations.
-          </p>
-        </div>
-        <div class="col-lg-4 text-lg-end">
-          <div class="d-inline-flex flex-column align-items-lg-end">
-            <div class="h3 fw-bold text-cyan font-mono mb-0" id="courseCountDisplay">{{ total_matching_count }}</div>
-            <div class="text-muted small">Available Courses in Catalog</div>
-          </div>
-        </div>
-      </div>
+<div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-outline">
+    <div class="flex flex-col gap-1.5">
+      <h1 class="font-headline text-headline-lg text-on-surface mb-0">Explore Cybersecurity Courses</h1>
+      <p class="font-body text-body-md text-on-surface-variant mb-0 max-w-2xl">
+        Discover structured courses and develop practical cybersecurity skills from fundamentals to advanced defense.
+      </p>
     </div>
-
-    <!-- 2. Recommended For Logged-in Students (If not filtering) -->
-    {% if user.is_authenticated and recommended_courses and not has_active_filters %}
-    <div class="mb-5 animate-fade-in-up">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="d-flex align-items-center gap-2">
-          <span class="rounded-circle d-flex align-items-center justify-content-center bg-info text-dark" style="width:24px;height:24px;font-size:0.75rem;">
-            <i class="bi bi-stars"></i>
-          </span>
-          <h2 class="h5 fw-bold text-white mb-0">Recommended for Your Track</h2>
-        </div>
-        <span class="text-muted small">Based on your enrollment progress</span>
-      </div>
-
-      <div class="row g-3">
-        {% for rc in recommended_courses %}
-        <div class="col-md-4">
-          <div class="course-card-premium h-100 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge-cyber badge-{{ rc.difficulty }}" style="font-size:0.65rem;">{{ rc.get_difficulty_display }}</span>
-              <span class="text-muted" style="font-size:0.72rem;"><i class="bi bi-clock me-1"></i>{{ rc.duration_hours|default:"3" }}h</span>
-            </div>
-            <h3 class="h6 fw-bold mb-1">
-              <a href="{% url 'course_detail' slug=rc.slug %}" class="text-white text-decoration-none hover-cyan">
-                {{ rc.title }}
-              </a>
-            </h3>
-            <p class="text-secondary small mb-3 flex-grow-1" style="font-size:0.75rem;">
-              {{ rc.short_desc|default:rc.description|truncatewords:14 }}
-            </p>
-            <a href="{% url 'course_detail' slug=rc.slug %}" class="btn-cyber-primary btn-sm w-100 text-center py-1" style="font-size:0.75rem;">
-              Enroll Now <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
+    <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-container border border-outline shrink-0">
+      <span class="material-symbols-outlined text-cyan-accent text-title-md" aria-hidden="true">school</span>
+      <span class="font-label text-label-md text-on-surface tabular-nums" id="courseCountDisplay">{{ total_matching_count }} Courses Available</span>
     </div>
-    {% endif %}
+  </div>
 
-    <!-- 3. Combined Filter Controls Bar -->
-    <div class="card-cyber p-3 mb-4">
-      <form method="GET" action="{% url 'course_list' %}" id="catalogFilterForm" class="row g-2 align-items-center">
-        <!-- Live Search Input -->
-        <div class="col-lg-4 col-md-6">
-          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-surface border-cyber text-muted">
-              <i class="bi bi-search"></i>
+  <!-- Recommended For Logged-in Students -->
+  {% if user.is_authenticated and recommended_courses and not has_active_filters %}
+  <section class="flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-headline text-headline-sm text-on-surface mb-0 flex items-center gap-2">
+        <span class="material-symbols-outlined text-cyan-accent text-title-lg" aria-hidden="true">auto_awesome</span>
+        Recommended for Your Track
+      </h2>
+      <span class="font-body text-body-sm text-on-surface-variant">Based on your enrollment progress</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% for rc in recommended_courses %}
+      <article class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-3 hover:border-primary transition-colors duration-state-change">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded font-label text-label-sm {% if rc.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif rc.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">
+              {{ rc.get_difficulty_display }}
             </span>
-            <input type="text" name="q" id="catalogSearchInput" value="{{ search_query }}" class="form-control bg-surface border-cyber text-white font-mono" placeholder="Live search courses, topics..." autocomplete="off">
-            {% if search_query %}
-            <button class="btn btn-outline-secondary border-cyber text-muted" type="button" onclick="clearSearch()" title="Clear search">
-              <i class="bi bi-x-lg"></i>
-            </button>
-            {% endif %}
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ rc.duration_hours|default:"3.0" }}h</span>
           </div>
+          <h3 class="font-title text-title-md text-on-surface mb-0">
+            <a href="{% url 'course_detail' slug=rc.slug %}" class="text-on-surface hover:text-cyan-accent">{{ rc.title }}</a>
+          </h3>
+          <p class="font-body text-body-sm text-on-surface-variant mb-0">{{ rc.short_desc|default:rc.description|truncatewords:14 }}</p>
         </div>
-
-        <!-- Category Dropdown -->
-        <div class="col-6 col-lg-2 col-md-3">
-          <select name="category" id="categorySelect" class="form-select form-select-sm bg-surface border-cyber text-white" onchange="this.form.submit()">
-            <option value="">All Categories</option>
-            {% for cat in categories %}
-              <option value="{{ cat.slug }}" {% if selected_category == cat.slug or selected_category == cat.name %}selected{% endif %}>
-                {{ cat.name }} ({{ cat.total_courses }})
-              </option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <!-- Difficulty Dropdown -->
-        <div class="col-6 col-lg-2 col-md-3">
-          <select name="difficulty" id="difficultySelect" class="form-select form-select-sm bg-surface border-cyber text-white" onchange="this.form.submit()">
-            <option value="">All Difficulties</option>
-            <option value="beginner" {% if selected_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
-            <option value="intermediate" {% if selected_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
-            <option value="advanced" {% if selected_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
-          </select>
-        </div>
-
-        <!-- Duration Dropdown -->
-        <div class="col-6 col-lg-2 col-md-6">
-          <select name="duration" id="durationSelect" class="form-select form-select-sm bg-surface border-cyber text-white" onchange="this.form.submit()">
-            <option value="">All Durations</option>
-            <option value="short" {% if selected_duration == 'short' %}selected{% endif %}>Short (&lt; 3 Hours)</option>
-            <option value="medium" {% if selected_duration == 'medium' %}selected{% endif %}>Medium (3 - 5 Hours)</option>
-            <option value="long" {% if selected_duration == 'long' %}selected{% endif %}>In-Depth (5+ Hours)</option>
-          </select>
-        </div>
-
-        <!-- Sorting Dropdown -->
-        <div class="col-6 col-lg-2 col-md-6">
-          <select name="sort" id="sortSelect" class="form-select form-select-sm bg-surface border-cyber text-white" onchange="this.form.submit()">
-            <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>Most Popular</option>
-            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Added</option>
-            <option value="difficulty" {% if selected_sort == 'difficulty' %}selected{% endif %}>By Difficulty</option>
-            <option value="duration_asc" {% if selected_sort == 'duration_asc' %}selected{% endif %}>Shortest First</option>
-            <option value="duration_desc" {% if selected_sort == 'duration_desc' %}selected{% endif %}>Longest First</option>
-          </select>
-        </div>
-      </form>
-
-      <!-- Active Filter Chips & Clear Action -->
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 mt-2 border-top border-cyber">
-        <!-- Quick Horizontal Category Pills -->
-        <div class="d-flex align-items-center gap-1 overflow-x-auto py-1" style="max-width: 85%;">
-          <a href="?{% if selected_difficulty %}difficulty={{ selected_difficulty }}&{% endif %}{% if selected_duration %}duration={{ selected_duration }}&{% endif %}{% if selected_sort %}sort={{ selected_sort }}&{% endif %}{% if search_query %}q={{ search_query }}{% endif %}" class="category-chip {% if not selected_category %}active{% endif %}">
-            <i class="bi bi-grid-fill"></i> All Tracks
-          </a>
-          {% for cat in categories %}
-          <a href="?category={{ cat.slug }}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}{% if selected_duration %}&duration={{ selected_duration }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="category-chip {% if selected_category == cat.slug or selected_category == cat.name %}active{% endif %}">
-            <i class="bi {{ cat.icon|default:'bi-shield-check' }}"></i> {{ cat.name }}
-          </a>
-          {% endfor %}
-        </div>
-
-        {% if has_active_filters %}
-        <a href="{% url 'course_list' %}" class="btn btn-sm btn-cyber-danger py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size:0.75rem;">
-          <i class="bi bi-arrow-counterclockwise"></i> Clear All
+        <a href="{% url 'course_detail' slug=rc.slug %}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+          <span>Enroll Now</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
         </a>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- 4. Course Cards Grid (Desktop 3-col, Tablet 2-col, Mobile 1-col) -->
-    <div class="row g-4" id="coursesGridContainer">
-      {% for course in courses %}
-      <div class="col-12 col-md-6 col-lg-4 course-grid-item" data-title="{{ course.title|lower }}" data-desc="{{ course.description|lower }}" data-cat="{{ course.category.name|lower }}" data-diff="{{ course.difficulty }}">
-        <div class="course-card-premium">
-          <!-- Thumbnail Header Illustration -->
-          <div class="course-card-thumbnail">
-            <div>
-              <span class="badge-cyber badge-{{ course.difficulty }} mb-1" style="font-size:0.68rem;">
-                {{ course.get_difficulty_display }}
-              </span>
-              <div class="text-white small fw-bold text-truncate" style="max-width: 200px;">
-                <i class="bi {{ course.category.icon|default:'bi-shield-lock' }} text-cyan me-1"></i>
-                {{ course.category.name|default:"Foundations" }}
-              </div>
-            </div>
-            <i class="bi {{ course.category.icon|default:'bi-shield-shaded' }} watermark-icon"></i>
-            <span class="text-muted small font-mono" style="font-size:0.75rem;">
-              <i class="bi bi-clock me-1"></i>{{ course.duration_hours|default:"3.0" }}h
-            </span>
-          </div>
-
-          <!-- Body Content -->
-          <div class="p-4 d-flex flex-column flex-grow-1 justify-content-between">
-            <div>
-              <h3 class="h5 fw-bold mb-2">
-                <a href="{% url 'course_detail' slug=course.slug %}" class="text-white text-decoration-none hover-cyan">
-                  {{ course.title }}
-                </a>
-              </h3>
-              <p class="text-secondary small mb-3" style="line-height:1.5; font-size:0.8125rem;">
-                {{ course.short_desc|default:course.description|truncatewords:20 }}
-              </p>
-
-              <!-- Faculty / Instructor attribution -->
-              <div class="d-flex align-items-center gap-2 mb-3 text-muted" style="font-size:0.72rem;">
-                <i class="bi bi-person-badge text-cyan"></i>
-                <span>{{ course.created_by.first_name|default:"CyberLab Faculty" }} • Addis Ababa Hub</span>
-              </div>
-            </div>
-
-            <!-- Footer: Lessons & Enrollment Status -->
-            <div class="pt-3 border-top border-cyber">
-              <!-- Enrolled Student Progress Bar -->
-              {% if course.is_enrolled %}
-                <div class="mb-2">
-                  <div class="d-flex justify-content-between align-items-center small mb-1">
-                    <span class="text-success" style="font-size:0.72rem;">
-                      <i class="bi bi-check2-circle me-1"></i> Enrolled
-                    </span>
-                    <span class="text-cyan font-mono fw-bold" style="font-size:0.72rem;">{{ course.progress_percent }}%</span>
-                  </div>
-                  <div class="progress" style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;">
-                    <div class="progress-bar {% if course.is_completed %}bg-success{% else %}bg-info{% endif %}" style="width:{{ course.progress_percent }}%;border-radius:99px;"></div>
-                  </div>
-                </div>
-              {% endif %}
-
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="small text-muted" style="font-size:0.75rem;">
-                  <i class="bi bi-journal-code text-cyan me-1"></i>{{ course.lesson_count }} Lessons
-                </span>
-
-                {% if course.is_enrolled %}
-                  <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-primary btn-sm py-1 px-3" style="font-size:0.78rem;">
-                    {% if course.is_completed %}Review Course{% else %}Resume Course →{% endif %}
-                  </a>
-                {% else %}
-                  <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-outline btn-sm py-1 px-3" style="font-size:0.78rem;">
-                    View Course
-                  </a>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {% empty %}
-      <!-- 5. Empty State with Clear Action -->
-      <div class="col-12 text-center py-5">
-        <div class="p-5 card-cyber mx-auto text-center" style="max-width: 540px;">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center bg-surface border-cyber text-cyan mb-3" style="width:64px;height:64px;font-size:1.8rem;">
-            <i class="bi bi-search"></i>
-          </div>
-          <h4 class="h5 fw-bold text-white mb-2">No courses match your criteria</h4>
-          <p class="text-secondary small mb-4">
-            We couldn't find any courses matching your combined search and category filters. Try broadening your keywords or resetting your filter options.
-          </p>
-          <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm px-4">
-            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset All Filters
-          </a>
-        </div>
-      </div>
+      </article>
       {% endfor %}
     </div>
+  </section>
+  {% endif %}
 
-    <!-- 6. Server Pagination Bar -->
-    {% if page_obj.paginator.num_pages > 1 %}
-    <nav class="d-flex justify-content-between align-items-center mt-5 flex-wrap gap-3">
-      <div class="text-muted small">
-        Showing Page <strong>{{ page_obj.number }}</strong> of <strong>{{ page_obj.paginator.num_pages }}</strong>
+  <!-- Search & Filter Bar -->
+  <section aria-label="Course Filters" class="bg-surface-container border border-outline rounded-lg p-4">
+    <form method="GET" action="{% url 'course_list' %}" id="catalogFilterForm" class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="relative flex-1">
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-title-md pointer-events-none">search</span>
+        <input type="search" name="q" id="catalogSearchInput" value="{{ search_query }}" placeholder="Search courses by title, OWASP topic, or tool..." autocomplete="off" class="w-full rounded bg-surface-container-low border border-outline pl-10 pr-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
       </div>
 
-      <ul class="pagination pagination-sm m-0">
-        {% if page_obj.has_previous %}
-        <li class="page-item">
-          <a class="page-link bg-surface border-cyber text-white" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
-            <i class="bi bi-chevron-left"></i> Previous
-          </a>
-        </li>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select name="category" id="categorySelect" aria-label="Category" onchange="this.form.submit()" class="rounded bg-surface-container-low border border-outline px-3 py-2 font-label text-label-md text-on-surface focus:border-primary focus:outline-none">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug or selected_category == cat.name %}selected{% endif %}>
+              {{ cat.name }} ({{ cat.total_courses }})
+            </option>
+          {% endfor %}
+        </select>
+
+        <select name="difficulty" id="difficultySelect" aria-label="Difficulty" onchange="this.form.submit()" class="rounded bg-surface-container-low border border-outline px-3 py-2 font-label text-label-md text-on-surface focus:border-primary focus:outline-none">
+          <option value="">All Levels</option>
+          <option value="beginner" {% if selected_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+          <option value="intermediate" {% if selected_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+          <option value="advanced" {% if selected_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+        </select>
+
+        <select name="duration" id="durationSelect" aria-label="Duration" onchange="this.form.submit()" class="rounded bg-surface-container-low border border-outline px-3 py-2 font-label text-label-md text-on-surface focus:border-primary focus:outline-none">
+          <option value="">All Durations</option>
+          <option value="short" {% if selected_duration == 'short' %}selected{% endif %}>Short (&lt; 3h)</option>
+          <option value="medium" {% if selected_duration == 'medium' %}selected{% endif %}>Medium (3–5h)</option>
+          <option value="long" {% if selected_duration == 'long' %}selected{% endif %}>Extended (&gt; 5h)</option>
+        </select>
+
+        <select name="sort" id="sortSelect" aria-label="Sort by" onchange="this.form.submit()" class="rounded bg-surface-container-low border border-outline px-3 py-2 font-label text-label-md text-on-surface focus:border-primary focus:outline-none">
+          <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>Most Popular</option>
+          <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+          <option value="duration_asc" {% if selected_sort == 'duration_asc' %}selected{% endif %}>Duration: Shortest</option>
+          <option value="difficulty" {% if selected_sort == 'difficulty' %}selected{% endif %}>Difficulty</option>
+        </select>
+
+        {% if has_active_filters %}
+        <a href="{% url 'course_list' %}" class="px-3 py-2 rounded bg-surface-container-high border border-outline font-label text-label-md text-on-surface-variant hover:text-on-surface">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Course Grid -->
+  <section aria-label="Course Catalog" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+    {% for course in courses %}
+    <article class="course-grid-item bg-surface-container border border-outline rounded-lg overflow-hidden flex flex-col justify-between hover:border-primary transition-colors duration-state-change"
+             data-title="{{ course.title|lower }}"
+             data-desc="{{ course.short_desc|default:course.description|lower }}"
+             data-cat="{{ course.category.name|default:'general'|lower }}"
+             data-diff="{{ course.difficulty }}">
+      <div>
+        {% if course.category.slug == 'web-security' %}
+          <img src="{% static 'images/stitch/course-web-security.png' %}" alt="{{ course.title }}" class="w-full h-40 object-cover border-b border-outline">
+        {% elif course.category.slug == 'network-security' %}
+          <img src="{% static 'images/stitch/course-network.svg' %}" alt="{{ course.title }}" class="w-full h-40 object-cover border-b border-outline">
+        {% elif course.category.slug == 'systems-linux' %}
+          <img src="{% static 'images/stitch/course-linux.svg' %}" alt="{{ course.title }}" class="w-full h-40 object-cover border-b border-outline">
+        {% elif course.category.slug == 'defensive-ops' %}
+          <img src="{% static 'images/stitch/course-defensive.svg' %}" alt="{{ course.title }}" class="w-full h-40 object-cover border-b border-outline">
         {% else %}
-        <li class="page-item disabled">
-          <span class="page-link bg-surface border-cyber text-muted">
-            <i class="bi bi-chevron-left"></i> Previous
-          </span>
-        </li>
+          <img src="{% static 'images/stitch/course-foundations.svg' %}" alt="{{ course.title }}" class="w-full h-40 object-cover border-b border-outline">
         {% endif %}
 
-        {% for p in page_obj.paginator.page_range %}
-          {% if p == page_obj.number %}
-          <li class="page-item active">
-            <span class="page-link bg-info border-info text-dark fw-bold">{{ p }}</span>
-          </li>
-          {% elif p > page_obj.number|add:"-3" and p < page_obj.number|add:"3" %}
-          <li class="page-item">
-            <a class="page-link bg-surface border-cyber text-white" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ p }}">{{ p }}</a>
-          </li>
-          {% endif %}
-        {% endfor %}
+        <div class="p-5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded font-label text-label-sm {% if course.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif course.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">
+              {{ course.get_difficulty_display }}
+            </span>
 
-        {% if page_obj.has_next %}
-        <li class="page-item">
-          <a class="page-link bg-surface border-cyber text-white" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
-            Next <i class="bi bi-chevron-right"></i>
-          </a>
-        </li>
+            {% if course.is_completed %}
+              <span class="px-2.5 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Completed</span>
+            {% elif course.is_enrolled %}
+              <span class="px-2.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums">Enrolled &middot; {{ course.progress_percent|floatformat:0 }}%</span>
+            {% else %}
+              <span class="font-label text-label-sm text-on-surface-variant">{{ course.category.name|default:"Cybersecurity" }}</span>
+            {% endif %}
+          </div>
+
+          <h2 class="font-title text-title-md text-on-surface mb-0">
+            <a href="{% url 'course_detail' slug=course.slug %}" class="text-on-surface hover:text-cyan-accent">{{ course.title }}</a>
+          </h2>
+          <p class="font-body text-body-sm text-on-surface-variant mb-0">{{ course.short_desc|default:course.description|truncatewords:18 }}</p>
+        </div>
+      </div>
+
+      <footer class="px-5 py-4 border-t border-outline flex items-center justify-between gap-3">
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface">{{ course.created_by.get_full_name|default:"CyberLab Faculty" }}</span>
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ course.module_count }} Modules &middot; {{ course.lesson_count }} Lessons &middot; {{ course.duration_hours|default:"3" }}h</span>
+        </div>
+        {% if course.is_completed %}
+          <a href="{% url 'course_detail' slug=course.slug %}" class="shrink-0 px-3.5 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:border-primary">Review</a>
+        {% elif course.is_enrolled %}
+          <a href="{% url 'course_detail' slug=course.slug %}" class="shrink-0 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover">Continue</a>
         {% else %}
-        <li class="page-item disabled">
-          <span class="page-link bg-surface border-cyber text-muted">
-            Next <i class="bi bi-chevron-right"></i>
-          </span>
-        </li>
+          <a href="{% url 'course_detail' slug=course.slug %}" class="shrink-0 px-3.5 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:border-primary">View Course</a>
         {% endif %}
-      </ul>
-    </nav>
-    {% endif %}
-  </div>
+      </footer>
+    </article>
+    {% empty %}
+    <div class="col-span-full bg-surface-container border border-outline rounded-lg p-10 text-center">
+      <p class="font-body text-body-md text-on-surface-variant mb-3">No courses matched your current filter criteria.</p>
+      <a href="{% url 'course_list' %}" class="inline-flex items-center px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Reset Filters</a>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Server Pagination Bar -->
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="flex justify-between items-center pt-4 border-t border-outline flex-wrap gap-3" aria-label="Course Pagination">
+    <div class="font-body text-body-sm text-on-surface-variant">
+      Page <strong class="text-on-surface">{{ page_obj.number }}</strong> of <strong class="text-on-surface">{{ page_obj.paginator.num_pages }}</strong>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      {% if page_obj.has_previous %}
+      <a class="px-3 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-on-surface hover:border-primary" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+      {% endif %}
+
+      {% for p in page_obj.paginator.page_range %}
+        {% if p == page_obj.number %}
+        <span class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">{{ p }}</span>
+        {% elif p > page_obj.number|add:"-3" and p < page_obj.number|add:"3" %}
+        <a class="px-3 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-on-surface-variant hover:text-on-surface hover:border-primary" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ p }}">{{ p }}</a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <a class="px-3 py-1.5 rounded bg-surface-container border border-outline font-label text-label-md text-on-surface hover:border-primary" href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-function clearSearch() {
-  const input = document.getElementById('catalogSearchInput');
-  if (input) {
-    input.value = '';
-    document.getElementById('catalogFilterForm').submit();
-  }
-}
-
-// Client-Side Live Filter while typing
 const catalogSearchInput = document.getElementById('catalogSearchInput');
 const courseGridItems = document.querySelectorAll('.course-grid-item');
 const courseCountDisplay = document.getElementById('courseCountDisplay');
 
 if (catalogSearchInput && courseGridItems.length > 0) {
-  let typingTimer;
   catalogSearchInput.addEventListener('input', function() {
-    clearTimeout(typingTimer);
     const query = this.value.trim().toLowerCase();
-
-    // Instant client filter
     let visibleCount = 0;
     courseGridItems.forEach(item => {
       const title = item.getAttribute('data-title') || '';
       const desc = item.getAttribute('data-desc') || '';
       const cat = item.getAttribute('data-cat') || '';
       const diff = item.getAttribute('data-diff') || '';
-
       if (!query || title.includes(query) || desc.includes(query) || cat.includes(query) || diff.includes(query)) {
         item.style.display = '';
         visibleCount++;
@@ -343,9 +216,8 @@ if (catalogSearchInput && courseGridItems.length > 0) {
         item.style.display = 'none';
       }
     });
-
     if (courseCountDisplay) {
-      courseCountDisplay.textContent = visibleCount;
+      courseCountDisplay.textContent = visibleCount + ' Courses Available';
     }
   });
 }

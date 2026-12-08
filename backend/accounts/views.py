@@ -1,6 +1,5 @@
-import os
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login as auth_login, logout as auth_logout, update_session_auth_hash
+from django.contrib.auth import login as auth_login, logout as auth_logout, update_session_auth_hash, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Sum
@@ -9,6 +8,8 @@ from progress.models import Enrollment, LessonProgress
 from labs.models import LabProgress
 from quizzes.models import QuizAttempt
 from courses.models import Lesson
+
+User = get_user_model()
 
 
 def get_user_achievements(user):

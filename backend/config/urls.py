@@ -35,6 +35,17 @@ from progress.admin_portal_views import (
     admin_toggle_feedback_read,
     admin_delete_feedback,
 )
+from courses.lesson_admin_views import (
+    admin_course_curriculum_view,
+    admin_create_module_view,
+    admin_edit_module_view,
+    admin_delete_module_view,
+    admin_reorder_module_view,
+    admin_lesson_editor_view,
+    admin_delete_lesson_view,
+    admin_toggle_lesson_publish_view,
+    admin_reorder_lesson_view,
+)
 
 admin.site.site_header = "CyberLab Ethiopia Administration"
 admin.site.site_title = "CyberLab Admin Portal"
@@ -82,6 +93,16 @@ urlpatterns = [
     path('admin-portal/courses/create/', admin_create_course, name='admin_create_course'),
     path('admin-portal/courses/<int:course_id>/toggle-publish/', admin_toggle_course_publish, name='admin_toggle_course_publish'),
     path('admin-portal/courses/<int:course_id>/delete/', admin_delete_course, name='admin_delete_course'),
+    path('admin-portal/courses/<int:course_id>/curriculum/', admin_course_curriculum_view, name='admin_course_curriculum'),
+    path('admin-portal/courses/<int:course_id>/modules/create/', admin_create_module_view, name='admin_create_module'),
+    path('admin-portal/modules/<int:module_id>/edit/', admin_edit_module_view, name='admin_edit_module'),
+    path('admin-portal/modules/<int:module_id>/delete/', admin_delete_module_view, name='admin_delete_module'),
+    path('admin-portal/modules/<int:module_id>/reorder/<str:direction>/', admin_reorder_module_view, name='admin_reorder_module'),
+    path('admin-portal/courses/<int:course_id>/lessons/create/', admin_lesson_editor_view, name='admin_create_lesson'),
+    path('admin-portal/lessons/<int:lesson_id>/edit/', admin_lesson_editor_view, name='admin_edit_lesson'),
+    path('admin-portal/lessons/<int:lesson_id>/delete/', admin_delete_lesson_view, name='admin_delete_lesson'),
+    path('admin-portal/lessons/<int:lesson_id>/toggle-publish/', admin_toggle_lesson_publish_view, name='admin_toggle_lesson_publish'),
+    path('admin-portal/lessons/<int:lesson_id>/reorder/<str:direction>/', admin_reorder_lesson_view, name='admin_reorder_lesson'),
     path('admin-portal/categories/create/', admin_create_category, name='admin_create_category'),
     path('admin-portal/labs/create/', admin_create_lab, name='admin_create_lab'),
     path('admin-portal/labs/<int:lab_id>/toggle-publish/', admin_toggle_lab_publish, name='admin_toggle_lab_publish'),

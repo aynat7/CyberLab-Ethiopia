@@ -1,412 +1,325 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}CyberLab Ethiopia — Interactive Cybersecurity Education Platform{% endblock %}
+{% block title %}CyberLab Ethiopia — Learn. Practice. Secure.{% endblock %}
 
 {% block content %}
-<!-- ================================================================
-     1. HERO SECTION
-     ================================================================ -->
-<section class="hero-section position-relative overflow-hidden" id="heroSection" style="padding: 5.5rem 0 4.5rem;">
-  <!-- 1. Interactive Animated Digital Network Canvas -->
+<!-- 1. Hero Section (Stitch Design + Animated Cyber Grid + Real Sandbox Card) -->
+<section class="relative overflow-hidden border-b border-outline py-12 lg:py-16 bg-surface" id="heroSection">
+  <!-- Subtle Animated Canvas Network & Stitch SVG Grid -->
   <canvas id="cyberHeroCanvas" class="hero-canvas-bg" aria-hidden="true"></canvas>
+  <svg aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full opacity-25" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="cyber-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#263244" stroke-width="1"></path>
+      </pattern>
+    </defs>
+    <rect width="1200" height="600" fill="url(#cyber-grid)"></rect>
+    <g stroke="#3B82F6" stroke-width="1" stroke-opacity="0.45">
+      <line x1="120" y1="120" x2="340" y2="210"></line>
+      <line x1="340" y1="210" x2="560" y2="90"></line>
+      <line x1="560" y1="90" x2="820" y2="180"></line>
+      <line x1="820" y1="180" x2="1060" y2="110"></line>
+      <line x1="340" y1="210" x2="420" y2="410"></line>
+      <line x1="420" y1="410" x2="720" y2="380"></line>
+      <line x1="720" y1="380" x2="820" y2="180"></line>
+      <line x1="720" y1="380" x2="1020" y2="460"></line>
+    </g>
+    <g fill="#3B82F6">
+      <circle cx="120" cy="120" r="3.5"><animate attributeName="opacity" values="0.4;1;0.4" dur="3.2s" repeatCount="indefinite"></animate></circle>
+      <circle cx="340" cy="210" r="4"><animate attributeName="opacity" values="1;0.3;1" dur="4s" repeatCount="indefinite"></animate></circle>
+      <circle cx="560" cy="90" r="3"><animate attributeName="opacity" values="0.3;0.9;0.3" dur="3.6s" repeatCount="indefinite"></animate></circle>
+      <circle cx="820" cy="180" r="4" fill="#22D3EE"><animate attributeName="opacity" values="0.5;1;0.5" dur="2.8s" repeatCount="indefinite"></animate></circle>
+      <circle cx="1060" cy="110" r="3.5"><animate attributeName="opacity" values="0.9;0.35;0.9" dur="3.5s" repeatCount="indefinite"></animate></circle>
+      <circle cx="420" cy="410" r="3.5" fill="#14B8A6"><animate attributeName="opacity" values="0.4;1;0.4" dur="4.2s" repeatCount="indefinite"></animate></circle>
+      <circle cx="720" cy="380" r="4"><animate attributeName="opacity" values="0.8;0.3;0.8" dur="3.1s" repeatCount="indefinite"></animate></circle>
+      <circle cx="1020" cy="460" r="3" fill="#22D3EE"><animate attributeName="opacity" values="0.35;1;0.35" dur="3.8s" repeatCount="indefinite"></animate></circle>
+    </g>
+  </svg>
 
-  <!-- 2. Ambient Cyber Vignette & Subtle Contrast Overlay -->
-  <div class="hero-vignette-overlay" aria-hidden="true"></div>
-  <div class="hero-grid-overlay" aria-hidden="true"></div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <!-- Left Headline Column -->
+    <div class="lg:col-span-6 flex flex-col gap-6">
+      <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container border border-outline">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span class="font-label text-label-md text-on-surface-variant">Interactive Cybersecurity Education</span>
+      </div>
 
-  <!-- 3. Gentle Ambient Glows (Cyan & Blue) -->
-  <div class="hero-ambient-glow glow-cyan" aria-hidden="true"></div>
-  <div class="hero-ambient-glow glow-blue" aria-hidden="true"></div>
+      <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance mb-0">
+        Build Your Cybersecurity Skills. One Challenge at a Time.
+      </h1>
 
-  <!-- 4. Subtle Animated Cybersecurity Shield Watermark -->
-  <div class="hero-cyber-shield-watermark d-none d-lg-block" aria-hidden="true">
-    <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
-      <path d="M100 10L180 50V110C180 165 140 205 100 215C60 205 20 165 20 110V50L100 10Z" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
-      <path d="M100 25L165 58V108C165 152 133 186 100 195C67 186 35 152 35 108V58L100 25Z" stroke="#3B82F6" stroke-width="1.2" opacity="0.45"/>
-      <circle cx="100" cy="110" r="32" stroke="#06B6D4" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>
-      <circle cx="100" cy="110" r="18" fill="rgba(6,182,212,0.08)" stroke="#38BDF8" stroke-width="1.5"/>
-      <path d="M100 96V124M86 110H114" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
-      <!-- Circuit Nodes -->
-      <circle cx="180" cy="50" r="3" fill="#06B6D4"/>
-      <circle cx="20" cy="50" r="3" fill="#06B6D4"/>
-      <circle cx="100" cy="10" r="3" fill="#38BDF8"/>
-      <circle cx="100" cy="215" r="3" fill="#3B82F6"/>
-      <line x1="100" y1="25" x2="100" y2="78" stroke="#06B6D4" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/>
-      <line x1="100" y1="142" x2="100" y2="195" stroke="#3B82F6" stroke-width="1" stroke-dasharray="2 3" opacity="0.5"/>
-    </svg>
-  </div>
+      <p class="font-body text-body-lg text-on-surface-variant max-w-prose mb-0">
+        Learn cybersecurity through structured courses, hands-on simulations, and practical challenges designed to develop real-world security skills.
+      </p>
 
-  <!-- 5. Hero Content (High Contrast & Clear Hierarchy) -->
-  <div class="container container-lg text-center position-relative" style="z-index: 3;">
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'student_dashboard' %}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span>Open Dashboard</span>
+          </a>
+        {% else %}
+          <a href="{% url 'register' %}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+            <span>Start Learning</span>
+          </a>
+        {% endif %}
 
-    <div class="section-label mb-3">
-      <i class="bi bi-shield-check"></i>
-      Cybersecurity Education Platform
-    </div>
-
-    <h1 class="mb-3" style="font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em;">
-      Build Real Cybersecurity Skills<br class="d-none d-md-inline">
-      <span class="text-cyan">Through Hands-On Practice.</span>
-    </h1>
-
-    <p class="lead mx-auto mb-4" style="max-width: 620px;">
-      Structured courses, interactive browser-based labs, and practical security challenges — designed for Ethiopian university students and aspiring professionals.
-    </p>
-
-    <div class="d-flex justify-content-center gap-3 flex-wrap mb-5">
-      {% if user.is_authenticated %}
-        <a href="{% url 'student_dashboard' %}" class="btn-cyber-primary px-4 py-2" aria-label="Open Student Dashboard">
-          <i class="bi bi-speedometer2"></i> Open Dashboard
+        <a href="{% url 'course_list' %}" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-surface-container-high text-on-surface border border-outline font-label text-label-lg hover:border-primary transition-colors duration-state-change">
+          <span>Explore Courses</span>
         </a>
-      {% else %}
-        <a href="{% url 'register' %}" class="btn-cyber-primary px-4 py-2" aria-label="Create a free account and start learning">
-          Start Learning Free <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-      {% endif %}
-      <a href="{% url 'course_list' %}" class="btn-cyber-outline px-4 py-2" aria-label="Browse available courses">
-        Browse Courses
-      </a>
-    </div>
-
-    <!-- Platform Metrics -->
-    <div class="row g-3 justify-content-center" style="max-width: 680px; margin: 0 auto;">
-      <div class="col-6 col-md-3 animate-fade-in-up">
-        <div class="card-stat">
-          <div class="stat-number text-cyan">{{ total_students }}</div>
-          <div class="stat-label">Learners</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3 animate-fade-in-up">
-        <div class="card-stat">
-          <div class="stat-number text-blue">{{ total_courses }}</div>
-          <div class="stat-label">Courses</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3 animate-fade-in-up">
-        <div class="card-stat">
-          <div class="stat-number text-green">{{ total_labs }}</div>
-          <div class="stat-label">Virtual Labs</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3 animate-fade-in-up">
-        <div class="card-stat">
-          <div class="stat-number text-orange">100%</div>
-          <div class="stat-label">Free &amp; Safe</div>
-        </div>
       </div>
     </div>
 
+    <!-- Right Terminal Node Preview Column -->
+    <div class="lg:col-span-6">
+      <div class="bg-surface-container border border-outline rounded-xl p-3 flex flex-col gap-3">
+        <div class="flex items-center justify-between px-2 py-1 border-b border-outline">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-variant">cyberlab-sandbox://addis-node-01</span>
+          <span class="font-label text-label-sm text-success">ONLINE</span>
+        </div>
+        <div class="relative rounded-lg overflow-hidden border border-outline bg-surface">
+          <img src="{% static 'images/stitch/hero-shield.png' %}" alt="CyberLab Ethiopia Sandbox Shield Node" class="w-full h-56 sm:h-64 object-cover">
+        </div>
+        <div class="grid grid-cols-3 gap-3 px-1">
+          <div class="bg-surface-container-low border border-outline rounded p-2.5">
+            <span class="font-label text-label-sm text-on-surface-variant block">Active Sandboxes</span>
+            <span class="font-mono text-mono-md text-cyan-accent tabular-nums">{{ total_labs }} Labs</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline rounded p-2.5">
+            <span class="font-label text-label-sm text-on-surface-variant block">Framework</span>
+            <span class="font-mono text-mono-md text-on-surface">OWASP &middot; NIST</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline rounded p-2.5">
+            <span class="font-label text-label-sm text-on-surface-variant block">Environment</span>
+            <span class="font-mono text-mono-md text-on-surface">Zero Setup</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ================================================================
-     2. LEARNING PATHS
-     ================================================================ -->
-<section class="section-dark" style="padding: 4.5rem 0;">
-  <div class="container container-lg">
-
-    <div class="section-header">
-      <div class="section-label">
-        <i class="bi bi-signpost-split"></i> Curriculum Architecture
-      </div>
-      <h2>Structured Learning Paths</h2>
-      <p>Progress from security fundamentals to advanced defense engineering through a curated three-stage curriculum.</p>
+<!-- 2. Platform Statistics Strip (Real DB Counts) -->
+<section class="bg-surface-container-low border-b border-outline py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="flex flex-col gap-1">
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums">{{ total_students }}</span>
+      <span class="font-body text-body-sm text-on-surface-variant">Registered cybersecurity learners</span>
     </div>
-
-    <div class="row g-4">
-      <!-- Path 1: Foundations -->
-      <div class="col-md-4 animate-fade-in-up">
-        <div class="card-cyber card-accent-green p-4 h-100 d-flex flex-column">
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="path-number path-green">01</div>
-            <div>
-              <span class="badge-cyber badge-beginner">Beginner</span>
-            </div>
-          </div>
-          <h3 class="h5 fw-bold mb-2" style="font-size: 1.1rem;">Security Foundations</h3>
-          <p class="text-secondary small flex-grow-1 mb-3" style="line-height: 1.7;">
-            CIA triad, Linux fundamentals, networking architecture, TCP/IP protocols, and HTTP/HTTPS security mechanics.
-          </p>
-          <div class="pt-3 border-top border-cyber">
-            <a href="{% url 'course_list' %}?category=foundations" class="btn-cyber-primary btn-sm" aria-label="Explore foundation courses">
-              Explore Foundations <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Path 2: Web Application Security -->
-      <div class="col-md-4 animate-fade-in-up">
-        <div class="card-cyber card-accent-cyan p-4 h-100 d-flex flex-column">
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="path-number path-cyan">02</div>
-            <div>
-              <span class="badge-cyber badge-intermediate">Intermediate</span>
-            </div>
-          </div>
-          <h3 class="h5 fw-bold mb-2" style="font-size: 1.1rem;">Web Application Security</h3>
-          <p class="text-secondary small flex-grow-1 mb-3" style="line-height: 1.7;">
-            OWASP Top 10, SQL Injection, Cross-Site Scripting (XSS), IDOR vulnerabilities, and broken authentication patterns.
-          </p>
-          <div class="pt-3 border-top border-cyber">
-            <a href="{% url 'course_list' %}?category=web-security" class="btn-cyber-primary btn-sm" aria-label="Explore web security courses">
-              Explore Web Security <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Path 3: Defensive Engineering -->
-      <div class="col-md-4 animate-fade-in-up">
-        <div class="card-cyber card-accent-red p-4 h-100 d-flex flex-column">
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <div class="path-number path-red">03</div>
-            <div>
-              <span class="badge-cyber badge-advanced">Advanced</span>
-            </div>
-          </div>
-          <h3 class="h5 fw-bold mb-2" style="font-size: 1.1rem;">Defensive Engineering</h3>
-          <p class="text-secondary small flex-grow-1 mb-3" style="line-height: 1.7;">
-            Security headers, input validation, parameterized queries, session protection, and vulnerability remediation.
-          </p>
-          <div class="pt-3 border-top border-cyber">
-            <a href="{% url 'lab_list' %}" class="btn-cyber-primary btn-sm" aria-label="Explore practical labs">
-              Explore Labs <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
+    <div class="flex flex-col gap-1">
+      <span class="font-headline text-headline-lg text-cyan-accent tabular-nums">{{ total_courses }}</span>
+      <span class="font-body text-body-sm text-on-surface-variant">Structured security courses</span>
     </div>
-
+    <div class="flex flex-col gap-1">
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums">{{ total_labs }}</span>
+      <span class="font-body text-body-sm text-on-surface-variant">Browser-based practical labs</span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span class="font-headline text-headline-lg text-success tabular-nums">{{ total_lessons }}</span>
+      <span class="font-body text-body-sm text-on-surface-variant">Hands-on lessons &amp; guides</span>
+    </div>
   </div>
 </section>
 
-<!-- ================================================================
-     3. FEATURED COURSES
-     ================================================================ -->
-<section class="section-surface" style="padding: 4.5rem 0;">
-  <div class="container container-lg">
-
-    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
-      <div>
-        <div class="section-label mb-2">
-          <i class="bi bi-book"></i> Course Catalog
-        </div>
-        <h2 class="mb-1" style="font-size: 1.5rem;">Featured Courses</h2>
-        <p class="text-secondary small mb-0">Hands-on lessons with integrated quizzes and progress tracking.</p>
+<!-- 3. Featured Cybersecurity Courses -->
+<section id="courses" class="py-12 lg:py-16 border-b border-outline">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="flex flex-col gap-2">
+        <h2 class="font-headline text-headline-lg text-on-surface mb-0">Featured Cybersecurity Courses</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-prose mb-0">Structured curriculum combining core security theory with guided practical exercises.</p>
       </div>
-      <a href="{% url 'course_list' %}" class="btn-cyber-outline btn-sm" aria-label="View all courses">
-        View Full Catalog <i class="bi bi-arrow-right ms-1"></i>
+      <a href="{% url 'course_list' %}" class="font-label text-label-lg text-cyan-accent hover:underline inline-flex items-center gap-1 shrink-0">
+        <span>Browse all courses</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
       </a>
     </div>
 
-    <div class="row g-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
       {% for course in featured_courses %}
-      <div class="col-md-6 col-lg-4 animate-fade-in-up">
-        <div class="card-cyber p-4 h-100 d-flex flex-column">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span class="badge-cyber badge-{{ course.difficulty }}">{{ course.get_difficulty_display }}</span>
-            <span class="badge-category">{{ course.category.name|default:"Security" }}</span>
-          </div>
-          <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;">{{ course.title }}</h3>
-          <p class="text-secondary small flex-grow-1 mb-3" style="line-height: 1.7;">{{ course.short_desc|default:course.description|truncatewords:22 }}</p>
-          <div class="d-flex justify-content-between align-items-center pt-3 border-top border-cyber">
-            <span class="small text-muted d-flex align-items-center gap-1">
-              <i class="bi bi-clock"></i> {{ course.duration_hours|default:"3.0" }}h
-            </span>
-            <a href="{% url 'course_detail' slug=course.slug %}" class="btn-cyber-primary btn-sm" aria-label="View {{ course.title }}">
-              View Course
-            </a>
+      <article class="bg-surface-container border border-outline rounded-lg overflow-hidden flex flex-col justify-between hover:border-primary transition-colors duration-state-change">
+        <div>
+          {% if course.category.slug == 'web-security' %}
+            <img src="{% static 'images/stitch/course-web-security.png' %}" alt="{{ course.title }}" class="w-full h-44 object-cover border-b border-outline">
+          {% elif course.category.slug == 'network-security' %}
+            <img src="{% static 'images/stitch/course-network.svg' %}" alt="{{ course.title }}" class="w-full h-44 object-cover border-b border-outline">
+          {% elif course.category.slug == 'systems-linux' %}
+            <img src="{% static 'images/stitch/course-linux.svg' %}" alt="{{ course.title }}" class="w-full h-44 object-cover border-b border-outline">
+          {% elif course.category.slug == 'defensive-ops' %}
+            <img src="{% static 'images/stitch/course-defensive.svg' %}" alt="{{ course.title }}" class="w-full h-44 object-cover border-b border-outline">
+          {% else %}
+            <img src="{% static 'images/stitch/course-foundations.svg' %}" alt="{{ course.title }}" class="w-full h-44 object-cover border-b border-outline">
+          {% endif %}
+          <div class="p-6 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded font-label text-label-md {% if course.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif course.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">
+                {{ course.get_difficulty_display }}
+              </span>
+              <span class="font-label text-label-md text-on-surface-variant tabular-nums">{{ course.duration_hours|default:"3.0" }}h</span>
+            </div>
+            <h3 class="font-title text-title-lg text-on-surface mb-0">
+              <a href="{% url 'course_detail' slug=course.slug %}" class="text-on-surface hover:text-cyan-accent">{{ course.title }}</a>
+            </h3>
+            <p class="font-body text-body-md text-on-surface-variant mb-0">{{ course.short_desc|default:course.description|truncatewords:18 }}</p>
           </div>
         </div>
-      </div>
-      {% empty %}
-      <div class="col-12">
-        <div class="card-cyber p-5 text-center">
-          <i class="bi bi-journal-bookmark text-muted" style="font-size: 2rem;"></i>
-          <p class="text-secondary mt-3 mb-0">Courses are being prepared. Check back soon.</p>
-        </div>
-      </div>
+        <footer class="px-6 py-4 border-t border-outline flex items-center justify-between gap-4">
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ course.module_count }} Modules &middot; {{ course.lesson_count }} Lessons</span>
+          <a href="{% url 'course_detail' slug=course.slug %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+            {% if course.id in enrolled_course_ids %}Open{% else %}Explore{% endif %}
+          </a>
+        </footer>
+      </article>
       {% endfor %}
     </div>
-
   </div>
 </section>
 
-<!-- ================================================================
-     4. INTERACTIVE LABS PREVIEW
-     ================================================================ -->
-<section class="section-dark" style="padding: 4.5rem 0;">
-  <div class="container container-lg">
-    <div class="row align-items-center g-5">
-
-      <div class="col-lg-6">
-        <div class="section-label mb-3">
-          <i class="bi bi-terminal"></i> Browser-Based Simulation
-        </div>
-        <h2 style="font-size: 1.65rem;">Interactive Security Workbenches</h2>
-        <p class="text-secondary mb-4" style="max-width: 500px;">
-          Knowledge without practice is insufficient. CyberLab provides sandboxed environments where you inspect real attack patterns and apply secure fixes — safely in your browser.
-        </p>
-
-        <div class="feature-check">
-          <i class="bi bi-check-circle-fill"></i>
-          <span>Completely sandboxed, client-side safe execution</span>
-        </div>
-        <div class="feature-check">
-          <i class="bi bi-check-circle-fill"></i>
-          <span>Real attack pattern inspection with visual feedback</span>
-        </div>
-        <div class="feature-check">
-          <i class="bi bi-check-circle-fill"></i>
-          <span>Side-by-side secure code solutions in Django</span>
-        </div>
-
-        <div class="mt-4">
-          <a href="{% url 'lab_list' %}" class="btn-cyber-primary" aria-label="Explore interactive labs">
-            Explore All Labs <i class="bi bi-arrow-right ms-1"></i>
-          </a>
-        </div>
+<!-- 4. Popular Practical Labs + Learning Paths (Asymmetric 2-col split) -->
+<section id="labs" class="py-12 lg:py-16 border-b border-outline">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+    <!-- Popular Labs -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h2 class="font-headline text-headline-lg text-on-surface mb-0">Popular Practical Labs</h2>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">Launch isolated browser environments and capture verification flags.</p>
       </div>
 
-      <div class="col-lg-6">
-        <div class="terminal">
-          <div class="terminal-header">
-            <div class="terminal-dot red"></div>
-            <div class="terminal-dot yellow"></div>
-            <div class="terminal-dot green"></div>
-            <span class="terminal-title">sql-injection-lab // cyberlab</span>
+      <div class="bg-surface-container border border-outline rounded-lg divide-y divide-outline">
+        {% for lab in recent_labs %}
+        <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-1 min-w-0">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-title text-title-md text-on-surface">{{ lab.title }}</span>
+              <span class="px-2 py-0.5 rounded font-label text-label-sm {% if lab.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif lab.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">{{ lab.get_difficulty_display }}</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">{{ lab.estimated_time }} min &middot; {{ lab.points }} pts &middot; {{ lab.category }}</span>
           </div>
-          <div class="terminal-body">
-            <span class="text-muted">// Safe In-Browser Simulation</span><br>
-            <span class="text-cyan">SELECT</span> * <span class="text-cyan">FROM</span> users
-            <span class="text-cyan">WHERE</span> username = <span class="text-orange">'admin' OR '1'='1' --'</span><br><br>
-            <span class="text-red">⚠ INJECTION PATTERN IDENTIFIED</span><br>
-            <span class="text-secondary">Unsanitized input alters database logic.</span><br><br>
-            <span class="text-muted">// Secure parameterized fix:</span><br>
-            <span class="text-green">User.objects.filter(username=user_input)</span><br>
-            <span class="text-green">✓ Query safely parameterized</span>
-          </div>
+          <a href="{% url 'lab_workspace' slug=lab.slug %}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-md hover:border-primary transition-colors duration-state-change">Start Lab</a>
         </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Learning Paths -->
+    <div id="paths" class="lg:col-span-5 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h2 class="font-headline text-headline-lg text-on-surface mb-0">Learning Paths</h2>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">Career-aligned roadmaps from fundamentals to specialization.</p>
       </div>
 
+      <div class="flex flex-col gap-4">
+        <a href="{% url 'learning_paths' %}#foundations" class="bg-surface-container border border-outline rounded-lg p-5 flex items-start justify-between gap-4 hover:border-primary transition-colors duration-state-change">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-title text-title-md text-on-surface">Cybersecurity Foundations Track</span>
+            <span class="font-body text-body-sm text-on-surface-variant">CIA Triad &middot; Networking &middot; Linux Essentials</span>
+          </div>
+          <span class="material-symbols-outlined text-cyan-accent text-title-lg shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <a href="{% url 'learning_paths' %}#web" class="bg-surface-container border border-outline rounded-lg p-5 flex items-start justify-between gap-4 hover:border-primary transition-colors duration-state-change">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-title text-title-md text-on-surface">Web Application Penetration Tester</span>
+            <span class="font-body text-body-sm text-on-surface-variant">OWASP Top 10 &middot; SQLi, XSS &amp; IDOR Labs</span>
+          </div>
+          <span class="material-symbols-outlined text-cyan-accent text-title-lg shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+
+        <a href="{% url 'learning_paths' %}#defense" class="bg-surface-container border border-outline rounded-lg p-5 flex items-start justify-between gap-4 hover:border-primary transition-colors duration-state-change">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-title text-title-md text-on-surface">Network &amp; System Defender</span>
+            <span class="font-body text-body-sm text-on-surface-variant">HTTP Hardening &middot; Packet Triage &amp; Linux Audits</span>
+          </div>
+          <span class="material-symbols-outlined text-cyan-accent text-title-lg shrink-0" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ================================================================
-     5. FAQ SECTION
-     ================================================================ -->
-<section class="section-surface" style="padding: 4.5rem 0;">
-  <div class="container" style="max-width: 720px;">
-
-    <div class="section-header">
-      <div class="section-label">
-        <i class="bi bi-question-circle"></i> Support
-      </div>
-      <h2>Frequently Asked Questions</h2>
-      <p>Everything you need to know about CyberLab Ethiopia.</p>
+<!-- 5. How CyberLab Works -->
+<section id="why-cyberlab" class="py-12 lg:py-16 border-b border-outline bg-surface-container-low">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-12">
+    <div class="flex flex-col gap-2 max-w-2xl">
+      <h2 class="font-headline text-headline-lg text-on-surface mb-0">How CyberLab Ethiopia Works</h2>
+      <p class="font-body text-body-md text-on-surface-variant mb-0">Built for Ethiopian universities, self-taught developers, and enterprise security teams—no heavy local VMs required.</p>
     </div>
 
-    <div class="accordion" id="faqAccordion">
-
-      <!-- FAQ 1 -->
-      <div class="faq-item">
-        <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
-          Who is CyberLab Ethiopia designed for?
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div id="faq1" class="collapse show" data-bs-parent="#faqAccordion">
-          <div class="faq-answer">
-            The platform is built for Ethiopian university students in Computer Science, Information Technology, Software Engineering, and beginner security enthusiasts seeking structured, practical cybersecurity experience.
-          </div>
-        </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-3">
+        <span class="material-symbols-outlined text-cyan-accent text-headline-md" aria-hidden="true">menu_book</span>
+        <h3 class="font-title text-title-lg text-on-surface mb-0">1. Study Structured Lessons</h3>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">Read distraction-free technical guides with annotated code snippets, architecture diagrams, and knowledge checks.</p>
       </div>
-
-      <!-- FAQ 2 -->
-      <div class="faq-item">
-        <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
-          Are the interactive labs safe to run on my computer?
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div id="faq2" class="collapse" data-bs-parent="#faqAccordion">
-          <div class="faq-answer">
-            Yes, completely. All simulations are sandboxed in browser memory using fictional datasets. No malicious code is compiled or executed on your machine or external networks.
-          </div>
-        </div>
+      <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-3">
+        <span class="material-symbols-outlined text-cyan-accent text-headline-md" aria-hidden="true">terminal</span>
+        <h3 class="font-title text-title-lg text-on-surface mb-0">2. Practice in Sandboxed Labs</h3>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">Exploit and defend realistic applications directly in your browser with instant terminal feedback and guided hints.</p>
       </div>
-
-      <!-- FAQ 3 -->
-      <div class="faq-item">
-        <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
-          Is CyberLab Ethiopia free to use?
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div id="faq3" class="collapse" data-bs-parent="#faqAccordion">
-          <div class="faq-answer">
-            Yes. CyberLab Ethiopia is an open academic initiative providing accessible, high-quality cybersecurity education to students across all Ethiopian universities — completely free of charge.
-          </div>
-        </div>
+      <div class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col gap-3">
+        <span class="material-symbols-outlined text-cyan-accent text-headline-md" aria-hidden="true">workspace_premium</span>
+        <h3 class="font-title text-title-lg text-on-surface mb-0">3. Validate Skills &amp; Earn Badges</h3>
+        <p class="font-body text-body-md text-on-surface-variant mb-0">Submit captured flags, pass module assessments, and build a verifiable portfolio of completed security labs.</p>
       </div>
-
-      <!-- FAQ 4 -->
-      <div class="faq-item">
-        <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
-          Do I need prior programming experience?
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div id="faq4" class="collapse" data-bs-parent="#faqAccordion">
-          <div class="faq-answer">
-            No. The Foundation path starts from zero. Basic familiarity with using a computer and web browser is sufficient. Each course builds progressively with clear explanations and guided exercises.
-          </div>
-        </div>
-      </div>
-
-      <!-- FAQ 5 -->
-      <div class="faq-item">
-        <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
-          How do I track my learning progress?
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div id="faq5" class="collapse" data-bs-parent="#faqAccordion">
-          <div class="faq-answer">
-            After creating a free account, your Student Dashboard tracks completed lessons, quiz scores, lab results, and overall progress across all enrolled courses.
-          </div>
-        </div>
-      </div>
-
     </div>
-
   </div>
 </section>
 
-<!-- ================================================================
-     6. CALL TO ACTION
-     ================================================================ -->
-<section class="hero-section" style="padding: 4rem 0;">
-  <div class="hero-grid-overlay"></div>
-  <div class="container text-center" style="position: relative; z-index: 1; max-width: 640px;">
-    <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1rem;">
-      Ready to Start Your<br>
-      <span class="text-cyan">Cybersecurity Journey?</span>
+<!-- 6. Student Testimonials -->
+<section class="py-12 lg:py-16 border-b border-outline">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+    <h2 class="font-headline text-headline-lg text-on-surface mb-0">Trusted by Students Across Ethiopia</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <blockquote class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 m-0">
+        <p class="font-body text-body-md text-on-surface-variant mb-0">"The SQL Injection lab made parameterized queries click immediately. Running payloads in the browser without setting up Docker saved our study group hours."</p>
+        <footer class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface">Selamawit Tadesse</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Software Engineering, Addis Ababa University</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 m-0">
+        <p class="font-body text-body-md text-on-surface-variant mb-0">"Clear explanations, real HTTP request logs, and structured modules. CyberLab Ethiopia feels like a focused engineering workspace rather than a noisy video site."</p>
+        <footer class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface">Dawit Bekele</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Computer Science, Adama Science &amp; Tech University</span>
+        </footer>
+      </blockquote>
+
+      <blockquote class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col justify-between gap-4 m-0">
+        <p class="font-body text-body-md text-on-surface-variant mb-0">"The defensive security path gave me the confidence to interpret firewall logs and complete my internship technical assessment."</p>
+        <footer class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface">Mekdes Haile</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Information Systems, Bahir Dar University</span>
+        </footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Final Call to Action -->
+<section class="py-12 lg:py-16 bg-surface-container-low border-b border-outline">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-6">
+    <h2 class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance mb-0">
+      Ready to launch your first cybersecurity lab?
     </h2>
-    <p class="text-secondary mb-4">
-      Join Ethiopian students building real security skills through hands-on courses and interactive labs.
+    <p class="font-body text-body-lg text-on-surface-variant max-w-xl mb-0">
+      Create a free student account and start practicing web security, network defense, and Linux hardening today.
     </p>
-    <div class="d-flex justify-content-center gap-3 flex-wrap">
+    <div class="flex flex-wrap items-center justify-center gap-4">
       {% if user.is_authenticated %}
-        <a href="{% url 'student_dashboard' %}" class="btn-cyber-primary px-4 py-2" aria-label="Go to your dashboard">
-          <i class="bi bi-speedometer2"></i> Go to Dashboard
-        </a>
+        <a href="{% url 'lab_list' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">Launch Practical Labs</a>
       {% else %}
-        <a href="{% url 'register' %}" class="btn-cyber-primary px-4 py-2" aria-label="Create free account">
-          Create Free Account <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-        <a href="{% url 'login' %}" class="btn-cyber-outline px-4 py-2" aria-label="Sign in to existing account">
-          Sign In
-        </a>
+        <a href="{% url 'register' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">Create Student Account</a>
       {% endif %}
+      <a href="{% url 'course_list' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change">Explore Curriculum</a>
     </div>
   </div>
 </section>

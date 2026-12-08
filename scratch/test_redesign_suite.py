@@ -127,10 +127,12 @@ def run_suite():
 
         lesson = Lesson.objects.filter(module__course=course).first()
         if lesson:
+            import html as _html
             res = client.get(f'/courses/{course.slug}/lessons/{lesson.id}/')
             assert res.status_code == 200
-            assert lesson.title in res.content.decode('utf-8')
-            assert "btnCompleteLesson" in res.content.decode('utf-8')
+            decoded_body = res.content.decode('utf-8')
+            assert lesson.title in _html.unescape(decoded_body)
+            assert "btnCompleteLesson" in decoded_body
             print(f" [PASS] Interactive Lesson page ({lesson.title}) renders with sidebar and checkpoint")
 
     # Test Lab workspace

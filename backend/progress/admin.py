@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Enrollment, LessonProgress, Achievement, UserAchievement, Feedback
+from .models import (
+    Enrollment, LessonProgress, Achievement, UserAchievement, Feedback,
+    Notification, StudentActivity, AuditLog, SearchHistory
+)
 
 
 @admin.register(Feedback)
@@ -48,3 +51,37 @@ class UserAchievementAdmin(admin.ModelAdmin):
     list_filter = ('achievement', 'earned_at')
     search_fields = ('user__username', 'achievement__name')
     readonly_fields = ('earned_at',)
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'title', 'notification_type', 'is_read', 'created_at')
+    list_filter = ('notification_type', 'is_read', 'created_at')
+    search_fields = ('user__username', 'title', 'message')
+    list_editable = ('is_read',)
+    readonly_fields = ('created_at',)
+
+
+@admin.register(StudentActivity)
+class StudentActivityAdmin(admin.ModelAdmin):
+    list_display = ('user', 'activity_type', 'title', 'created_at')
+    list_filter = ('activity_type', 'created_at')
+    search_fields = ('user__username', 'title', 'description')
+    readonly_fields = ('created_at',)
+
+
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'user', 'action', 'target_type', 'target_id', 'ip_address')
+    list_filter = ('action', 'target_type', 'created_at')
+    search_fields = ('user__username', 'action', 'description', 'ip_address')
+    readonly_fields = ('created_at',)
+
+
+@admin.register(SearchHistory)
+class SearchHistoryAdmin(admin.ModelAdmin):
+    list_display = ('user', 'query', 'category', 'results_count', 'created_at')
+    list_filter = ('category', 'created_at')
+    search_fields = ('user__username', 'query')
+    readonly_fields = ('created_at',)
+

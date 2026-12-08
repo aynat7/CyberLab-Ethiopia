@@ -2,6 +2,8 @@
 {% load static %}
 
 {% block title %}Assessment: {{ quiz.title }} — Active Exam{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -76,31 +78,29 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4" style="max-width: 1140px;">
-  <!-- Exam Top Bar with Live Timer -->
-  <div class="card-cyber p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <span class="badge bg-danger rounded-circle p-1" style="width:8px;height:8px;animation:pulse 1.5s infinite;"></span>
-        <span class="text-white small fw-bold text-uppercase" style="font-size:0.75rem;letter-spacing:0.05em;">Live Examination In Progress</span>
-        <span class="badge bg-dark border border-secondary text-cyan small">{{ quiz.course.title|truncatechars:25 }}</span>
-      </div>
-      <h1 class="h5 fw-bold text-white mb-0">{{ quiz.title }}</h1>
-    </div>
+<!-- Distraction-Free Quiz Header (Stitch 18_quiz_assessment_interface) -->
+<header class="h-12 bg-surface-container-low/95 backdrop-blur-md border-b border-outline px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40">
+  <div class="flex items-center gap-3 min-w-0">
+    <a href="{% url 'quiz_detail' quiz_id=quiz.id %}" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-on-surface shrink-0">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      <span>Exit Quiz</span>
+    </a>
+    <span class="text-on-surface-variant">/</span>
+    <h1 class="font-title text-title-md text-on-surface truncate mb-0">{{ quiz.title }}</h1>
+  </div>
 
-    <!-- Countdown Timer -->
+  <div class="flex items-center gap-4 shrink-0">
     {% if time_limit_seconds > 0 %}
-    <div class="d-flex align-items-center gap-3">
-      <div class="p-2 px-3 rounded bg-surface border-cyber d-flex align-items-center gap-2" id="timerBox">
-        <i class="bi bi-clock-history text-cyan fs-5" id="timerIcon"></i>
-        <div>
-          <div class="text-muted" style="font-size:0.65rem;text-transform:uppercase;">Time Remaining</div>
-          <div class="h5 fw-bold font-mono text-white mb-0" id="quizTimerDisplay">--:--</div>
-        </div>
-      </div>
+    <div class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-container border border-outline" id="timerBox">
+      <span class="material-symbols-outlined text-cyan-accent text-title-md" id="timerIcon" aria-hidden="true">timer</span>
+      <span class="font-mono text-mono-md text-on-surface tabular-nums" id="quizTimerDisplay">--:--</span>
     </div>
     {% endif %}
+    <span class="font-label text-label-md text-secondary tabular-nums">{{ total_questions }} Questions</span>
   </div>
+</header>
+
+<div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
 
   <!-- Time Warning Toast Banner (Hidden by Default) -->
   <div id="timeWarningBanner" class="p-2 px-3 rounded bg-warning bg-opacity-25 border border-warning text-warning small mb-3 d-flex align-items-center justify-content-between" style="display:none;">

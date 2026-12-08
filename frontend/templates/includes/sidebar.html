@@ -1,0 +1,175 @@
+{% load static %}
+<aside class="app-sidebar bg-surface-container-low border-r border-outline" id="appSidebar">
+  <!-- Brand Header + Desktop Collapse Toggle -->
+  <div class="sidebar-header-inner px-3 py-2.5 border-b border-outline flex items-center justify-between" style="height: 48px;">
+    <a href="{% url 'home' %}" class="sidebar-brand-link flex items-center gap-2 text-decoration-none min-w-0">
+      <span class="w-7 h-7 rounded bg-primary-container border border-primary flex items-center justify-center text-cyan-accent shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">{% if user.is_platform_admin and request.GET.as_student != '1' %}admin_panel_settings{% else %}shield{% endif %}</span>
+      </span>
+      <div class="sidebar-brand-text flex flex-col min-w-0">
+        <span class="font-title text-title-md text-on-surface leading-none truncate">CyberLab</span>
+        <span class="font-label text-label-sm {% if user.is_platform_admin and request.GET.as_student != '1' %}text-cyan-accent{% else %}text-on-surface-variant{% endif %} truncate">
+          {% if user.is_platform_admin and request.GET.as_student != '1' %}Admin{% else %}Ethiopia{% endif %}
+        </span>
+      </div>
+    </a>
+    <!-- Desktop Collapse Button -->
+    <button type="button" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer border-0 bg-transparent shrink-0" onclick="toggleSidebarCollapse()" title="Minimize / Expand Sidebar" aria-label="Minimize sidebar">
+      <span class="material-symbols-outlined text-title-md" id="sidebarCollapseIcon">dock_to_left</span>
+    </button>
+    <!-- Mobile Close Button -->
+    <button type="button" class="lg:hidden inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface cursor-pointer border-0 bg-transparent" onclick="toggleSidebar()" aria-label="Close sidebar">
+      <span class="material-symbols-outlined text-title-md">close</span>
+    </button>
+  </div>
+
+  <!-- Sidebar Navigation Links -->
+  <nav class="flex-1 overflow-y-auto px-2 py-2.5 flex flex-col gap-1" aria-label="Workspace Navigation">
+    {% if user.is_platform_admin and request.GET.as_student != '1' %}
+      <a href="{% url 'admin_dashboard' %}?tab=overview" title="Overview" class="sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'admin_dashboard' and request.GET.tab != 'users' and request.GET.tab != 'courses' and request.GET.tab != 'labs' and request.GET.tab != 'quizzes' and request.GET.tab != 'feedback' and request.GET.tab != 'settings' and request.GET.tab != 'audit' and request.GET.tab != 'analytics' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+        <span class="sidebar-label truncate">Overview</span>
+      </a>
+
+      <!-- Dropdown Group: Management -->
+      <div class="mt-1">
+        <button type="button" onclick="toggleSidebarGroup('adminMgmtGroup', this)" aria-expanded="true" class="sidebar-group-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-sm text-on-surface-disabled hover:text-on-surface uppercase tracking-wider bg-transparent border-0 cursor-pointer">
+          <span class="sidebar-label truncate">Management</span>
+          <span class="material-symbols-outlined text-title-sm sidebar-chevron" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="adminMgmtGroup" class="sidebar-group-items flex flex-col gap-0.5 mt-0.5">
+          <a href="{% url 'admin_dashboard' %}?tab=users" title="Students & Users" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'users' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">group</span>
+            <span class="sidebar-label truncate">Students &amp; Users</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=courses" title="Courses & Modules" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'courses' or request.resolver_match.url_name == 'admin_course_curriculum' or request.resolver_match.url_name == 'admin_edit_lesson' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">school</span>
+            <span class="sidebar-label truncate">Courses &amp; Modules</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=labs" title="Cyber Labs" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'labs' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">terminal</span>
+            <span class="sidebar-label truncate">Cyber Labs</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=quizzes" title="Quizzes" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'quizzes' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">quiz</span>
+            <span class="sidebar-label truncate">Quizzes</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Dropdown Group: Operations & Security -->
+      <div class="mt-1">
+        {% with ops_active=request.GET.tab %}
+        <button type="button" onclick="toggleSidebarGroup('adminOpsGroup', this)" aria-expanded="{% if ops_active == 'analytics' or ops_active == 'audit' or ops_active == 'feedback' or ops_active == 'settings' %}true{% else %}false{% endif %}" class="sidebar-group-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-sm text-on-surface-disabled hover:text-on-surface uppercase tracking-wider bg-transparent border-0 cursor-pointer">
+          <span class="sidebar-label truncate">Operations</span>
+          <span class="material-symbols-outlined text-title-sm sidebar-chevron" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="adminOpsGroup" class="sidebar-group-items {% if ops_active != 'analytics' and ops_active != 'audit' and ops_active != 'feedback' and ops_active != 'settings' %}hidden{% endif %} flex flex-col gap-0.5 mt-0.5">
+          <a href="{% url 'admin_dashboard' %}?tab=analytics" title="Reports" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'analytics' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">analytics</span>
+            <span class="sidebar-label truncate">Reports</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=audit" title="Audit Trail" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'audit' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">shield_lock</span>
+            <span class="sidebar-label truncate">Audit Trail</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=feedback" title="Feedback" class="sidebar-link flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'feedback' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">inbox</span>
+              <span class="sidebar-label truncate">Feedback</span>
+            </span>
+            {% if unread_feedback_count > 0 %}
+            <span class="sidebar-badge px-1.5 py-0.5 rounded-full bg-error text-on-surface font-label" style="font-size:10px;">{{ unread_feedback_count }}</span>
+            {% endif %}
+          </a>
+          <a href="{% url 'admin_dashboard' %}?tab=settings" title="Settings" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.GET.tab == 'settings' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label truncate">Settings</span>
+          </a>
+        </div>
+        {% endwith %}
+      </div>
+
+      <div class="mt-2 pt-2 border-t border-outline">
+        <a href="{% url 'student_dashboard' %}?as_student=1" title="Student View" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">visibility</span>
+          <span class="sidebar-label truncate">Student View</span>
+        </a>
+      </div>
+    {% else %}
+      <a href="{% url 'student_dashboard' %}" title="Overview" class="sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'student_dashboard' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">dashboard</span>
+        <span class="sidebar-label truncate">Overview</span>
+      </a>
+
+      <!-- Dropdown Group: Learning -->
+      <div class="mt-1">
+        <button type="button" onclick="toggleSidebarGroup('studentLearnGroup', this)" aria-expanded="true" class="sidebar-group-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-sm text-on-surface-disabled hover:text-on-surface uppercase tracking-wider bg-transparent border-0 cursor-pointer">
+          <span class="sidebar-label truncate">Learning</span>
+          <span class="material-symbols-outlined text-title-sm sidebar-chevron" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="studentLearnGroup" class="sidebar-group-items flex flex-col gap-0.5 mt-0.5">
+          <a href="{% url 'course_list' %}" title="Explore Courses" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">explore</span>
+            <span class="sidebar-label truncate">Courses</span>
+          </a>
+          <a href="{% url 'learning_paths' %}" title="Learning Paths" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'learning_paths' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">route</span>
+            <span class="sidebar-label truncate">Learning Paths</span>
+          </a>
+          <a href="{% url 'lab_list' %}" title="Cyber Labs" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'lab_list' or request.resolver_match.url_name == 'lab_detail' %}bg-surface-container-high text-cyan-accent border border-outline{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">terminal</span>
+            <span class="sidebar-label truncate">Cyber Labs</span>
+          </a>
+        </div>
+      </div>
+
+      {% if user.is_platform_admin %}
+      <div class="mt-2 pt-2 border-t border-outline">
+        <a href="{% url 'admin_dashboard' %}" title="Admin Portal" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-cyan-accent hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">admin_panel_settings</span>
+          <span class="sidebar-label truncate">Admin Portal</span>
+        </a>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- Dropdown Group: Portal & Help (Collapsed by default) -->
+    <div class="mt-1">
+      <button type="button" onclick="toggleSidebarGroup('platformHelpGroup', this)" aria-expanded="false" class="sidebar-group-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-sm text-on-surface-disabled hover:text-on-surface uppercase tracking-wider bg-transparent border-0 cursor-pointer">
+        <span class="sidebar-label truncate">Resources</span>
+        <span class="material-symbols-outlined text-title-sm sidebar-chevron" aria-hidden="true">expand_more</span>
+      </button>
+      <div id="platformHelpGroup" class="sidebar-group-items hidden flex flex-col gap-0.5 mt-0.5">
+        <a href="{% url 'home' %}" title="Main Portal" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">public</span>
+          <span class="sidebar-label truncate">Main Portal</span>
+        </a>
+        <a href="{% url 'faq' %}" title="FAQ" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">help</span>
+          <span class="sidebar-label truncate">FAQ</span>
+        </a>
+        <a href="{% url 'contact' %}" title="Support & Feedback" class="sidebar-link flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">support_agent</span>
+          <span class="sidebar-label truncate">Support</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar User Strip Footer -->
+  <div class="sidebar-footer-inner p-2.5 border-t border-outline flex items-center justify-between gap-2">
+    <div class="sidebar-user-info flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-primary-container border border-primary flex items-center justify-center font-label text-label-sm text-cyan-accent shrink-0">
+        {{ user.first_name|default:user.username|slice:":1"|upper }}
+      </div>
+      <div class="flex flex-col min-w-0">
+        <span class="font-label text-label-sm text-on-surface truncate">{{ user.get_full_name|default:user.username }}</span>
+        <span class="font-body text-body-sm text-on-surface-variant truncate" style="font-size:11px;">{{ user.get_role_display }}</span>
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" title="Sign Out" class="p-1.5 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors duration-state-change shrink-0">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+    </a>
+  </div>
+</aside>

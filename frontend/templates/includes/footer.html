@@ -1,0 +1,45 @@
+<footer class="bg-surface border-t border-outline py-10 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded bg-primary-container border border-primary flex items-center justify-center text-cyan-accent">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield</span>
+        </span>
+        <span class="font-title text-title-md text-on-surface">CyberLab Ethiopia</span>
+      </div>
+      <span class="font-body text-body-sm text-on-surface-variant">Learn. Practice. Secure.</span>
+      <p class="font-body text-body-sm text-on-surface-variant pt-1">Empowering university students and practitioners across Ethiopia with isolated browser-based security laboratories.</p>
+      <div class="flex items-center gap-2 pt-1">
+        <span class="w-2 h-2 rounded-full bg-success inline-block"></span>
+        <span class="font-label text-label-sm text-on-surface-variant">Addis Ababa, Ethiopia · Sandboxes Operational</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-on-surface uppercase tracking-wider mb-1">Platform</span>
+      <a href="{% url 'course_list' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Courses</a>
+      <a href="{% url 'learning_paths' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Learning Paths</a>
+      <a href="{% url 'lab_list' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Cyber Labs</a>
+      <a href="{% url 'global_search' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Global Search</a>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-on-surface uppercase tracking-wider mb-1">Resources</span>
+      <a href="{% url 'about' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">About Us</a>
+      <a href="{% url 'faq' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Lab Guidelines &amp; FAQ</a>
+      <a href="{% url 'contact' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Support &amp; Feedback</a>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <span class="font-label text-label-md text-on-surface uppercase tracking-wider mb-1">Account &amp; Ethics</span>
+      {% if user.is_authenticated %}
+        <a href="{% url 'student_dashboard' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Student Dashboard</a>
+        <a href="{% url 'profile' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Profile &amp; Settings</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Student Login</a>
+        <a href="{% url 'register' %}" class="font-body text-body-sm text-on-surface-variant hover:text-cyan-accent">Create Account</a>
+      {% endif %}
+      <p class="font-body text-body-sm text-on-surface-disabled pt-1">All exercises execute on educational fictional data. Unauthorized external scanning is strictly prohibited.</p>
+    </div>
+  </div>
+</footer>

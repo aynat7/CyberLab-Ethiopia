@@ -1,0 +1,104 @@
+{% load static %}
+<link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+<!-- Google Fonts: Manrope, Inter, JetBrains Mono & Material Symbols Outlined -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<!-- Bootstrap 5 CSS & Icons (for interactive modals/accordions & backward compatibility) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- Tailwind CSS (Stitch Design System Config, non-intrusive preflight) -->
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    corePlugins: {
+      preflight: false,
+      container: false,
+    },
+    theme: {
+      extend: {
+        colors: {
+          'surface': '#080B12',
+          'on-surface': '#F8FAFC',
+          'on-surface-body': '#CBD5E1',
+          'on-surface-variant': '#A1AAB8',
+          'on-surface-disabled': '#64748B',
+          'surface-container-low': '#0D1421',
+          'surface-secondary': '#111827',
+          'surface-container': '#141C2B',
+          'surface-container-high': '#1B2638',
+          'outline': '#263244',
+          'outline-variant': '#1B2638',
+          'primary': '#3B82F6',
+          'primary-hover': '#2563EB',
+          'on-primary': '#F8FAFC',
+          'primary-container': '#141C2B',
+          'on-primary-container': '#38BDF8',
+          'secondary': '#14B8A6',
+          'on-secondary': '#042F2E',
+          'secondary-container': '#142F29',
+          'on-secondary-container': '#5EEAD4',
+          'cyan-accent': '#22D3EE',
+          'success': '#22C55E',
+          'on-success': '#002109',
+          'success-container': '#142F29',
+          'on-success-container': '#86EFAC',
+          'warning': '#F59E0B',
+          'on-warning': '#2A1700',
+          'warning-container': '#382A17',
+          'on-warning-container': '#FDE68A',
+          'error': '#EF4444',
+          'on-error': '#410004',
+          'error-container': '#3A2027',
+          'on-error-container': '#FCA5A5',
+          'info': '#38BDF8',
+          'on-info': '#001F2A',
+        },
+        borderRadius: {
+          'sm': '4px',
+          'DEFAULT': '8px',
+          'md': '10px',
+          'lg': '12px',
+          'xl': '16px',
+          'full': '9999px',
+        },
+        fontFamily: {
+          'display': ['"Manrope"', 'sans-serif'],
+          'headline': ['"Manrope"', 'sans-serif'],
+          'title': ['"Inter"', 'sans-serif'],
+          'body': ['"Inter"', 'sans-serif'],
+          'label': ['"Inter"', 'sans-serif'],
+          'mono': ['"JetBrains Mono"', 'monospace'],
+        },
+        fontSize: {
+          'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+          'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+          'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+          'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+          'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+          'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+          'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+          'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+          'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+          'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+          'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+          'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+          'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        },
+        transitionDuration: {
+          'state-change': '120ms',
+          'surface-enter': '200ms',
+          'surface-exit': '150ms',
+        },
+      },
+    },
+  };
+</script>
+<!-- CyberLab Design System CSS -->
+<link rel="stylesheet" href="{% static 'css/style.css' %}">

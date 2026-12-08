@@ -5,538 +5,258 @@
 {% block breadcrumb %}Student Dashboard{% endblock %}
 
 {% block app_content %}
-<!-- 1. Personalized Welcome Section -->
-<div class="welcome-banner p-4 p-md-5 mb-4 animate-fade-in-up">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-7">
-      <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-        <span class="badge-cyber {{ rank_badge_class }} d-inline-flex align-items-center gap-1">
-          <i class="bi bi-shield-shaded"></i> Level {{ rank_level }}: {{ rank_title }}
+<div class="max-w-7xl mx-auto flex flex-col gap-6">
+  <!-- 1. Personalized Welcome Header Strip -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-outline">
+    <div class="flex flex-col gap-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded bg-primary-container border border-primary font-label text-label-sm text-cyan-accent">
+          Level {{ rank_level }} &middot; {{ rank_title }}
         </span>
-        <span class="badge-cyber badge-beginner d-inline-flex align-items-center gap-1">
-          <i class="bi bi-fire text-orange"></i> {{ consecutive_streak }}-Day Streak
+        {% if user.university %}
+        <span class="px-2.5 py-0.5 rounded bg-surface-container border border-outline font-label text-label-sm text-on-surface-variant">
+          {{ user.university }}
         </span>
-        <span class="badge-cyber badge-intermediate d-inline-flex align-items-center gap-1 d-none d-sm-inline-flex">
-          <i class="bi bi-mortarboard"></i> {{ user.university|default:"CyberLab ET" }}
-        </span>
-      </div>
-
-      <h1 class="h2 fw-bold text-white mb-2" style="font-family:var(--font-heading)">
-        {{ greeting }}, <span class="text-cyan">{{ student_name }}</span>!
-      </h1>
-      <p class="text-secondary small mb-3" style="max-width: 580px; line-height: 1.6;">
-        Welcome to your CyberLab command center. Master hands-on defense tactics, complete interactive simulations, and level up your cybersecurity credentials.
-      </p>
-
-      <!-- XP Rank Progress Bar -->
-      <div style="max-width: 460px;" class="mb-1" id="rank-section">
-        <div class="d-flex justify-content-between align-items-center small mb-1">
-          <span class="text-muted" style="font-size:0.75rem;">Rank Progress</span>
-          <span class="text-cyan font-mono fw-bold" style="font-size:0.75rem;">{{ current_xp }} / {{ next_rank_xp }} XP ({{ level_progress_percent }}%)</span>
-        </div>
-        <div class="progress" style="height:7px;background:rgba(255,255,255,0.06);border-radius:99px;">
-          <div class="progress-bar" style="width:{{ level_progress_percent }}%;background:linear-gradient(90deg, #06B6D4, #8B5CF6);border-radius:99px;"></div>
-        </div>
-        <div class="text-muted text-end mt-1" style="font-size:0.7rem;">
-          Next Rank: <strong class="text-white">{{ next_rank_title }}</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quick Action / Last Unfinished Lesson Resume Card -->
-    <div class="col-lg-5">
-      <div class="p-3 p-md-4 rounded bg-surface border-cyber shadow-sm position-relative">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <span class="rounded-circle d-flex align-items-center justify-content-center bg-info text-dark" style="width:24px;height:24px;font-size:0.75rem;">
-            <i class="bi bi-play-fill"></i>
-          </span>
-          <span class="text-cyan text-uppercase fw-bold" style="font-size:0.75rem; letter-spacing:0.05em;">Continue Learning</span>
-        </div>
-
-        {% if next_up_lesson and next_up_course %}
-          <h3 class="h6 fw-bold text-white mb-1 text-truncate" title="{{ next_up_lesson.title }}">
-            {{ next_up_lesson.title }}
-          </h3>
-          <p class="text-muted small mb-3 text-truncate">
-            <i class="bi bi-journal-code me-1"></i> {{ next_up_course.title }} • <i class="bi bi-clock me-1"></i> {{ next_up_lesson.duration_mins }} mins
-          </p>
-          <a href="{% url 'lesson_view' course_slug=next_up_course.slug lesson_id=next_up_lesson.id %}" class="btn-cyber-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
-            <span>Resume Lesson</span>
-            <i class="bi bi-arrow-right"></i>
-          </a>
-        {% elif enrolled_courses_count > 0 %}
-          <h3 class="h6 fw-bold text-white mb-1">All Enrolled Courses Completed!</h3>
-          <p class="text-muted small mb-3">Great job! You have finished every enrolled lesson. Ready for new challenges?</p>
-          <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
-            <i class="bi bi-compass"></i>
-            <span>Browse More Courses</span>
-          </a>
-        {% else %}
-          <h3 class="h6 fw-bold text-white mb-1">Start Your First Course</h3>
-          <p class="text-muted small mb-3">Enroll in beginner-friendly courses like Introduction to Cybersecurity or Networking Fundamentals.</p>
-          <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
-            <i class="bi bi-rocket-takeoff"></i>
-            <span>Explore Courses</span>
-          </a>
         {% endif %}
       </div>
+      <h1 class="font-headline text-headline-lg text-on-surface mb-0">
+        {{ greeting }}, <span class="text-cyan-accent">{{ student_name }}</span>!
+      </h1>
     </div>
-  </div>
-</div>
 
-<!-- 2. Interactive Learning Statistics (6 Cards) -->
-<div class="row g-3 mb-4">
-  <!-- Enrolled Courses -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#06B6D4;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Enrolled</span>
-        <div class="stat-icon-wrapper text-cyan">
-          <i class="bi bi-journal-bookmark-fill"></i>
-        </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded bg-surface-container border border-outline">
+        <span class="material-symbols-outlined text-warning text-title-md" aria-hidden="true">local_fire_department</span>
+        <span class="font-label text-label-md text-on-surface tabular-nums">{{ consecutive_streak }}-Day Streak</span>
       </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">{{ enrolled_courses_count }}</div>
-        <div class="text-muted" style="font-size:0.72rem;">Active courses</div>
-      </div>
+      <a href="{% url 'lab_list' %}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+        <span>Quick Lab</span>
+      </a>
     </div>
   </div>
 
-  <!-- Completed Courses -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#10B981;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Graduated</span>
-        <div class="stat-icon-wrapper text-green">
-          <i class="bi bi-patch-check-fill"></i>
-        </div>
-      </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">{{ completed_courses_count }}</div>
-        <div class="text-muted" style="font-size:0.72rem;">100% completed</div>
-      </div>
+  <!-- 2. Top Metrics Row (Stitch 4-Card Summary Grid) -->
+  <section aria-label="Learning Summary" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-1">
+      <span class="font-label text-label-md text-on-surface-variant">Enrolled Courses</span>
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums">{{ enrolled_courses_count }}</span>
+      <span class="font-body text-body-sm text-cyan-accent">{{ completed_lessons_count }} lessons completed</span>
     </div>
-  </div>
 
-  <!-- Completed Lessons -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#3B82F6;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Lessons</span>
-        <div class="stat-icon-wrapper text-blue">
-          <i class="bi bi-journal-check"></i>
-        </div>
-      </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">{{ completed_lessons_count }}</div>
-        <div class="text-muted" style="font-size:0.72rem;">Modules mastered</div>
-      </div>
+    <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-1">
+      <span class="font-label text-label-md text-on-surface-variant">Completed Courses</span>
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums">{{ completed_courses_count }}</span>
+      <span class="font-body text-body-sm text-success">{{ completed_labs_count }} labs solved</span>
     </div>
-  </div>
 
-  <!-- Learning Hours -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#8B5CF6;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Study Time</span>
-        <div class="stat-icon-wrapper text-purple">
-          <i class="bi bi-clock-history"></i>
-        </div>
-      </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">{{ learning_hours }} <span style="font-size:0.9rem;">hrs</span></div>
-        <div class="text-muted" style="font-size:0.72rem;">Total time invested</div>
-      </div>
+    <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-1">
+      <span class="font-label text-label-md text-on-surface-variant">Learning Hours</span>
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums">{{ learning_hours }}h</span>
+      <span class="font-body text-body-sm text-on-surface-variant">Quiz avg: {{ quiz_avg_score }}%</span>
     </div>
-  </div>
 
-  <!-- Quiz Average Score -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#F59E0B;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Quiz Avg</span>
-        <div class="stat-icon-wrapper text-orange">
-          <i class="bi bi-trophy-fill"></i>
-        </div>
+    <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-2" id="rank-section">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-label-md text-on-surface-variant">Overall Progress</span>
+        <span class="font-label text-label-md text-cyan-accent tabular-nums">{{ avg_progress }}%</span>
       </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">
-          {% if quiz_avg_score %}{{ quiz_avg_score }}%{% else %}—{% endif %}
-        </div>
-        <div class="text-muted" style="font-size:0.72rem;">{{ total_quiz_attempts }} tests recorded</div>
+      <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden border border-outline">
+        <div class="h-full bg-primary rounded-full" style="width: {{ avg_progress }}%"></div>
       </div>
+      <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ current_xp }} / {{ next_rank_xp }} XP to {{ next_rank_title }}</span>
     </div>
-  </div>
+  </section>
 
-  <!-- Virtual Labs Mastered -->
-  <div class="col-6 col-md-4 col-xl-2">
-    <div class="stat-card-interactive" style="--accent-bar:#EC4899;">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <span class="text-muted small fw-semibold">Labs</span>
-        <div class="stat-icon-wrapper" style="color:#EC4899;">
-          <i class="bi bi-cpu-fill"></i>
+  <!-- 3. Main Asymmetric 8/4 Grid -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left 8 Columns: Continue Learning + Active Courses + Weekly Chart + Recommended -->
+    <div class="lg:col-span-8 flex flex-col gap-6">
+      <!-- Continue Learning Hero Card -->
+      <article class="bg-surface-container border border-outline rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        {% if next_up_lesson and next_up_course %}
+        <div class="flex flex-col gap-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm border border-primary">Continue Learning</span>
+            <span class="font-label text-label-md text-on-surface-variant">{{ next_up_course.title }}</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-on-surface mb-0 truncate">{{ next_up_lesson.title }}</h2>
+          <p class="font-body text-body-md text-on-surface-variant mb-0">{{ next_up_lesson.duration_mins }} min read &middot; Module: {{ next_up_lesson.module.title }}</p>
         </div>
-      </div>
-      <div>
-        <div class="h3 fw-bold text-white mb-0 font-mono">{{ completed_labs_count }}</div>
-        <div class="text-muted" style="font-size:0.72rem;">Live exploits solved</div>
-      </div>
-    </div>
-  </div>
-</div>
+        <a href="{% url 'lesson_view' course_slug=next_up_course.slug lesson_id=next_up_lesson.id %}" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+          <span>Resume Lesson</span>
+        </a>
+        {% elif enrolled_courses_count > 0 %}
+        <div class="flex flex-col gap-2">
+          <span class="self-start px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">All Caught Up</span>
+          <h2 class="font-headline text-headline-md text-on-surface mb-0">All Enrolled Courses Completed!</h2>
+          <p class="font-body text-body-md text-on-surface-variant mb-0">Explore new tracks or challenge yourself in a hands-on security lab.</p>
+        </div>
+        <a href="{% url 'course_list' %}" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">
+          <span>Browse Courses</span>
+        </a>
+        {% else %}
+        <div class="flex flex-col gap-2">
+          <span class="self-start px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Get Started</span>
+          <h2 class="font-headline text-headline-md text-on-surface mb-0">Start Your First Cybersecurity Course</h2>
+          <p class="font-body text-body-md text-on-surface-variant mb-0">Enroll in beginner-friendly courses to unlock interactive lessons and quizzes.</p>
+        </div>
+        <a href="{% url 'course_list' %}" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover">
+          <span>Explore Catalog</span>
+        </a>
+        {% endif %}
+      </article>
 
-<!-- 3. Learning Progress & Interactive Visualizations -->
-<div class="row g-4 mb-4">
-  <!-- Left Column: Interactive Weekly Activity Chart -->
-  <div class="col-lg-8">
-    <div class="card-cyber p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-          <h2 class="h5 fw-bold text-white mb-0">Weekly Learning Activity</h2>
-          <span class="text-muted small">Daily lessons completed, assessments taken, and virtual lab exercises</span>
+      <!-- My Active Courses -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">My Active Courses</h2>
+          <a href="{% url 'course_list' %}" class="font-label text-label-md text-cyan-accent hover:underline">View all</a>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="badge-cyber badge-beginner small">
-            <i class="bi bi-calendar-week me-1"></i> Past 7 Days
-          </span>
-        </div>
-      </div>
 
-      <!-- Chart Container with Tooltip Support -->
-      <div style="position: relative; height: 260px; width: 100%;">
-        <canvas id="weeklyActivityChart"></canvas>
-      </div>
-
-      <!-- Weekly Summary Footer -->
-      <div class="row g-2 mt-3 pt-3 border-top border-cyber text-center">
-        <div class="col-4">
-          <div class="text-muted" style="font-size:0.72rem;">Lessons Completed</div>
-          <div class="fw-bold text-cyan font-mono">{{ completed_lessons_count }}</div>
-        </div>
-        <div class="col-4">
-          <div class="text-muted" style="font-size:0.72rem;">Labs Solved</div>
-          <div class="fw-bold text-green font-mono">{{ completed_labs_count }}</div>
-        </div>
-        <div class="col-4">
-          <div class="text-muted" style="font-size:0.72rem;">Assessments</div>
-          <div class="fw-bold text-orange font-mono">{{ total_quiz_attempts }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right Column: Learning Streak & Curriculum Breakdown -->
-  <div class="col-lg-4">
-    <div class="card-cyber p-4 h-100 d-flex flex-column justify-content-between">
-      <div>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-bold text-white mb-0">Study Streak</h2>
-          <span class="badge-cyber badge-beginner small font-mono">
-            🔥 {{ consecutive_streak }} Days
-          </span>
-        </div>
-        <p class="text-muted small mb-3">Maintain your cyber learning rhythm. Complete at least one exercise daily.</p>
-
-        <!-- 7-Day Visual Streak Tracker -->
-        <div class="d-flex justify-content-between gap-1 mb-4">
-          {% for d in days_data %}
-          <div class="streak-day-badge">
-            <span class="text-muted" style="font-size:0.68rem;">{{ d.label }}</span>
-            <div class="streak-day-dot {% if d.active %}active{% endif %} {% if d.is_today %}is-today{% endif %}" title="{{ d.full_label }}: {{ d.total }} activities">
-              {% if d.active %}
-                <i class="bi bi-check-lg"></i>
-              {% else %}
-                <span style="font-size:0.6rem;opacity:0.4;">•</span>
-              {% endif %}
+        {% if enrolled_courses %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {% for item in enrolled_courses %}
+          <article class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-primary transition-colors duration-state-change">
+            <div class="flex flex-col gap-1.5">
+              <span class="self-start px-2 py-0.5 rounded font-label text-label-sm {% if item.course.difficulty == 'beginner' %}bg-success-container text-on-success-container{% elif item.course.difficulty == 'intermediate' %}bg-secondary-container text-on-secondary-container{% else %}bg-warning-container text-on-warning-container{% endif %}">
+                {{ item.course.get_difficulty_display }}
+              </span>
+              <h3 class="font-title text-title-md text-on-surface mb-0">{{ item.course.title }}</h3>
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ item.completed_lessons }} of {{ item.total_lessons }} lessons completed</span>
             </div>
-            <span class="text-muted" style="font-size:0.65rem;">{{ d.total }}</span>
+            <div class="flex flex-col gap-2">
+              <div class="w-full h-1.5 rounded-full bg-surface-container-low overflow-hidden">
+                <div class="h-full {% if item.is_completed %}bg-success{% else %}bg-primary{% endif %} rounded-full" style="width: {{ item.progress }}%"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ item.progress }}% complete</span>
+                {% if item.next_lesson %}
+                  <a href="{% url 'lesson_view' course_slug=item.course.slug lesson_id=item.next_lesson.id %}" class="font-label text-label-md text-cyan-accent hover:underline">Resume</a>
+                {% else %}
+                  <a href="{% url 'course_detail' slug=item.course.slug %}" class="font-label text-label-md text-cyan-accent hover:underline">Open</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-surface-container border border-outline rounded-lg p-6 text-center">
+          <p class="font-body text-body-md text-on-surface-variant mb-3">You haven't enrolled in any courses yet.</p>
+          <a href="{% url 'course_list' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Browse Courses</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Weekly Learning Activity Chart -->
+      <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">Weekly Activity</h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant">Last 7 Days</span>
+        </div>
+        <div style="height: 210px; position: relative;">
+          <canvas id="weeklyActivityChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recommended Next -->
+      {% if recommended_courses %}
+      <div class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-3">
+        <h2 class="font-headline text-headline-sm text-on-surface mb-0">Recommended Next</h2>
+        <div class="divide-y divide-outline">
+          {% for rc in recommended_courses %}
+          <div class="py-3 flex items-center justify-between gap-4 {% if forloop.first %}pt-1{% endif %} {% if forloop.last %}pb-0{% endif %}">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-on-surface truncate">{{ rc.title }}</span>
+              <span class="font-body text-body-sm text-on-surface-variant">{{ rc.get_difficulty_display }} &middot; {{ rc.duration_hours|default:"3.0" }}h</span>
+            </div>
+            <a href="{% url 'course_detail' slug=rc.slug %}" class="shrink-0 px-3 py-1.5 rounded bg-surface-container-high border border-outline font-label text-label-md text-on-surface hover:border-primary">Explore</a>
           </div>
           {% endfor %}
         </div>
-      </div>
-
-      <!-- Curriculum Completion Breakdown -->
-      <div class="p-3 rounded bg-surface border-cyber">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-white small fw-bold">Overall Enrolled Progress</span>
-          <span class="text-cyan fw-bold font-mono">{{ avg_progress }}%</span>
-        </div>
-        <div class="progress mb-3" style="height:8px;background:rgba(255,255,255,0.06);border-radius:99px;">
-          <div class="progress-bar bg-info" style="width:{{ avg_progress }}%;border-radius:99px;"></div>
-        </div>
-
-        <div class="d-flex justify-content-between text-secondary" style="font-size:0.75rem;">
-          <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ completed_lessons_count }} Finished</span>
-          <span><i class="bi bi-hourglass-split text-warning me-1"></i>{{ remaining_lessons_count }} Remaining</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 4. Continue Learning (Active Courses) -->
-<div class="card-cyber p-4 mb-4">
-  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <div>
-      <h2 class="h5 fw-bold text-white mb-0">Continue Learning</h2>
-      <p class="text-muted small mb-0">Pick up right where you left off across your active courses</p>
-    </div>
-    <a href="{% url 'course_list' %}" class="btn-cyber-outline btn-sm">
-      <i class="bi bi-grid me-1"></i> View All Courses
-    </a>
-  </div>
-
-  <div class="row g-3">
-    {% for item in enrolled_courses %}
-    <div class="col-md-6 col-xl-6">
-      <div class="course-continue-card h-100 d-flex flex-column justify-content-between">
-        <div>
-          <!-- Course Badges & Progress Badge -->
-          <div class="d-flex justify-content-between align-items-start mb-2">
-            <div class="d-flex gap-1 flex-wrap">
-              <span class="badge-cyber badge-{{ item.course.difficulty }}" style="font-size:0.7rem;">
-                {{ item.course.get_difficulty_display }}
-              </span>
-              {% if item.course.category %}
-              <span class="badge-cyber badge-intermediate" style="font-size:0.7rem;">
-                {{ item.course.category.name }}
-              </span>
-              {% endif %}
-            </div>
-            <span class="text-cyan small fw-bold font-mono">{{ item.progress }}%</span>
-          </div>
-
-          <!-- Course Title -->
-          <h3 class="h6 fw-bold mb-1">
-            <a href="{% url 'course_detail' slug=item.course.slug %}" class="text-white text-decoration-none hover-cyan">
-              {{ item.course.title }}
-            </a>
-          </h3>
-
-          <!-- Next Lesson Preview -->
-          <div class="small text-secondary mb-3">
-            {% if item.is_completed %}
-              <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> Course Curriculum Fully Completed</span>
-            {% elif item.next_lesson %}
-              <span><i class="bi bi-arrow-right-circle text-cyan me-1"></i> Next: <strong class="text-white">{{ item.next_lesson.title }}</strong> ({{ item.next_lesson.duration_mins }}m)</span>
-            {% else %}
-              <span><i class="bi bi-check2 me-1"></i> Review modules and take practical labs</span>
-            {% endif %}
-          </div>
-        </div>
-
-        <div>
-          <!-- Progress Bar -->
-          <div class="progress mb-3" style="height:6px;background:rgba(255,255,255,0.06);border-radius:99px;">
-            <div class="progress-bar {% if item.is_completed %}bg-success{% else %}bg-info{% endif %}" style="width:{{ item.progress }}%;border-radius:99px;"></div>
-          </div>
-
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="text-muted" style="font-size:0.72rem;">
-              {{ item.completed_lessons }}/{{ item.total_lessons }} Lessons
-            </span>
-            {% if item.next_lesson %}
-            <a href="{% url 'lesson_view' course_slug=item.course.slug lesson_id=item.next_lesson.id %}" class="btn-cyber-primary btn-sm py-1 px-3" style="font-size:0.78rem;">
-              Resume <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-            {% else %}
-            <a href="{% url 'course_detail' slug=item.course.slug %}" class="btn-cyber-outline btn-sm py-1 px-3" style="font-size:0.78rem;">
-              Review <i class="bi bi-eye ms-1"></i>
-            </a>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-    {% empty %}
-    <div class="col-12">
-      <div class="text-center py-5 text-secondary border border-dashed rounded p-4 border-cyber">
-        <i class="bi bi-journal-code text-cyan fs-1 d-block mb-2"></i>
-        <h4 class="h6 fw-bold text-white mb-1">No Active Enrollments Yet</h4>
-        <p class="small text-muted mb-3" style="max-width:400px;margin:0 auto;">Browse our curated Ethiopian cybersecurity courses in Web Security, Network Defense, and Threat Analysis.</p>
-        <a href="{% url 'course_list' %}" class="btn-cyber-primary btn-sm">Explore Courses</a>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</div>
-
-<!-- 5. Upcoming Learning Goals & Recommended Courses -->
-<div class="row g-4 mb-4">
-  <!-- Upcoming Learning Goals -->
-  <div class="col-lg-5">
-    <div class="card-cyber p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold text-white mb-0">Upcoming Learning Goals</h2>
-        <span class="badge-cyber badge-intermediate small">Milestones</span>
-      </div>
-      <p class="text-muted small mb-3">Actionable targets to accelerate your cybersecurity proficiency</p>
-
-      <div class="d-flex flex-column gap-3">
-        {% for goal in goals %}
-        <div class="p-3 rounded bg-surface border-cyber d-flex align-items-start gap-3">
-          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:{{ goal.color }}20;color:{{ goal.color }};flex-shrink:0;">
-            <i class="bi {{ goal.icon }} fs-6"></i>
-          </div>
-          <div class="flex-grow-1 overflow-hidden">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="text-muted text-uppercase fw-semibold" style="font-size:0.65rem;letter-spacing:0.04em;">{{ goal.category }}</span>
-              <span class="badge-cyber {{ goal.badge_class }}" style="font-size:0.65rem;">{{ goal.badge }}</span>
-            </div>
-            <a href="{{ goal.url }}" class="text-white fw-bold small text-decoration-none d-block text-truncate hover-cyan mb-1">
-              {{ goal.title }}
-            </a>
-            <p class="text-secondary mb-0" style="font-size:0.75rem;line-height:1.3;">{{ goal.description }}</p>
-          </div>
-        </div>
-        {% empty %}
-        <p class="text-muted small">No pending goals. You are all caught up!</p>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-
-  <!-- Recommended Courses -->
-  <div class="col-lg-7">
-    <div class="card-cyber p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-          <h2 class="h5 fw-bold text-white mb-0">Recommended For You</h2>
-          <span class="text-muted small">Courses tailored to expand your cybersecurity defense skills</span>
-        </div>
-        <a href="{% url 'course_list' %}" class="text-cyan small text-decoration-none">Catalog →</a>
-      </div>
-
-      <div class="row g-3">
-        {% for rc in recommended_courses %}
-        <div class="col-sm-6">
-          <div class="p-3 rounded bg-surface border-cyber h-100 d-flex flex-column justify-content-between hover-glow">
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="badge-cyber badge-{{ rc.difficulty }}" style="font-size:0.65rem;">
-                  {{ rc.get_difficulty_display }}
-                </span>
-                <span class="text-muted" style="font-size:0.7rem;">
-                  <i class="bi bi-clock me-1"></i>{{ rc.duration_hours|default:"2" }}h
-                </span>
-              </div>
-              <h3 class="h6 fw-bold mb-1">
-                <a href="{% url 'course_detail' slug=rc.slug %}" class="text-white text-decoration-none hover-cyan">
-                  {{ rc.title }}
-                </a>
-              </h3>
-              <p class="text-secondary small mb-3" style="font-size:0.75rem;line-height:1.4;">
-                {{ rc.short_desc|default:rc.description|truncatewords:10 }}
-              </p>
-            </div>
-            <a href="{% url 'course_detail' slug=rc.slug %}" class="btn-cyber-outline btn-sm w-100 text-center py-1" style="font-size:0.75rem;">
-              Explore Course
-            </a>
-          </div>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center text-muted py-4 small">
-          You are enrolled in all available courses! Great commitment!
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 6. Recent Activity & Achievements -->
-<div class="row g-4">
-  <!-- Recent Chronological Activity Timeline -->
-  <div class="col-lg-8">
-    <div class="card-cyber p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <h2 class="h5 fw-bold text-white mb-0">Recent Activity</h2>
-          <span class="text-muted small">Timeline of your latest completed lessons, quiz submissions, and labs</span>
-        </div>
-      </div>
-
-      {% if recent_activities %}
-      <div class="timeline-feed mt-3">
-        {% for act in recent_activities %}
-        <div class="timeline-item">
-          <div class="timeline-dot text-cyan">
-            <i class="bi {{ act.icon }}"></i>
-          </div>
-          <div class="p-3 rounded bg-surface border-cyber">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
-              <a href="{{ act.url }}" class="text-white fw-bold small text-decoration-none hover-cyan">
-                {{ act.title }}
-              </a>
-              <span class="badge-cyber {{ act.badge_class }}" style="font-size:0.65rem;">
-                {{ act.badge }}
-              </span>
-            </div>
-            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size:0.72rem;">
-              <span>{{ act.subtitle }}</span>
-              <span><i class="bi bi-clock me-1"></i>{{ act.time|date:"M j, Y • H:i" }}</span>
-            </div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <div class="text-center py-4 text-muted small">
-        <i class="bi bi-clock-history fs-2 text-cyan d-block mb-2"></i>
-        No activity recorded yet. Start a lesson or practice in a virtual lab to begin logging your timeline!
       </div>
       {% endif %}
     </div>
-  </div>
 
-  <!-- Earned Achievements Showcase -->
-  <div class="col-lg-4" id="achievements-section">
-    <div class="card-cyber p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold text-white mb-0">Achievements</h2>
-        <span class="badge-cyber badge-beginner small">{{ achievements_count }} Earned</span>
-      </div>
-      <p class="text-muted small mb-3">Badges unlocked by completing lessons, scoring high on quizzes, and solving labs</p>
-
-      <div class="d-flex flex-column gap-2">
-        {% for ua in user_achievements %}
-        <div class="p-2 rounded bg-surface border-cyber d-flex align-items-center gap-3">
-          <div style="font-size:1.6rem;flex-shrink:0;">
-            {{ ua.achievement.icon }}
-          </div>
-          <div class="flex-grow-1 overflow-hidden">
-            <div class="d-flex justify-content-between align-items-center">
-              <strong class="text-white small text-truncate">{{ ua.achievement.name }}</strong>
-              <span class="text-muted" style="font-size:0.65rem;">{{ ua.earned_at|date:"M j" }}</span>
+    <!-- Right 4 Columns: Upcoming Challenges, Recent Activity, Achievements -->
+    <div class="lg:col-span-4 flex flex-col gap-6">
+      <!-- Upcoming Challenges / Goals -->
+      <section class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-4">
+        <h2 class="font-headline text-headline-sm text-on-surface mb-0">Upcoming Challenges</h2>
+        <div class="flex flex-col gap-3">
+          {% for g in goals %}
+          <div class="bg-surface-container-low border border-outline rounded p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-label text-label-md text-on-surface truncate">{{ g.title }}</span>
+              <span class="font-body text-body-sm text-on-surface-variant truncate">{{ g.category }} &middot; {{ g.badge }}</span>
             </div>
-            <p class="text-secondary mb-0 text-truncate" style="font-size:0.72rem;">{{ ua.achievement.description }}</p>
+            <a href="{{ g.url }}" class="shrink-0 px-2.5 py-1.5 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm hover:border-primary">Open</a>
           </div>
-        </div>
-        {% empty %}
-        <div class="text-center py-4 text-muted small">
-          <i class="bi bi-trophy fs-2 text-warning d-block mb-2"></i>
-          Complete your first lesson, pass a quiz, or solve a virtual lab to unlock your first achievement badge!
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- Quick Virtual Labs Box -->
-      <div class="mt-4 pt-3 border-top border-cyber">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-white small fw-bold"><i class="bi bi-cpu text-cyan me-1"></i> Hands-on Labs</span>
-          <a href="{% url 'lab_list' %}" class="text-cyan small text-decoration-none">All Labs →</a>
-        </div>
-        <div class="d-flex flex-column gap-1">
-          {% for rlab in recommended_labs %}
-          <a href="{% url 'lab_detail' slug=rlab.slug %}" class="p-2 rounded bg-surface border-cyber text-decoration-none d-flex justify-content-between align-items-center hover-cyan">
-            <span class="small text-white text-truncate">{{ rlab.title }}</span>
-            <span class="badge-cyber badge-{{ rlab.difficulty }}" style="font-size:0.6rem;">{{ rlab.get_difficulty_display }}</span>
-          </a>
           {% endfor %}
         </div>
-      </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">Recent Activity</h2>
+          <a href="{% url 'activity_timeline' %}" class="font-label text-label-sm text-cyan-accent hover:underline">History</a>
+        </div>
+        {% if recent_activities %}
+        <ul class="flex flex-col gap-3 list-none p-0 m-0">
+          {% for act in recent_activities %}
+          <li class="flex items-start gap-3">
+            <span class="material-symbols-outlined {% if act.type == 'lab' %}text-success{% elif act.type == 'quiz' %}text-warning{% else %}text-cyan-accent{% endif %} text-title-md mt-0.5" aria-hidden="true">
+              {% if act.type == 'lab' %}flag{% elif act.type == 'quiz' %}quiz{% elif act.type == 'achievement' %}emoji_events{% else %}check_circle{% endif %}
+            </span>
+            <div class="flex flex-col min-w-0">
+              <a href="{{ act.url }}" class="font-body text-body-md text-on-surface hover:text-cyan-accent truncate">{{ act.title }}</a>
+              <span class="font-body text-body-sm text-on-surface-variant">{{ act.time|timesince }} ago &middot; {{ act.badge }}</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="font-body text-body-sm text-on-surface-variant mb-0">Complete a lesson, lab, or quiz to see your activity stream here.</p>
+        {% endif %}
+      </section>
+
+      <!-- Achievements -->
+      <section class="bg-surface-container border border-outline rounded-lg p-5 flex flex-col gap-4" id="achievements-section">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-on-surface mb-0">Achievements</h2>
+          <a href="{% url 'profile' %}?tab=achievements" class="font-label text-label-md text-cyan-accent hover:underline tabular-nums">{{ achievements_count }} Earned</a>
+        </div>
+        {% if user_achievements %}
+        <div class="grid grid-cols-3 gap-2">
+          {% for ua in user_achievements|slice:":6" %}
+          <div class="bg-surface-container-low border border-outline rounded px-2 py-3 flex flex-col items-center text-center gap-1.5">
+            <span class="material-symbols-outlined text-cyan-accent text-headline-md" aria-hidden="true">emoji_events</span>
+            <span class="font-label text-label-sm text-on-surface truncate w-full">{{ ua.achievement.name }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-surface-container-low border border-outline rounded px-2 py-3 flex flex-col items-center text-center gap-1.5 opacity-60">
+            <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">flag</span>
+            <span class="font-label text-label-sm text-on-surface-variant">First Lab</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline rounded px-2 py-3 flex flex-col items-center text-center gap-1.5">
+            <span class="material-symbols-outlined text-warning text-headline-md" aria-hidden="true">local_fire_department</span>
+            <span class="font-label text-label-sm text-on-surface">{{ consecutive_streak }}d Streak</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline rounded px-2 py-3 flex flex-col items-center text-center gap-1.5 opacity-60">
+            <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Quiz Pro</span>
+          </div>
+        </div>
+        {% endif %}
+      </section>
     </div>
-  </div>
+  </section>
 </div>
 {% endblock %}
 
@@ -549,7 +269,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const labels = {{ weekly_labels_json|safe }};
   const lessonsData = {{ weekly_lessons_json|safe }};
   const labsData = {{ weekly_labs_json|safe }};
-  const quizzesData = {{ weekly_quizzes_json|safe }};
   const totalData = {{ weekly_total_json|safe }};
 
   new Chart(ctx, {
@@ -560,16 +279,15 @@ document.addEventListener('DOMContentLoaded', function() {
         {
           label: 'Total Activity',
           data: totalData,
-          borderColor: '#06B6D4',
-          backgroundColor: 'rgba(6, 182, 212, 0.12)',
+          borderColor: '#22D3EE',
+          backgroundColor: 'rgba(34, 211, 238, 0.12)',
           borderWidth: 2.5,
           tension: 0.35,
           fill: true,
-          pointBackgroundColor: '#06B6D4',
-          pointBorderColor: '#0F172A',
+          pointBackgroundColor: '#22D3EE',
+          pointBorderColor: '#0D1421',
           pointBorderWidth: 2,
-          pointRadius: 4.5,
-          pointHoverRadius: 6.5,
+          pointRadius: 4,
         },
         {
           label: 'Lessons',
@@ -585,12 +303,12 @@ document.addEventListener('DOMContentLoaded', function() {
         {
           label: 'Labs',
           data: labsData,
-          borderColor: '#10B981',
+          borderColor: '#14B8A6',
           backgroundColor: 'transparent',
           borderWidth: 1.8,
           borderDash: [2, 2],
           tension: 0.3,
-          pointBackgroundColor: '#10B981',
+          pointBackgroundColor: '#14B8A6',
           pointRadius: 3,
         }
       ]
@@ -602,44 +320,20 @@ document.addEventListener('DOMContentLoaded', function() {
         legend: {
           position: 'top',
           align: 'end',
-          labels: {
-            color: '#94A3B8',
-            font: { family: "'JetBrains Mono', monospace", size: 11 },
-            boxWidth: 12,
-            boxHeight: 12,
-            usePointStyle: true,
-          }
+          labels: { color: '#A1AAB8', font: { family: "'JetBrains Mono', monospace", size: 11 }, boxWidth: 12, usePointStyle: true }
         },
         tooltip: {
-          backgroundColor: '#0F172A',
+          backgroundColor: '#141C2B',
           titleColor: '#F8FAFC',
-          bodyColor: '#94A3B8',
-          borderColor: 'rgba(6, 182, 212, 0.3)',
+          bodyColor: '#A1AAB8',
+          borderColor: '#263244',
           borderWidth: 1,
-          padding: 10,
-          displayColors: true,
-          boxPadding: 4,
-          callbacks: {
-            label: function(context) {
-              return ` ${context.dataset.label}: ${context.parsed.y} completed`;
-            }
-          }
+          padding: 10
         }
       },
       scales: {
-        x: {
-          grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#64748B', font: { family: "'JetBrains Mono', monospace", size: 11 } }
-        },
-        y: {
-          beginAtZero: true,
-          ticks: {
-            precision: 0,
-            color: '#64748B',
-            font: { family: "'JetBrains Mono', monospace", size: 11 }
-          },
-          grid: { color: 'rgba(255, 255, 255, 0.05)' }
-        }
+        x: { grid: { color: 'rgba(38, 50, 68, 0.4)' }, ticks: { color: '#64748B', font: { family: "'JetBrains Mono', monospace", size: 11 } } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#64748B', font: { family: "'JetBrains Mono', monospace", size: 11 } }, grid: { color: 'rgba(38, 50, 68, 0.4)' } }
       }
     }
   });

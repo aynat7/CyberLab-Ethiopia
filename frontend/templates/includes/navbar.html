@@ -1,0 +1,138 @@
+{% load static %}
+<header class="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-12 flex items-center justify-between gap-3">
+    <!-- Brand -->
+    <a href="{% url 'home' %}" class="flex items-center gap-2 shrink-0 text-decoration-none">
+      <span class="w-7 h-7 rounded bg-primary-container border border-primary flex items-center justify-center text-cyan-accent">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield</span>
+      </span>
+      <span class="font-title text-title-md text-on-surface leading-none">CyberLab <span class="text-cyan-accent">Ethiopia</span></span>
+    </a>
+
+    <!-- Primary Desktop Nav -->
+    <nav aria-label="Primary" class="hidden lg:flex items-center gap-4">
+      <a href="{% url 'home' %}" class="font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'home' %}text-cyan-accent font-semibold{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Home</a>
+      <a href="{% url 'course_list' %}" class="font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'course_list' or request.resolver_match.url_name == 'course_detail' or request.resolver_match.url_name == 'lesson_view' %}text-cyan-accent font-semibold{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Courses</a>
+      <a href="{% url 'learning_paths' %}" class="font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'learning_paths' %}text-cyan-accent font-semibold{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Learning Paths</a>
+      <a href="{% url 'lab_list' %}" class="font-label text-label-md transition-colors duration-state-change {% if request.resolver_match.url_name == 'lab_list' or request.resolver_match.url_name == 'lab_detail' or request.resolver_match.url_name == 'lab_workspace' %}text-cyan-accent font-semibold{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Cyber Labs</a>
+    </nav>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Functional Search Icon Trigger & Popover -->
+      <div class="relative" id="navSearchWrapper">
+        <button type="button" id="navSearchBtn" onclick="toggleNavSearch()" aria-label="Search curriculum, labs & quizzes" title="Search (Ctrl+K)" class="w-8 h-8 rounded bg-surface-container border border-outline flex items-center justify-center text-cyan-accent hover:text-on-surface hover:border-primary transition-colors duration-state-change cursor-pointer {% if request.resolver_match.url_name == 'global_search' %}border-primary{% endif %}">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </button>
+        <div id="navSearchPopover" class="hidden absolute right-0 mt-2 w-72 sm:w-80 p-2 rounded-lg bg-surface-container border border-outline shadow-lg z-50">
+          <form method="GET" action="{% url 'global_search' %}" class="flex items-center gap-1.5 m-0">
+            <div class="relative flex-1 flex items-center">
+              <span class="material-symbols-outlined absolute left-2.5 text-on-surface-variant text-title-sm pointer-events-none" aria-hidden="true">search</span>
+              <input type="text" name="q" id="navSearchInput" placeholder="Search courses, labs, quizzes..." autocomplete="off" class="w-full rounded bg-surface-container-low border border-outline pl-8 pr-2.5 py-1.5 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none">
+            </div>
+            <button type="submit" class="px-2.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-hover cursor-pointer border-0">Go</button>
+          </form>
+        </div>
+      </div>
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'student_dashboard' %}" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm hover:border-primary transition-colors duration-state-change text-decoration-none {% if request.resolver_match.url_name == 'student_dashboard' %}border-primary text-cyan-accent{% endif %}">
+          <span class="material-symbols-outlined text-title-sm text-cyan-accent" aria-hidden="true">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+
+        {% if user.is_platform_admin %}
+        <a href="{% url 'admin_dashboard' %}" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-hover transition-colors duration-state-change text-decoration-none">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">admin_panel_settings</span>
+          <span>Admin</span>
+        </a>
+        {% endif %}
+
+        <!-- Notifications Dropdown -->
+        <div class="dropdown">
+          <button type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" class="relative w-8 h-8 rounded bg-surface-container border border-outline flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            {% if unread_notifications_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end bg-surface-container border border-outline shadow-lg p-3" style="min-width:310px;max-width:350px;max-height:440px;overflow-y:auto;">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-outline">
+              <span class="font-title text-title-md text-on-surface">Notifications</span>
+              <a href="{% url 'notifications' %}" class="font-label text-label-sm text-cyan-accent hover:underline">View All</a>
+            </div>
+            <div class="flex flex-col gap-2">
+              {% if navbar_notifications %}
+                {% for n in navbar_notifications %}
+                <a href="{% if n.target_url %}{{ n.target_url }}{% else %}{% url 'notifications' %}{% endif %}" class="p-2.5 rounded bg-surface-container-low border border-outline hover:border-primary flex flex-col gap-0.5 text-decoration-none">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-md text-on-surface truncate">{{ n.title }}</span>
+                    {% if not n.is_read %}<span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-label" style="font-size:10px;">NEW</span>{% endif %}
+                  </div>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">{{ n.message }}</span>
+                  <span class="font-label text-label-sm text-on-surface-disabled">{{ n.created_at|timesince }} ago</span>
+                </a>
+                {% endfor %}
+              {% else %}
+                <div class="py-4 text-center font-body text-body-sm text-on-surface-variant">No notifications yet.</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- User Account Dropdown -->
+        <div class="dropdown">
+          <button type="button" data-bs-toggle="dropdown" aria-expanded="false" class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-surface-container border border-outline hover:border-primary transition-colors duration-state-change cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-primary-container border border-primary flex items-center justify-center font-label text-label-sm text-cyan-accent">
+              {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </span>
+            <span class="hidden sm:inline font-label text-label-sm text-on-surface max-w-[110px] truncate">{{ user.first_name|default:user.username }}</span>
+            <span class="material-symbols-outlined text-title-sm text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end bg-surface-container border border-outline shadow-lg p-2" style="min-width:225px;">
+            <li class="px-3 py-2 border-b border-outline mb-1">
+              <div class="font-title text-title-md text-on-surface truncate">{{ user.get_full_name|default:user.username }}</div>
+              <div class="font-mono text-mono-sm text-on-surface-variant truncate">@{{ user.username }}</div>
+            </li>
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-on-surface flex items-center gap-2" href="{% url 'student_dashboard' %}"><span class="material-symbols-outlined text-title-md text-cyan-accent">dashboard</span> Dashboard</a></li>
+            {% if user.is_platform_admin %}
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-cyan-accent flex items-center gap-2" href="{% url 'admin_dashboard' %}"><span class="material-symbols-outlined text-title-md">admin_panel_settings</span> Admin Console</a></li>
+            {% endif %}
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-on-surface flex items-center gap-2" href="{% url 'profile' %}"><span class="material-symbols-outlined text-title-md text-cyan-accent">person</span> Profile &amp; Badges</a></li>
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-on-surface flex items-center gap-2" href="{% url 'profile' %}?tab=settings"><span class="material-symbols-outlined text-title-md text-cyan-accent">settings</span> Settings</a></li>
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-on-surface flex items-center gap-2" href="{% url 'activity_timeline' %}"><span class="material-symbols-outlined text-title-md text-cyan-accent">history</span> Activity Timeline</a></li>
+            <li><hr class="border-outline my-1"></li>
+            <li><a class="dropdown-item rounded px-3 py-2 font-label text-label-md text-error flex items-center gap-2" href="{% url 'logout' %}"><span class="material-symbols-outlined text-title-md">logout</span> Sign Out</a></li>
+          </ul>
+        </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded font-label text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change text-decoration-none">Login</a>
+        <a href="{% url 'register' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change text-decoration-none">
+          <span>Get Started</span>
+        </a>
+      {% endif %}
+
+      <!-- Mobile Hamburger Toggle -->
+      <button type="button" onclick="document.getElementById('mobilePublicMenu').classList.toggle('hidden')" aria-label="Toggle navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface cursor-pointer">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Navigation -->
+  <div id="mobilePublicMenu" class="hidden lg:hidden bg-surface-container-low border-t border-outline px-4 py-3">
+    <nav class="flex flex-col gap-1" aria-label="Mobile Navigation">
+      <a href="{% url 'home' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'home' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Home</a>
+      <a href="{% url 'course_list' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'course_list' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Courses</a>
+      <a href="{% url 'learning_paths' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'learning_paths' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Learning Paths</a>
+      <a href="{% url 'lab_list' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'lab_list' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Cyber Labs</a>
+      <a href="{% url 'global_search' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'global_search' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">Search Curriculum</a>
+      <a href="{% url 'about' %}" class="px-3 py-2 rounded font-label text-label-lg {% if request.resolver_match.url_name == 'about' %}bg-surface-container-high text-cyan-accent{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">About Us</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'student_dashboard' %}" class="px-3 py-2 rounded font-label text-label-lg text-cyan-accent bg-surface-container border border-outline mt-1">Open Dashboard</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="px-3 py-2 rounded font-label text-label-lg text-on-surface border border-outline mt-1">Sign In</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
